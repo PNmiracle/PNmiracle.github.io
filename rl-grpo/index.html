@@ -128,6 +128,24 @@ svg.pic .acc{fill:var(--acc)}svg.pic .pr{fill:var(--pr)}svg.pic .ok{fill:var(--o
 .keys kbd{border:1px solid var(--rule);border-radius:5px;padding:0 7px;background:var(--card);font-family:inherit;font-size:14px;color:var(--ink)}
 .row{display:flex;gap:22px;align-items:flex-start}
 .row>.deriv{flex:1}
+
+/* term arrows */
+svg.flow{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:4;overflow:visible;mix-blend-mode:multiply}
+@media(prefers-color-scheme:dark){svg.flow{mix-blend-mode:screen}}
+:root[data-theme=light] svg.flow{mix-blend-mode:multiply}:root[data-theme=dark] svg.flow{mix-blend-mode:screen}
+svg.flow .hlw{fill:none;stroke-width:10;stroke-opacity:.2;stroke-linecap:round}
+svg.flow .hlc{fill:none;stroke-width:2;stroke-linecap:round}
+svg.flow .bx{fill-opacity:.1;stroke-width:1.6;rx:4}
+svg.flow .bx.s{stroke-dasharray:4 3}
+svg.flow .an{stroke-dasharray:1000;stroke-dashoffset:1000;animation:fdraw .8s ease-out forwards}
+@keyframes fdraw{to{stroke-dashoffset:0}}
+body.noflow svg.flow,body.noflow .moves{display:none!important}
+.moves{display:none;flex-wrap:wrap;gap:5px 8px;margin:2px 0 4px}
+.ln.cur .moves{display:flex}
+.moves .mvp{font-size:13px;line-height:1.35;border:1.5px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:12px;padding:1px 9px;white-space:nowrap}
+.moves .mvp i{font-style:normal;font-weight:700}
+.moves .mvp .fr{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){svg.flow .an{animation:none;stroke-dashoffset:0}}
 /* presenter */
 #pv{display:none}
 body.presenter #view{right:var(--pvw,38%)}
@@ -199,7 +217,7 @@ aside.notes{display:none}
       <div class="sub">REINFORCE → 基线 → Actor-Critic → PPO → <b style="color:var(--acc)">GRPO</b></div>
       <div class="keys">
         <kbd>→</kbd> / 点击：下一步　<kbd>←</kbd>：上一步　<kbd>P</kbd>：打开逐步讲解稿（每次点击对应一段讲解）<br>
-        <kbd>A</kbd>：展开所有公式注解　<kbd>G</kbd>：章节目录　<kbd>1</kbd>–<kbd>7</kbd>：跳到第几章（第 7 章是符号速查表）
+        <kbd>A</kbd>：展开所有公式注解　<kbd>F</kbd>：彩色箭头开关　<kbd>G</kbd>：章节目录　<kbd>1</kbd>–<kbd>7</kbd>：跳到第几章（第 7 章是符号速查表）
       </div>
     </div>
   </div>
@@ -279,9 +297,9 @@ aside.notes{display:none}
       <div class="cap" data-s="3">如果这个回答答对（R = 1），它对期望奖励的贡献就是 0.36 × 1。</div>
     </div>
     <div class="deriv">
-      <div class="ln" data-s="1" data-eq="1" data-en="Sequence Probability · Autoregressive Factorization（自回归分解）" data-ex="笔盒题的回答 A 简化成 3 个 token：“3×12”“=36”“…=28”，模型选中它们的概率是 0.9、0.8、0.5，所以 \(\pi_\theta(y\mid x)=0.9\times0.8\times0.5=0.36\)。" data-via="整段回答的概率 = 每一步概率连乘" data-why="模型是一个 token 一个 token 往外写的，所以一整段回答出现的概率，就是每一步选中那个 token 的概率乘起来。" data-how="链式法则：\(P(y_1,y_2,y_3)=P(y_1)\,P(y_2\mid y_1)\,P(y_3\mid y_1,y_2)\)。这里每一项都由模型 \(\pi_\theta\) 给出。" data-sym="!\pi_\theta::策略，也就是大模型本身：输入条件，输出每个 token 的概率;; !\prod_{t=1}^{T}::连乘：把 \(t=1,2,\dots,T\) 的每一项乘起来;; \theta::模型的全部参数（几十亿个数字），训练改的就是它;; x::题目（prompt）;; y::模型写出的一整段回答 \(y=(y_1,\dots,y_T)\);; \mid::竖线读作“在……条件下”，右边是已知条件;; y_t::回答里的第 \(t\) 个 token;; y_{\lt t}::第 \(t\) 个之前已经写出的所有 token;; t::token 的位置编号;; T::回答的总长度（token 个数）">\[ \pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big) \]</div>
-      <div class="ln" data-s="2" data-eq="2" data-en="Log-Probability（对数概率）" data-ex="同一个回答：\(\log0.9+\log0.8+\log0.5=-0.11-0.22-0.69=-1.02\)，而 \(e^{-1.02}\approx0.36\)，和 (1) 一致。" data-uses="1" data-via="两边取 log：连乘变连加" data-why="很多个小于 1 的数连乘会小到电脑存不下；取 log 后变成加法，数值稳定，求导也方便。后面所有公式都用 log 概率。" data-how="\(\log(ab)=\log a+\log b\)。概率在 0 到 1 之间，所以 log 概率都是负数，越接近 0 表示概率越大。" data-sym="!\log::自然对数（以 \(e\) 为底）；把乘法变成加法;; !\sum_{t=1}^{T}::连加：把 \(t=1\) 到 \(T\) 的每一项加起来;; \log\pi_\theta(y\mid x)::整段回答的 log 概率;; \log\pi_\theta(y_t\mid x,y_{\lt t})::单个 token 的 log 概率，是负数，越接近 0 概率越大;; y_t::第 \(t\) 个 token;; T::回答长度">\[ \log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big) \]</div>
-      <div class="ln box" data-s="3" data-eq="3" data-en="Objective · Expected Reward（期望奖励）" data-ex="假设题库里只有笔盒题，模型可能写出 3 个回答：A 答对（概率 0.3），B、C 答错（概率 0.4、0.3）。\(J=0.3\times1+0.4\times0+0.3\times0=0.3\)，也就是平均有 30% 的机会答对。" data-via="我们要最大化的目标" data-why="这就是整套强化学习要优化的东西：随机抽一道题，让模型自己写一个回答，平均能拿多少分。" data-how="\(\mathbb E\) 是“平均”。先从题库 \(\mathcal D\) 抽题 \(x\)，再按模型的概率 \(\pi_\theta\) 抽一个回答 \(y\)，算奖励，然后对所有可能情况取平均。改变 \(\theta\) 就改变了每个回答被抽中的概率，从而改变平均分。" data-sym="!J(\theta)::目标函数：在参数 \(\theta\) 下模型的平均得分，越大越好;; !\mathbb E::期望，即按概率加权的平均值;; x\sim\mathcal D::从题库 \(\mathcal D\) 里随机抽一道题 \(x\);; y\sim\pi_\theta(\cdot\mid x)::让模型针对 \(x\) 按自己的概率写出一个回答 \(y\);; \sim::读作“服从 / 从……中抽样”;; \cdot::占位符，代表“任意一个回答”;; \mathcal D::题库（训练数据分布）;; R(x,y)::奖励：回答 \(y\) 在题目 \(x\) 上的得分">\[ J(\theta)=\mathbb E_{x\sim\mathcal D,\;y\sim\pi_\theta(\cdot\mid x)}\big[R(x,y)\big] \]</div>
+      <div class="ln" data-s="1" data-eq="1" data-srcs="P:-;;S:-" data-moves="P:整段回答的概率（起点）;;S:每一步的 token 概率连乘" data-en="Sequence Probability · Autoregressive Factorization（自回归分解）" data-ex="笔盒题的回答 A 简化成 3 个 token：“3×12”“=36”“…=28”，模型选中它们的概率是 0.9、0.8、0.5，所以 \(\pi_\theta(y\mid x)=0.9\times0.8\times0.5=0.36\)。" data-via="整段回答的概率 = 每一步概率连乘" data-why="模型是一个 token 一个 token 往外写的，所以一整段回答出现的概率，就是每一步选中那个 token 的概率乘起来。" data-how="链式法则：\(P(y_1,y_2,y_3)=P(y_1)\,P(y_2\mid y_1)\,P(y_3\mid y_1,y_2)\)。这里每一项都由模型 \(\pi_\theta\) 给出。" data-sym="!\pi_\theta::策略，也就是大模型本身：输入条件，输出每个 token 的概率;; !\prod_{t=1}^{T}::连乘：把 \(t=1,2,\dots,T\) 的每一项乘起来;; \theta::模型的全部参数（几十亿个数字），训练改的就是它;; x::题目（prompt）;; y::模型写出的一整段回答 \(y=(y_1,\dots,y_T)\);; \mid::竖线读作“在……条件下”，右边是已知条件;; y_t::回答里的第 \(t\) 个 token;; y_{\lt t}::第 \(t\) 个之前已经写出的所有 token;; t::token 的位置编号;; T::回答的总长度（token 个数）">\[ \class{tP}{\pi_\theta(y\mid x)}=\class{tS}{\prod_{t=1}^{T}\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big)} \]</div>
+      <div class="ln" data-s="2" data-eq="2" data-srcs="L:1/P;;S:1" data-moves="L:两边取 log;;S:log 把连乘变成连加" data-en="Log-Probability（对数概率）" data-ex="同一个回答：\(\log0.9+\log0.8+\log0.5=-0.11-0.22-0.69=-1.02\)，而 \(e^{-1.02}\approx0.36\)，和 (1) 一致。" data-uses="1" data-via="两边取 log：连乘变连加" data-why="很多个小于 1 的数连乘会小到电脑存不下；取 log 后变成加法，数值稳定，求导也方便。后面所有公式都用 log 概率。" data-how="\(\log(ab)=\log a+\log b\)。概率在 0 到 1 之间，所以 log 概率都是负数，越接近 0 表示概率越大。" data-sym="!\log::自然对数（以 \(e\) 为底）；把乘法变成加法;; !\sum_{t=1}^{T}::连加：把 \(t=1\) 到 \(T\) 的每一项加起来;; \log\pi_\theta(y\mid x)::整段回答的 log 概率;; \log\pi_\theta(y_t\mid x,y_{\lt t})::单个 token 的 log 概率，是负数，越接近 0 概率越大;; y_t::第 \(t\) 个 token;; T::回答长度">\[ \class{tL}{\log\pi_\theta(y\mid x)}=\class{tS}{\sum_{t=1}^{T}\log\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big)} \]</div>
+      <div class="ln box" data-s="3" data-eq="3" data-srcs="J:-;;E:1/P;;M:-" data-moves="J:新定义：目标（平均得分）;;E:按 (1) 的概率抽回答再平均;;M:新：奖励" data-en="Objective · Expected Reward（期望奖励）" data-ex="假设题库里只有笔盒题，模型可能写出 3 个回答：A 答对（概率 0.3），B、C 答错（概率 0.4、0.3）。\(J=0.3\times1+0.4\times0+0.3\times0=0.3\)，也就是平均有 30% 的机会答对。" data-via="我们要最大化的目标" data-why="这就是整套强化学习要优化的东西：随机抽一道题，让模型自己写一个回答，平均能拿多少分。" data-how="\(\mathbb E\) 是“平均”。先从题库 \(\mathcal D\) 抽题 \(x\)，再按模型的概率 \(\pi_\theta\) 抽一个回答 \(y\)，算奖励，然后对所有可能情况取平均。改变 \(\theta\) 就改变了每个回答被抽中的概率，从而改变平均分。" data-sym="!J(\theta)::目标函数：在参数 \(\theta\) 下模型的平均得分，越大越好;; !\mathbb E::期望，即按概率加权的平均值;; x\sim\mathcal D::从题库 \(\mathcal D\) 里随机抽一道题 \(x\);; y\sim\pi_\theta(\cdot\mid x)::让模型针对 \(x\) 按自己的概率写出一个回答 \(y\);; \sim::读作“服从 / 从……中抽样”;; \cdot::占位符，代表“任意一个回答”;; \mathcal D::题库（训练数据分布）;; R(x,y)::奖励：回答 \(y\) 在题目 \(x\) 上的得分">\[ \class{tJ}{J(\theta)}=\class{tE}{\mathbb E_{x\sim\mathcal D,\;y\sim\pi_\theta(\cdot\mid x)}}\big[\class{tM}{R(x,y)}\big] \]</div>
     </div>
   </div>
 </section>
@@ -299,10 +317,10 @@ aside.notes{display:none}
       <div class="cap">第 4 步后：只有 R=1 的 A 被推高；概率总和是 1，其他回答自然变小。</div>
     </div>
     <div class="deriv">
-      <div class="ln" data-s="1" data-eq="4" data-en="Policy Gradient（策略梯度）" data-ex="B、C 的 \(R=0\)，这两项乘完是 0，只剩 A：\(\nabla_\theta J=\nabla_\theta\pi_\theta(A\mid x)\times1\)。想提高平均分，就要提高答对的 A 的概率。" data-uses="3" data-via="固定一道题 \(x\)，对 \(\theta\) 求梯度" data-why="梯度告诉我们：参数往哪个方向改，平均分涨得最快。" data-how="期望就是“概率 × 得分”对所有回答求和。得分 \(R\) 不依赖 \(\theta\)，只有概率 \(\pi_\theta\) 依赖 \(\theta\)。" data-sym="!\nabla_\theta::梯度：对 \(\theta\) 的每个分量求导，指向让函数增长最快的方向;; !\sum_{y}::对所有可能的回答求和（实际有天文数字那么多）;; J::目标函数（平均得分）;; \pi_\theta(y\mid x)::回答 \(y\) 被写出来的概率;; R(y)::回答 \(y\) 的得分（题目 \(x\) 固定，所以省略不写）;; x::固定的一道题">\[ \nabla_\theta J=\nabla_\theta\sum_{y}\pi_\theta(y\mid x)\,R(y)=\sum_{y}\nabla_\theta\pi_\theta(y\mid x)\,R(y) \]</div>
-      <div class="ln" data-s="2" data-eq="5" data-en="Log-Derivative Trick / Likelihood-Ratio Trick" data-ex="A 那一项变成 \(0.3\times\nabla_\theta\log\pi_\theta(A\mid x)\times1\)：权重 0.3 是 A 现在被写出来的概率。" data-uses="4" data-via="log 求导技巧：\(\nabla\pi=\pi\,\nabla\log\pi\)" data-why="把式子凑回“概率 × 某个东西”的形状，这样就能用采样来估计，不用真的去枚举所有回答。" data-how="因为 \(\nabla\log\pi=\dfrac{\nabla\pi}{\pi}\)，两边乘 \(\pi\) 就得到 \(\nabla\pi=\pi\,\nabla\log\pi\)。代入 (4) 即可。" data-sym="!\nabla_\theta\log\pi_\theta(y\mid x)::“得分函数”：参数往这个方向改，回答 \(y\) 的概率会变大;; \pi_\theta(y\mid x)::回答 \(y\) 的概率，在这里充当求和的权重;; R(y)::回答的得分;; \sum_y::对所有回答求和;; \nabla_\theta J::目标对参数的梯度">\[ \nabla_\theta J=\sum_{y}\pi_\theta(y\mid x)\;\nabla_\theta\log\pi_\theta(y\mid x)\;R(y) \]</div>
-      <div class="ln box" data-s="3" data-eq="6" data-en="REINFORCE · Score-Function Estimator" data-ex="让模型写一个回答：30% 的情况写出 A，得到 \(1\times\nabla\log\pi_\theta(A)\)；70% 的情况写出 B 或 C，得到 0。平均下来和 (5) 一样。" data-uses="5" data-via="“概率 × …”求和，就是期望" data-why="这就是 REINFORCE（策略梯度）公式。一句话：沿着“让这个回答更可能出现”的方向走，步子大小由它的得分决定。" data-how="\(\sum_y\pi_\theta(y\mid x)\,f(y)=\mathbb E_{y\sim\pi_\theta}[f(y)]\)，这里 \(f(y)=R(y)\,\nabla_\theta\log\pi_\theta(y\mid x)\)。" data-sym="!\mathbb E_{y\sim\pi_\theta}::让模型自己写回答 \(y\)，再取平均;; !R(y)\,\nabla_\theta\log\pi_\theta::得分 × 推高方向：得分决定推多少，梯度决定往哪推;; \nabla_\theta J::目标对参数的梯度;; R(y)::得分;; \pi_\theta(y\mid x)::回答的概率">\[ \nabla_\theta J=\mathbb E_{y\sim\pi_\theta}\Big[\,R(y)\;\nabla_\theta\log\pi_\theta(y\mid x)\Big] \]</div>
-      <div class="ln" data-s="4" data-eq="7" data-en="Monte Carlo Estimate（蒙特卡洛估计）" data-ex="采 \(N=4\) 个：A、B、A、C。\(\nabla J\approx\frac14\big(\nabla\log\pi(A)+0+\nabla\log\pi(A)+0\big)=\frac12\nabla\log\pi(A)\)：只推高 A。" data-uses="6" data-via="实际做法：采 \(N\) 个回答，取平均" data-why="期望没法精确算（回答有天文数字那么多），就让模型写 \(N\) 个回答，用平均值来近似。" data-how="R=0 的回答这一项为 0，对梯度没有贡献；R=1 的回答，它的 log 概率被往上推。" data-sym="!\approx::约等于：用有限个样本近似期望;; !\frac1N\sum_{i=1}^{N}::对 \(N\) 个样本求平均;; N::采样的回答个数;; i::样本编号，从 1 到 \(N\);; y_i::第 \(i\) 个采样出来的回答;; R(y_i)::第 \(i\) 个回答的得分;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高第 \(i\) 个回答概率的方向">\[ \nabla_\theta J\approx\frac1N\sum_{i=1}^{N}R(y_i)\,\nabla_\theta\log\pi_\theta(y_i\mid x) \]</div>
+      <div class="ln" data-s="1" data-eq="4" data-srcs="G:-;;J:3;;E:3;;M:3;;P:-" data-moves="G:新：对 θ 求梯度;;J:目标 J;;E:期望展开成 Σ 概率 × 值;;M:x 固定后简写成 R(y);;P:梯度只作用在概率上" data-en="Policy Gradient（策略梯度）" data-ex="B、C 的 \(R=0\)，这两项乘完是 0，只剩 A：\(\nabla_\theta J=\nabla_\theta\pi_\theta(A\mid x)\times1\)。想提高平均分，就要提高答对的 A 的概率。" data-uses="3" data-via="固定一道题 \(x\)，对 \(\theta\) 求梯度" data-why="梯度告诉我们：参数往哪个方向改，平均分涨得最快。" data-how="期望就是“概率 × 得分”对所有回答求和。得分 \(R\) 不依赖 \(\theta\)，只有概率 \(\pi_\theta\) 依赖 \(\theta\)。" data-sym="!\nabla_\theta::梯度：对 \(\theta\) 的每个分量求导，指向让函数增长最快的方向;; !\sum_{y}::对所有可能的回答求和（实际有天文数字那么多）;; J::目标函数（平均得分）;; \pi_\theta(y\mid x)::回答 \(y\) 被写出来的概率;; R(y)::回答 \(y\) 的得分（题目 \(x\) 固定，所以省略不写）;; x::固定的一道题">\[ \class{tG}{\nabla_\theta}\class{tJ}{J}=\nabla_\theta\class{tE}{\sum_{y}\pi_\theta(y\mid x)}\,\class{tM}{R(y)}=\sum_{y}\class{tP}{\nabla_\theta\pi_\theta(y\mid x)}\,R(y) \]</div>
+      <div class="ln" data-s="2" data-eq="5" data-srcs="P:4;;L:4/P;;M:4" data-moves="P:∇π = π · ∇log π 的前一半;;L:∇π = π · ∇log π 的后一半;;M:原样保留" data-en="Log-Derivative Trick / Likelihood-Ratio Trick" data-ex="A 那一项变成 \(0.3\times\nabla_\theta\log\pi_\theta(A\mid x)\times1\)：权重 0.3 是 A 现在被写出来的概率。" data-uses="4" data-via="log 求导技巧：\(\nabla\pi=\pi\,\nabla\log\pi\)" data-why="把式子凑回“概率 × 某个东西”的形状，这样就能用采样来估计，不用真的去枚举所有回答。" data-how="因为 \(\nabla\log\pi=\dfrac{\nabla\pi}{\pi}\)，两边乘 \(\pi\) 就得到 \(\nabla\pi=\pi\,\nabla\log\pi\)。代入 (4) 即可。" data-sym="!\nabla_\theta\log\pi_\theta(y\mid x)::“得分函数”：参数往这个方向改，回答 \(y\) 的概率会变大;; \pi_\theta(y\mid x)::回答 \(y\) 的概率，在这里充当求和的权重;; R(y)::回答的得分;; \sum_y::对所有回答求和;; \nabla_\theta J::目标对参数的梯度">\[ \nabla_\theta J=\sum_{y}\class{tP}{\pi_\theta(y\mid x)}\;\class{tL}{\nabla_\theta\log\pi_\theta(y\mid x)}\;\class{tM}{R(y)} \]</div>
+      <div class="ln box" data-s="3" data-eq="6" data-srcs="E:5/P;;M:5;;L:5" data-moves="E:Σ π(y)·(…) 写回期望;;M:原样;;L:原样" data-en="REINFORCE · Score-Function Estimator" data-ex="让模型写一个回答：30% 的情况写出 A，得到 \(1\times\nabla\log\pi_\theta(A)\)；70% 的情况写出 B 或 C，得到 0。平均下来和 (5) 一样。" data-uses="5" data-via="“概率 × …”求和，就是期望" data-why="这就是 REINFORCE（策略梯度）公式。一句话：沿着“让这个回答更可能出现”的方向走，步子大小由它的得分决定。" data-how="\(\sum_y\pi_\theta(y\mid x)\,f(y)=\mathbb E_{y\sim\pi_\theta}[f(y)]\)，这里 \(f(y)=R(y)\,\nabla_\theta\log\pi_\theta(y\mid x)\)。" data-sym="!\mathbb E_{y\sim\pi_\theta}::让模型自己写回答 \(y\)，再取平均;; !R(y)\,\nabla_\theta\log\pi_\theta::得分 × 推高方向：得分决定推多少，梯度决定往哪推;; \nabla_\theta J::目标对参数的梯度;; R(y)::得分;; \pi_\theta(y\mid x)::回答的概率">\[ \nabla_\theta J=\class{tE}{\mathbb E_{y\sim\pi_\theta}}\Big[\,\class{tM}{R(y)}\;\class{tL}{\nabla_\theta\log\pi_\theta(y\mid x)}\Big] \]</div>
+      <div class="ln" data-s="4" data-eq="7" data-srcs="E:6;;M:6;;L:6" data-moves="E:期望 → N 个样本的平均;;M:换成第 i 个样本;;L:换成第 i 个样本" data-en="Monte Carlo Estimate（蒙特卡洛估计）" data-ex="采 \(N=4\) 个：A、B、A、C。\(\nabla J\approx\frac14\big(\nabla\log\pi(A)+0+\nabla\log\pi(A)+0\big)=\frac12\nabla\log\pi(A)\)：只推高 A。" data-uses="6" data-via="实际做法：采 \(N\) 个回答，取平均" data-why="期望没法精确算（回答有天文数字那么多），就让模型写 \(N\) 个回答，用平均值来近似。" data-how="R=0 的回答这一项为 0，对梯度没有贡献；R=1 的回答，它的 log 概率被往上推。" data-sym="!\approx::约等于：用有限个样本近似期望;; !\frac1N\sum_{i=1}^{N}::对 \(N\) 个样本求平均;; N::采样的回答个数;; i::样本编号，从 1 到 \(N\);; y_i::第 \(i\) 个采样出来的回答;; R(y_i)::第 \(i\) 个回答的得分;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高第 \(i\) 个回答概率的方向">\[ \nabla_\theta J\approx\class{tE}{\frac1N\sum_{i=1}^{N}}\class{tM}{R(y_i)}\,\class{tL}{\nabla_\theta\log\pi_\theta(y_i\mid x)} \]</div>
     </div>
   </div>
 </section>
@@ -330,8 +348,8 @@ aside.notes{display:none}
     </div>
     <div class="deriv">
       <div class="say" data-s="1">按 (7)，只要 \(R\gt 0\)，回答就会被往上推。如果三个回答得 8、9、10 分，<b>三个全都被推高</b>，只是 10 分的推得多一点。信号很“糊”，要采很多样本才能分清谁好谁坏，这就是<b>方差大</b>（high variance）。</div>
-      <div class="ln" data-s="2" data-eq="8" data-en="Baseline · Variance Reduction（方差缩减）" data-ex="换成 0–10 分的奖励模型给笔盒题打分：A（全对）10 分，C（思路对、算错一步）9 分，B（顺序错）8 分。取 \(b=9\)，三项的系数变成 \(+1,\ 0,\ -1\)。" data-sym="!b::基线（baseline）：一个“预期得分”，不能依赖于具体回答;; !R(y_i)-b::比预期好多少：正数推高，负数压低;; N::样本数;; y_i::第 \(i\) 个回答;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高 \(y_i\) 概率的方向" data-uses="7" data-via="把 \(R\) 换成 \(R-b\)" data-why="减掉一个“预期分数” \(b\) 后，比预期好的回答 \(R-b\gt 0\) 被推高，比预期差的 \(R-b\lt 0\) 被压低。方向更明确，学得更快更稳。" data-how="只要 \(b\) 不依赖于具体回答 \(y\)，减掉它<b>不会改变梯度的期望</b>：因为 \(\mathbb E_{y\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(y)]=\sum_y\nabla_\theta\pi_\theta(y)=\nabla_\theta 1=0\)。所以这是“免费”的降噪。" data-sym="b::基线（baseline），可以理解为“预期得分”">\[ \nabla_\theta J\approx\frac1N\sum_{i=1}^{N}\big(R(y_i)-b\big)\,\nabla_\theta\log\pi_\theta(y_i\mid x) \]</div>
-      <div class="ln box" data-s="3" data-eq="9" data-en="Advantage（优势）" data-ex="\(A_A=10-9=+1\)，\(A_C=9-9=0\)，\(A_B=8-9=-1\)：A 推高，C 不动，B 压低。" data-uses="8" data-via="给 \(R-b\) 起个名字：优势" data-why="“优势”是整个课程最重要的概念：这个回答比预期好多少。后面 PPO 和 GRPO 的区别，本质上就是 \(b\) 怎么算。" data-how="\(A\gt 0\)：比预期好，推高；\(A\lt 0\)：比预期差，压低；\(A=0\)：和预期一样，不动。" data-sym="!A_i::优势（advantage）：第 \(i\) 个回答比预期好多少;; R(y_i)::第 \(i\) 个回答的实际得分;; b::基线（预期得分）;; i::回答编号">\[ A_i=R(y_i)-b \]</div>
+      <div class="ln" data-s="2" data-eq="8" data-srcs="E:7;;M:7;;B:-;;L:7" data-moves="E:不变;;M:不变;;B:新：减去基线 b;;L:不变" data-en="Baseline · Variance Reduction（方差缩减）" data-ex="换成 0–10 分的奖励模型给笔盒题打分：A（全对）10 分，C（思路对、算错一步）9 分，B（顺序错）8 分。取 \(b=9\)，三项的系数变成 \(+1,\ 0,\ -1\)。" data-sym="!b::基线（baseline）：一个“预期得分”，不能依赖于具体回答;; !R(y_i)-b::比预期好多少：正数推高，负数压低;; N::样本数;; y_i::第 \(i\) 个回答;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高 \(y_i\) 概率的方向" data-uses="7" data-via="把 \(R\) 换成 \(R-b\)" data-why="减掉一个“预期分数” \(b\) 后，比预期好的回答 \(R-b\gt 0\) 被推高，比预期差的 \(R-b\lt 0\) 被压低。方向更明确，学得更快更稳。" data-how="只要 \(b\) 不依赖于具体回答 \(y\)，减掉它<b>不会改变梯度的期望</b>：因为 \(\mathbb E_{y\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(y)]=\sum_y\nabla_\theta\pi_\theta(y)=\nabla_\theta 1=0\)。所以这是“免费”的降噪。" data-sym="b::基线（baseline），可以理解为“预期得分”">\[ \nabla_\theta J\approx\class{tE}{\frac1N\sum_{i=1}^{N}}\big(\class{tM}{R(y_i)}-\class{tB}{b}\big)\,\class{tL}{\nabla_\theta\log\pi_\theta(y_i\mid x)} \]</div>
+      <div class="ln box" data-s="3" data-eq="9" data-srcs="A:-;;M:8;;B:8" data-moves="A:给括号起名：优势;;M:来自 (8) 的括号;;B:来自 (8) 的括号" data-en="Advantage（优势）" data-ex="\(A_A=10-9=+1\)，\(A_C=9-9=0\)，\(A_B=8-9=-1\)：A 推高，C 不动，B 压低。" data-uses="8" data-via="给 \(R-b\) 起个名字：优势" data-why="“优势”是整个课程最重要的概念：这个回答比预期好多少。后面 PPO 和 GRPO 的区别，本质上就是 \(b\) 怎么算。" data-how="\(A\gt 0\)：比预期好，推高；\(A\lt 0\)：比预期差，压低；\(A=0\)：和预期一样，不动。" data-sym="!A_i::优势（advantage）：第 \(i\) 个回答比预期好多少;; R(y_i)::第 \(i\) 个回答的实际得分;; b::基线（预期得分）;; i::回答编号">\[ \class{tA}{A_i}=\class{tM}{R(y_i)}-\class{tB}{b} \]</div>
       <div class="note" data-s="4">数字检查：取 \(b=\) 平均分 9，优势变成 \(-1,\;0,\;+1\)。<strong>只有 10 分的被推高，8 分的被压低。</strong></div>
     </div>
   </div>
@@ -354,10 +372,10 @@ aside.notes{display:none}
     </div>
     <div class="deriv">
       <div class="say" data-s="1"><b>思路</b>：基线 \(b\) 最好就是“在当前局面下的预期得分”。这个预期分让另一个模型 <b>Critic（评论家 / 价值模型 Value Model）</b> 来学着估；写答案的模型叫 <b>Actor（演员 / 策略模型 Policy Model）</b>。</div>
-      <div class="ln" data-s="2" data-eq="10" data-en="State-Value Function（状态价值函数）· Discount Factor（折扣因子）" data-ex="\(s_t\) = 笔盒题 + 已写的“3×12=36，”。照这样写下去，最后答对的概率大约 90%，所以 \(V(s_t)\approx0.9\)（\(\gamma=1\)，奖励只有最后的 0 或 1）。" data-via="价值函数：从这一步往后，预计能拿多少分" data-why="它就是每一步的“预期分”，正好拿来当基线。" data-how="对大模型来说，\(s_t\) 是“题目 + 前 \(t\) 个 token”，\(V(s_t)\) 就是“照这样写下去，最后答对的概率大概多少”。" data-sym="!V^\pi(s_t)::状态价值：在状态 \(s_t\) 照策略 \(\pi\) 继续下去，预计总共能拿多少分;; !\gamma::折扣因子（0 到 1），越远的奖励打折越多；大模型里通常取 1;; s_t::第 \(t\) 步的状态（题目 + 已写的 token）;; r_{t+k}::从现在起第 \(k\) 步之后拿到的奖励;; k::往后看的步数;; \gamma^{k}::\(k\) 步之后奖励的折扣系数;; \sum_{k\ge 0}::从 \(k=0\) 一直加到结束;; \mathbb E_\pi::按策略 \(\pi\) 的行为取平均;; \pi::策略">\[ V^\pi(s_t)=\mathbb E_\pi\Big[\sum_{k\ge 0}\gamma^{k}\,r_{t+k}\Big] \]</div>
-      <div class="ln" data-s="3" data-eq="11" data-en="Action-Value Function (Q-function) · Advantage Function" data-ex="在 \(s_t\) 下一个 token 写“36−8”：之后答对的概率约 0.95，\(Q=0.95\)，\(A_t=0.95-0.9=+0.05\)；写“36+8”：必错，\(Q=0\)，\(A_t=-0.9\)。" data-uses="9,10" data-via="每一步的优势 = 选了这个动作的价值 − 平均价值" data-why="把 (9) 从“整段回答”细化到“每一个 token”：这个 token 选得比平均好多少。" data-how="\(Q(s_t,a_t)\) 是“在 \(s_t\) 选了动作 \(a_t\) 之后”的预期总分，\(V(s_t)\) 是“在 \(s_t\) 按策略随便选”的预期总分，二者之差就是这个动作的优势。" data-sym="!A_t::第 \(t\) 步（第 \(t\) 个 token）的优势;; !Q(s_t,a_t)::动作价值：在 \(s_t\) 先选动作 \(a_t\)，之后照策略走，预计总分;; V(s_t)::状态价值：在 \(s_t\) 照策略走的预计总分（平均水平）;; a_t::第 \(t\) 步选的动作（写的 token）;; s_t::第 \(t\) 步的状态">\[ A_t=Q(s_t,a_t)-V(s_t) \]</div>
-      <div class="ln" data-s="4" data-eq="12" data-en="Temporal-Difference (TD) Error（时序差分误差）" data-ex="写完“36−8”后：中间这一步没有奖励，\(r_t=0\)；\(\gamma=1\)；新状态价值 0.95。\(\delta_t=0+0.95-0.9=+0.05\)。" data-uses="10,11" data-via="\(Q\) 不好算，用“走一步看看”来近似" data-why="TD 误差：实际走一步后得到的估计，减去走之前的估计。估计变好了，说明这一步选得好。" data-how="\(Q(s_t,a_t)\approx r_t+\gamma V(s_{t+1})\)：当下拿到的奖励 + 下一个状态的预期分。" data-sym="!\delta_t::TD 误差：走一步之后的估计 − 走之前的估计;; r_t::第 \(t\) 步实际拿到的奖励;; \gamma::折扣因子;; V(s_{t+1})::下一个状态的预计总分;; V(s_t)::当前状态的预计总分;; s_{t+1}::做完动作后的新状态">\[ \delta_t=r_t+\gamma\,V(s_{t+1})-V(s_t) \]</div>
-      <div class="ln box" data-s="5" data-eq="13" data-en="Generalized Advantage Estimation (GAE，广义优势估计)" data-ex="设后面两步的 \(\delta\) 是 \(+0.05,\ +0.03\)，再往后都是 0；\(\gamma=1,\ \lambda=0.95\)：\(\hat A_t=0.05+0.95\times0.03\approx0.078\)。" data-uses="12" data-via="GAE：把多步的 \(\delta\) 加权平均" data-why="PPO 实际用的就是这个优势估计。它完全依赖 Critic 给出的 \(V\)；Critic 估不准，优势就不准。" data-how="只看一步，偏差大；看到底，方差大。\(\lambda\) 在两者之间折中：越远的 \(\delta\) 权重越小。" data-sym="!\hat A_t::第 \(t\) 步优势的估计值（帽子 ^ 表示“估计”）;; !\lambda::GAE 参数（0 到 1）：越大越看重远处，方差越大、偏差越小;; \gamma::折扣因子;; (\gamma\lambda)^{l}::第 \(l\) 步之后的 \(\delta\) 的权重，逐步衰减;; l::往后数的步数;; \delta_{t+l}::第 \(t+l\) 步的 TD 误差，见 (12);; \sum_{l\ge 0}::从 \(l=0\) 加到结束">\[ \hat A_t=\sum_{l\ge 0}(\gamma\lambda)^{l}\,\delta_{t+l} \]</div>
+      <div class="ln" data-s="2" data-eq="10" data-srcs="B:9;;E:-;;M:9" data-moves="B:用价值 V 充当基线 b;;E:按策略平均;;M:整段得分 → 每一步的奖励" data-en="State-Value Function（状态价值函数）· Discount Factor（折扣因子）" data-ex="\(s_t\) = 笔盒题 + 已写的“3×12=36，”。照这样写下去，最后答对的概率大约 90%，所以 \(V(s_t)\approx0.9\)（\(\gamma=1\)，奖励只有最后的 0 或 1）。" data-via="价值函数：从这一步往后，预计能拿多少分" data-why="它就是每一步的“预期分”，正好拿来当基线。" data-how="对大模型来说，\(s_t\) 是“题目 + 前 \(t\) 个 token”，\(V(s_t)\) 就是“照这样写下去，最后答对的概率大概多少”。" data-sym="!V^\pi(s_t)::状态价值：在状态 \(s_t\) 照策略 \(\pi\) 继续下去，预计总共能拿多少分;; !\gamma::折扣因子（0 到 1），越远的奖励打折越多；大模型里通常取 1;; s_t::第 \(t\) 步的状态（题目 + 已写的 token）;; r_{t+k}::从现在起第 \(k\) 步之后拿到的奖励;; k::往后看的步数;; \gamma^{k}::\(k\) 步之后奖励的折扣系数;; \sum_{k\ge 0}::从 \(k=0\) 一直加到结束;; \mathbb E_\pi::按策略 \(\pi\) 的行为取平均;; \pi::策略">\[ \class{tB}{V^\pi(s_t)}=\class{tE}{\mathbb E_\pi}\Big[\sum_{k\ge 0}\gamma^{k}\,\class{tM}{r_{t+k}}\Big] \]</div>
+      <div class="ln" data-s="3" data-eq="11" data-srcs="A:9;;Q:-;;B:10" data-moves="A:(9) 的逐 token 版本;;Q:新：先选 aₜ 后的价值;;B:基线 = V (10)" data-en="Action-Value Function (Q-function) · Advantage Function" data-ex="在 \(s_t\) 下一个 token 写“36−8”：之后答对的概率约 0.95，\(Q=0.95\)，\(A_t=0.95-0.9=+0.05\)；写“36+8”：必错，\(Q=0\)，\(A_t=-0.9\)。" data-uses="9,10" data-via="每一步的优势 = 选了这个动作的价值 − 平均价值" data-why="把 (9) 从“整段回答”细化到“每一个 token”：这个 token 选得比平均好多少。" data-how="\(Q(s_t,a_t)\) 是“在 \(s_t\) 选了动作 \(a_t\) 之后”的预期总分，\(V(s_t)\) 是“在 \(s_t\) 按策略随便选”的预期总分，二者之差就是这个动作的优势。" data-sym="!A_t::第 \(t\) 步（第 \(t\) 个 token）的优势;; !Q(s_t,a_t)::动作价值：在 \(s_t\) 先选动作 \(a_t\)，之后照策略走，预计总分;; V(s_t)::状态价值：在 \(s_t\) 照策略走的预计总分（平均水平）;; a_t::第 \(t\) 步选的动作（写的 token）;; s_t::第 \(t\) 步的状态">\[ \class{tA}{A_t}=\class{tQ}{Q(s_t,a_t)}-\class{tB}{V(s_t)} \]</div>
+      <div class="ln" data-s="4" data-eq="12" data-srcs="D:11/A;;Q:11;;B:11" data-moves="D:Aₜ 的一步估计;;Q:Q ≈ 这一步奖励 + 下一步价值;;B:不变" data-en="Temporal-Difference (TD) Error（时序差分误差）" data-ex="写完“36−8”后：中间这一步没有奖励，\(r_t=0\)；\(\gamma=1\)；新状态价值 0.95。\(\delta_t=0+0.95-0.9=+0.05\)。" data-uses="10,11" data-via="\(Q\) 不好算，用“走一步看看”来近似" data-why="TD 误差：实际走一步后得到的估计，减去走之前的估计。估计变好了，说明这一步选得好。" data-how="\(Q(s_t,a_t)\approx r_t+\gamma V(s_{t+1})\)：当下拿到的奖励 + 下一个状态的预期分。" data-sym="!\delta_t::TD 误差：走一步之后的估计 − 走之前的估计;; r_t::第 \(t\) 步实际拿到的奖励;; \gamma::折扣因子;; V(s_{t+1})::下一个状态的预计总分;; V(s_t)::当前状态的预计总分;; s_{t+1}::做完动作后的新状态">\[ \class{tD}{\delta_t}=\class{tQ}{r_t+\gamma\,V(s_{t+1})}-\class{tB}{V(s_t)} \]</div>
+      <div class="ln box" data-s="5" data-eq="13" data-srcs="A:11;;D:12" data-moves="A:优势的估计值 Â;;D:多步的 δ 按 (γλ)ˡ 加权" data-en="Generalized Advantage Estimation (GAE，广义优势估计)" data-ex="设后面两步的 \(\delta\) 是 \(+0.05,\ +0.03\)，再往后都是 0；\(\gamma=1,\ \lambda=0.95\)：\(\hat A_t=0.05+0.95\times0.03\approx0.078\)。" data-uses="12" data-via="GAE：把多步的 \(\delta\) 加权平均" data-why="PPO 实际用的就是这个优势估计。它完全依赖 Critic 给出的 \(V\)；Critic 估不准，优势就不准。" data-how="只看一步，偏差大；看到底，方差大。\(\lambda\) 在两者之间折中：越远的 \(\delta\) 权重越小。" data-sym="!\hat A_t::第 \(t\) 步优势的估计值（帽子 ^ 表示“估计”）;; !\lambda::GAE 参数（0 到 1）：越大越看重远处，方差越大、偏差越小;; \gamma::折扣因子;; (\gamma\lambda)^{l}::第 \(l\) 步之后的 \(\delta\) 的权重，逐步衰减;; l::往后数的步数;; \delta_{t+l}::第 \(t+l\) 步的 TD 误差，见 (12);; \sum_{l\ge 0}::从 \(l=0\) 加到结束">\[ \class{tA}{\hat A_t}=\sum_{l\ge 0}(\gamma\lambda)^{l}\,\class{tD}{\delta_{t+l}} \]</div>
     </div>
   </div>
 </section>
@@ -365,7 +383,7 @@ aside.notes{display:none}
 <!-- 8 PPO 问题 -->
 <section class="slide" id="ppo" data-chap="PPO" data-plan="90">
   <div class="hd"><span class="sec">PPO · 1 / 3</span><h2>新问题：一步迈太大，模型就崩</h2></div>
-  <div class="body" data-rail="6">
+  <div class="body" data-rail="6,13">
     <div class="railfig"><div class="ttl">步子太大会掉下悬崖</div>
       <svg class="pic" viewBox="0 0 290 170">
         <path d="M10 140 C60 140 90 40 150 35 C175 33 185 40 192 60 L198 150 L280 150" fill="none" stroke="var(--mut)" stroke-width="2.5"/>
@@ -378,8 +396,8 @@ aside.notes{display:none}
     </div>
     <div class="deriv">
       <div class="say" data-s="1">采样（sampling，也叫 rollout：让大模型写回答）非常贵。我们希望<b>采一批数据，就多更新几次</b>。但更新几次后，模型已经变了：数据是旧模型 \(\pi_{\theta_{\text{old}}}\) 写的，而我们在更新新模型 \(\pi_\theta\)。</div>
-      <div class="ln" data-s="2" data-eq="14" data-en="Probability Ratio · Importance Sampling（重要性采样）" data-ex="笔盒题最后的 token “28”：旧模型给它的概率是 0.5，更新一次后新模型给 0.6，所以 \(r_t=0.6/0.5=1.2\)。" data-via="衡量新旧模型差多少：概率比" data-why="用这个比值修正“数据来自旧模型”的偏差（重要性采样），同时它也是“模型变了多少”的直接度量。" data-how="比值 = 1：新旧模型对这个 token 的看法一样。比值 = 1.5：新模型选它的概率是旧模型的 1.5 倍。比值 = 0.5：只剩一半。" data-sym="!r_t(\theta)::概率比（ratio）：新模型 / 旧模型 选这个动作的概率。注意：它和奖励 \(r_t\) 撞名了，PPO 论文就是这样写的;; !\pi_{\theta_{\text{old}}}::采样那一刻的旧模型，参数冻结不动;; \pi_\theta::正在更新的新模型;; \theta_{\text{old}}::旧模型参数;; a_t::第 \(t\) 步的动作（token）;; s_t::第 \(t\) 步的状态">\[ r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)} \]</div>
-      <div class="ln" data-s="3" data-eq="15" data-en="Surrogate Objective（替代目标）· Conservative Policy Iteration" data-ex="“28”所在的回答是对的，设 \(\hat A_t=+1\)：这一项是 \(1.2\times1=1.2\)。没有刹车的话，优化器会继续把 0.6 往上推。" data-uses="14,13" data-via="用概率比 × 优势，作为新的优化目标" data-why="在 \(\theta=\theta_{\text{old}}\) 处，它的梯度和策略梯度 (6) 一样；好处是可以对同一批数据反复优化。" data-how="\(\hat A_t\gt 0\) 时，想让 \(r_t\) 变大；\(\hat A_t\lt 0\) 时，想让 \(r_t\) 变小。" data-sym="!L^{\text{CPI}}::保守策略迭代（Conservative Policy Iteration）的目标函数;; \mathbb E_t::对所有采样到的时间步 \(t\) 取平均;; r_t(\theta)::概率比，见 (14);; \hat A_t::优势估计，见 (13)">\[ L^{\text{CPI}}(\theta)=\mathbb E_t\big[\,r_t(\theta)\,\hat A_t\,\big] \]</div>
+      <div class="ln" data-s="2" data-eq="14" data-srcs="I:-;;P:6/L;;S:-" data-moves="I:新：概率比;;P:正在更新的策略;;S:新：采样时的旧策略" data-en="Probability Ratio · Importance Sampling（重要性采样）" data-ex="笔盒题最后的 token “28”：旧模型给它的概率是 0.5，更新一次后新模型给 0.6，所以 \(r_t=0.6/0.5=1.2\)。" data-via="衡量新旧模型差多少：概率比" data-why="用这个比值修正“数据来自旧模型”的偏差（重要性采样），同时它也是“模型变了多少”的直接度量。" data-how="比值 = 1：新旧模型对这个 token 的看法一样。比值 = 1.5：新模型选它的概率是旧模型的 1.5 倍。比值 = 0.5：只剩一半。" data-sym="!r_t(\theta)::概率比（ratio）：新模型 / 旧模型 选这个动作的概率。注意：它和奖励 \(r_t\) 撞名了，PPO 论文就是这样写的;; !\pi_{\theta_{\text{old}}}::采样那一刻的旧模型，参数冻结不动;; \pi_\theta::正在更新的新模型;; \theta_{\text{old}}::旧模型参数;; a_t::第 \(t\) 步的动作（token）;; s_t::第 \(t\) 步的状态">\[ \class{tI}{r_t(\theta)}=\frac{\class{tP}{\pi_\theta(a_t\mid s_t)}}{\class{tS}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)}} \]</div>
+      <div class="ln" data-s="3" data-eq="15" data-srcs="J:-;;E:6;;I:14;;A:13" data-moves="J:新目标（替代目标）;;E:对时间步平均;;I:概率比 (14);;A:优势 (13)" data-en="Surrogate Objective（替代目标）· Conservative Policy Iteration" data-ex="“28”所在的回答是对的，设 \(\hat A_t=+1\)：这一项是 \(1.2\times1=1.2\)。没有刹车的话，优化器会继续把 0.6 往上推。" data-uses="14,13" data-via="用概率比 × 优势，作为新的优化目标" data-why="在 \(\theta=\theta_{\text{old}}\) 处，它的梯度和策略梯度 (6) 一样；好处是可以对同一批数据反复优化。" data-how="\(\hat A_t\gt 0\) 时，想让 \(r_t\) 变大；\(\hat A_t\lt 0\) 时，想让 \(r_t\) 变小。" data-sym="!L^{\text{CPI}}::保守策略迭代（Conservative Policy Iteration）的目标函数;; \mathbb E_t::对所有采样到的时间步 \(t\) 取平均;; r_t(\theta)::概率比，见 (14);; \hat A_t::优势估计，见 (13)">\[ \class{tJ}{L^{\text{CPI}}(\theta)}=\class{tE}{\mathbb E_t}\big[\,\class{tI}{r_t(\theta)}\,\class{tA}{\hat A_t}\,\big] \]</div>
       <div class="say" data-s="4"><b>隐患</b>：(15) 没有任何刹车。只要 \(\hat A_t\gt 0\)，优化器就会把 \(r_t\) 推到 2、5、10……新模型离旧模型越来越远，而优势 \(\hat A_t\) 是用旧模型估的，早就不准了。</div>
     </div>
   </div>
@@ -403,7 +421,7 @@ aside.notes{display:none}
       <div class="cap">好动作：r 超过 1.2 后不再加分。坏动作：r 低于 0.8 后不再加分。“已经改够了，就别再改了”。</div>
     </div>
     <div class="deriv">
-      <div class="ln box" data-s="1" data-eq="16" data-en="Clipped Surrogate Objective · PPO (Proximal Policy Optimization)" data-ex="继续推到新概率 0.75，\(r=1.5\)：\(\min(1.5\times1,\ \operatorname{clip}(1.5,0.8,1.2)\times1)=\min(1.5,1.2)=1.2\)，和 \(r=1.2\) 时一样多，再推也不加分，于是停下。" data-uses="15" data-via="在 (15) 上加一个裁剪，再取较小值" data-why="这就是 PPO 的核心公式。它让每次更新都待在旧模型附近的“安全区”（类似 TRPO 的信任域 Trust Region） \([1-\epsilon,\,1+\epsilon]\) 里。" data-how="\(\operatorname{clip}(r,1-\epsilon,1+\epsilon)\)：把 \(r\) 夹在这个区间内，小于下界就取下界，大于上界就取上界。\(\min\) 取两者中更“悲观”的那个，保证不会因为改过头而得到额外好处。" data-sym="!\operatorname{clip}(r,a,b)::截断：\(r\lt a\) 取 \(a\)，\(r\gt b\) 取 \(b\)，否则保持 \(r\);; !\min::取两项中较小的那个（更悲观）;; !\epsilon::裁剪范围，常取 0.2;; L^{\text{CLIP}}::PPO 的裁剪目标函数;; 1-\epsilon,\ 1+\epsilon::安全区的下界和上界（0.8 和 1.2）;; r_t::概率比，见 (14);; \hat A_t::优势估计，见 (13);; \mathbb E_t::对时间步取平均">\[ L^{\text{CLIP}}(\theta)=\mathbb E_t\Big[\min\big(r_t\hat A_t,\;\operatorname{clip}(r_t,1-\epsilon,1+\epsilon)\,\hat A_t\big)\Big] \]</div>
+      <div class="ln box" data-s="1" data-eq="16" data-srcs="J:15;;E:15;;I:15;;C:-" data-moves="J:替换 L^CPI;;E:不变;;I:原来的 rₜ·Âₜ;;C:新：截断后的版本，取 min" data-en="Clipped Surrogate Objective · PPO (Proximal Policy Optimization)" data-ex="继续推到新概率 0.75，\(r=1.5\)：\(\min(1.5\times1,\ \operatorname{clip}(1.5,0.8,1.2)\times1)=\min(1.5,1.2)=1.2\)，和 \(r=1.2\) 时一样多，再推也不加分，于是停下。" data-uses="15" data-via="在 (15) 上加一个裁剪，再取较小值" data-why="这就是 PPO 的核心公式。它让每次更新都待在旧模型附近的“安全区”（类似 TRPO 的信任域 Trust Region） \([1-\epsilon,\,1+\epsilon]\) 里。" data-how="\(\operatorname{clip}(r,1-\epsilon,1+\epsilon)\)：把 \(r\) 夹在这个区间内，小于下界就取下界，大于上界就取上界。\(\min\) 取两者中更“悲观”的那个，保证不会因为改过头而得到额外好处。" data-sym="!\operatorname{clip}(r,a,b)::截断：\(r\lt a\) 取 \(a\)，\(r\gt b\) 取 \(b\)，否则保持 \(r\);; !\min::取两项中较小的那个（更悲观）;; !\epsilon::裁剪范围，常取 0.2;; L^{\text{CLIP}}::PPO 的裁剪目标函数;; 1-\epsilon,\ 1+\epsilon::安全区的下界和上界（0.8 和 1.2）;; r_t::概率比，见 (14);; \hat A_t::优势估计，见 (13);; \mathbb E_t::对时间步取平均">\[ \class{tJ}{L^{\text{CLIP}}(\theta)}=\class{tE}{\mathbb E_t}\Big[\min\big(\class{tI}{r_t\hat A_t},\;\class{tC}{\operatorname{clip}(r_t,1-\epsilon,1+\epsilon)\,\hat A_t}\big)\Big] \]</div>
       <div class="say ok" data-s="2"><b>好动作</b>（\(\hat A\gt 0\)）：\(r\) 从 1 往上涨时目标跟着涨；涨到 \(1+\epsilon=1.2\) 以后，裁剪那一项固定为 \(1.2\hat A\)，\(\min\) 取它，目标<b>变平</b>，梯度为 0，不再继续推。</div>
       <div class="say" data-s="3"><b>坏动作</b>（\(\hat A\lt 0\)）：\(r\) 往下降时目标变好；降到 \(1-\epsilon=0.8\) 以后，目标<b>变平</b>，不再继续压。</div>
       <div class="note" data-s="4">笔盒题数字检查：答对的回答里 token “28”，\(\hat A=+1\)，新概率从 0.5 涨到 0.75，\(r=1.5\)。\(r\hat A=1.5\)，裁剪后 \(1.2\times1=1.2\)，取 \(\min=1.2\)。<strong>再把 r 推高也拿不到更多分</strong>，于是优化器不会继续推。</div>
@@ -421,7 +439,7 @@ aside.notes{display:none}
       <g data-s="3"><rect x="600" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--mut)" stroke-width="2"/><text x="735" y="48" text-anchor="middle" class="big">奖励模型 Reward</text><text x="735" y="80" text-anchor="middle">给整段回答打分 R</text><text x="735" y="106" text-anchor="middle">（RLVR 里换成验证程序）</text><text x="735" y="134" text-anchor="middle">○ 冻结</text></g>
       <g data-s="4"><rect class="hot" data-on="6" x="895" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1030" y="48" text-anchor="middle" class="big">价值模型 Critic</text><text x="1030" y="80" text-anchor="middle">V：估每个 token 的预期分</text><text x="1030" y="106" text-anchor="middle">用来算优势 (13)</text><text x="1030" y="134" text-anchor="middle" class="ok">● 训练</text></g>
     </svg>
-    <div class="ln" data-s="5" data-eq="17" data-en="KL Penalty · Reference Model · Reward Model" data-ex="token “28”：\(\pi_\theta=0.6,\ \pi_{\text{ref}}=0.5,\ \beta=0.04\)，KL 惩罚 \(-0.04\times\log1.2\approx-0.007\)；它又是最后一个 token，所以再加上答对的 \(R=1\)，合计 \(r_t\approx0.993\)。" data-sym="!\beta::KL 惩罚的力度，越大越不许模型跑偏;; !\log\frac{\pi_\theta}{\pi_{\text{ref}}}::新模型比参考模型更偏爱这个 token 的程度（log 比值）;; r_t::这里是第 \(t\) 个 token 的奖励（不是概率比）;; \pi_\theta::正在训练的模型;; \pi_{\text{ref}}::参考模型：训练前的副本，冻结;; R(x,y)::奖励模型或验证器给整段回答的总分;; \underbrace{\cdot}_{\text{…}}::下括号，只是标注说明;; y_t::第 \(t\) 个 token;; x::题目;; y_{\lt t}::前面已写的 token" data-via="每个 token 的奖励 = KL 惩罚，最后一个 token 再加上总分" data-why="只追分数，模型可能学会“钻空子”，说出奇怪的话骗高分。KL 惩罚让它别离原始模型太远。" data-how="\(\log\dfrac{\pi_\theta}{\pi_{\text{ref}}}\) 越大，说明新模型越偏爱参考模型不爱写的 token，惩罚越重。PPO 把这个惩罚<b>放进奖励里</b>，GRPO 会把它挪出去。" data-sym="\beta::KL 惩罚的力度;; \pi_{\text{ref}}::参考模型;; R(x,y)::奖励模型/验证器给的总分">\[ r_t=-\beta\,\log\frac{\pi_\theta(y_t\mid x,y_{\lt t})}{\pi_{\text{ref}}(y_t\mid x,y_{\lt t})}\;+\;\underbrace{R(x,y)}_{\text{只在最后一个 token}} \]</div>
+    <div class="ln" data-s="5" data-eq="17" data-srcs="K:-;;M:-" data-moves="K:新：KL 惩罚，加进每个 token 的奖励;;M:奖励模型 / 验证器的总分 (3)" data-en="KL Penalty · Reference Model · Reward Model" data-ex="token “28”：\(\pi_\theta=0.6,\ \pi_{\text{ref}}=0.5,\ \beta=0.04\)，KL 惩罚 \(-0.04\times\log1.2\approx-0.007\)；它又是最后一个 token，所以再加上答对的 \(R=1\)，合计 \(r_t\approx0.993\)。" data-sym="!\beta::KL 惩罚的力度，越大越不许模型跑偏;; !\log\frac{\pi_\theta}{\pi_{\text{ref}}}::新模型比参考模型更偏爱这个 token 的程度（log 比值）;; r_t::这里是第 \(t\) 个 token 的奖励（不是概率比）;; \pi_\theta::正在训练的模型;; \pi_{\text{ref}}::参考模型：训练前的副本，冻结;; R(x,y)::奖励模型或验证器给整段回答的总分;; \underbrace{\cdot}_{\text{…}}::下括号，只是标注说明;; y_t::第 \(t\) 个 token;; x::题目;; y_{\lt t}::前面已写的 token" data-via="每个 token 的奖励 = KL 惩罚，最后一个 token 再加上总分" data-why="只追分数，模型可能学会“钻空子”，说出奇怪的话骗高分。KL 惩罚让它别离原始模型太远。" data-how="\(\log\dfrac{\pi_\theta}{\pi_{\text{ref}}}\) 越大，说明新模型越偏爱参考模型不爱写的 token，惩罚越重。PPO 把这个惩罚<b>放进奖励里</b>，GRPO 会把它挪出去。" data-sym="\beta::KL 惩罚的力度;; \pi_{\text{ref}}::参考模型;; R(x,y)::奖励模型/验证器给的总分">\[ r_t=\class{tK}{-\beta\,\log\frac{\pi_\theta(y_t\mid x,y_{\lt t})}{\pi_{\text{ref}}(y_t\mid x,y_{\lt t})}}\;+\;\underbrace{\class{tM}{R(x,y)}}_{\text{只在最后一个 token}} \]</div>
     <div class="say" data-s="6" style="background:var(--acct)"><b>痛点</b>：① Critic 和 Actor 一样大，显存和计算量几乎翻倍；② 奖励只在最后给一次，Critic 要学会给<b>每个 token</b> 估分，很难学准，估不准优势就不准。→ <b>能不能不要 Critic？</b></div>
   </div></div>
 </section>
@@ -477,11 +495,11 @@ aside.notes{display:none}
       <div class="cap">μ 是“这道题上模型的平均水平”；Â 量的是“比平均水平高出几个 σ”。</div>
     </div>
     <div class="deriv">
-      <div class="ln" data-s="1" data-eq="18" data-en="Group Sampling · Rollouts · Group Size" data-ex="\(q\) = 笔盒题，\(G=4\)：\(o_1\)“36−8=28”、\(o_2\)“3×(12−8)=12”、\(o_3\)“12×3−8=28”、\(o_4\)“3+12−8=7”，得分 \(\mathbf r=(1,0,1,0)\)。" data-via="一道题 \(q\) 采 \(G\) 个回答，各自打分" data-how="\(q\) 就是前面的题目 \(x\)，\(o_i\) 是第 \(i\) 个回答（前面写作 \(y\)）。这是 DeepSeekMath 论文里的记号。" data-sym="!q::题目（question），即前面的 \(x\);; !o_i::第 \(i\) 个回答（output），即前面的 \(y\);; G::组大小：每道题采几个回答，常见 4 到 64;; \{o_1,\dots,o_G\}::一组 \(G\) 个回答;; \mathbf r::这组回答的得分集合（粗体表示一组数）;; r_i::第 \(i\) 个回答的得分（这里是奖励，不是概率比）;; \longrightarrow::表示“采样得到”">\[ q\;\longrightarrow\;\{o_1,\dots,o_G\},\qquad \mathbf r=\{r_1,\dots,r_G\} \]</div>
-      <div class="ln" data-s="2" data-eq="19" data-en="Group Mean · Baseline" data-ex="\(\mu=(1+0+1+0)/4=0.5\)：这道题上，模型现在大约一半能做对。" data-uses="18" data-via="组内平均分" data-why="它就是新的基线 \(b\)：这道题上，模型现在的平均水平。" data-how="把 \(G\) 个得分加起来除以 \(G\)。" data-sym="!\mu::组均值：这道题上 \(G\) 个回答的平均得分，充当基线;; G::组大小;; r_j::第 \(j\) 个回答的得分;; j::求和用的编号，从 1 到 \(G\);; \sum_{j=1}^{G}::把 \(G\) 个得分加起来">\[ \mu=\frac1G\sum_{j=1}^{G}r_j \]</div>
-      <div class="ln" data-s="3" data-eq="20" data-en="Group Standard Deviation" data-ex="每个得分离均值都是 0.5，平方 0.25，平均 0.25，开根号 \(\sigma=0.5\)。" data-uses="18,19" data-via="组内标准差：分数分散得多开" data-why="用来统一尺度。不管奖励是 0/1 还是 0 到 100 分，除以 \(\sigma\) 后优势的大小都差不多。" data-how="每个得分减去均值、平方、求平均、再开根号。" data-sym="!\sigma::组标准差：得分分散得多开;; r_j-\mu::第 \(j\) 个得分离均值多远;; (\cdot)^2::平方，去掉正负号;; \sqrt{\cdot}::开平方根，把单位变回得分的单位;; G::组大小">\[ \sigma=\sqrt{\frac1G\sum_{j=1}^{G}\big(r_j-\mu\big)^2} \]</div>
-      <div class="ln box" data-s="4" data-eq="21" data-en="Group-Relative Advantage · Normalization（标准化）" data-ex="\(o_1,o_3\)：\((1-0.5)/0.5=+1\)；\(o_2,o_4\)：\((0-0.5)/0.5=-1\)。" data-uses="9,19,20" data-via="标准化：减均值、除以标准差" data-why="GRPO 的核心公式。和 (9) 对比：\(b\) 换成了组均值 \(\mu\)，再多除一个 \(\sigma\)。完全不需要 Critic。" data-how="实际实现里分母会加一个很小的数，写成 \(\sigma+\varepsilon\)，防止 \(\sigma=0\) 时除以零。" data-sym="!\hat A_i::第 \(i\) 个回答的组相对优势：比组平均高出几个标准差;; r_i::第 \(i\) 个回答的得分;; \mu::组均值，见 (19);; \sigma::组标准差，见 (20);; i::回答编号">\[ \hat A_i=\frac{r_i-\mu}{\sigma} \]</div>
-      <div class="ln" data-s="5" data-eq="22" data-en="Outcome Supervision（结果监督）· Token-level Advantage" data-ex="\(o_1\) 有 6 个 token（“3×12”“=36”“，36−8”“=28”“，答案”“28”），每个 token 的 \(\hat A_{1,t}\) 都是 +1；\(o_2\) 的每个 token 都是 −1。" data-uses="21,13" data-via="同一个回答里，每个 token 共享同一个优势" data-why="和 PPO 的 (13) 对比：PPO 给每个 token 单独估优势；GRPO 简单粗暴，整段回答对了，里面每个 token 都算“好”。" data-how="奖励只在最后给一次，没有 Critic 就没法区分哪个 token 更关键，所以干脆平均分配。" data-sym="!\hat A_{i,t}::回答 \(i\) 的第 \(t\) 个 token 的优势;; \hat A_i::回答 \(i\) 的整体优势，见 (21);; |o_i|::回答 \(i\) 的长度（token 个数）;; t::token 位置，从 1 到 \(|o_i|\)">\[ \hat A_{i,t}=\hat A_i\qquad\text{对 }t=1,\dots,|o_i| \]</div>
+      <div class="ln" data-s="1" data-eq="18" data-srcs="P:-;;M:9" data-moves="P:新：一题采 G 个回答;;M:每个回答的得分 = (9) 里的 R(yᵢ)" data-en="Group Sampling · Rollouts · Group Size" data-ex="\(q\) = 笔盒题，\(G=4\)：\(o_1\)“36−8=28”、\(o_2\)“3×(12−8)=12”、\(o_3\)“12×3−8=28”、\(o_4\)“3+12−8=7”，得分 \(\mathbf r=(1,0,1,0)\)。" data-via="一道题 \(q\) 采 \(G\) 个回答，各自打分" data-how="\(q\) 就是前面的题目 \(x\)，\(o_i\) 是第 \(i\) 个回答（前面写作 \(y\)）。这是 DeepSeekMath 论文里的记号。" data-sym="!q::题目（question），即前面的 \(x\);; !o_i::第 \(i\) 个回答（output），即前面的 \(y\);; G::组大小：每道题采几个回答，常见 4 到 64;; \{o_1,\dots,o_G\}::一组 \(G\) 个回答;; \mathbf r::这组回答的得分集合（粗体表示一组数）;; r_i::第 \(i\) 个回答的得分（这里是奖励，不是概率比）;; \longrightarrow::表示“采样得到”">\[ \class{tP}{q\;\longrightarrow\;\{o_1,\dots,o_G\}},\qquad \class{tM}{\mathbf r=\{r_1,\dots,r_G\}} \]</div>
+      <div class="ln" data-s="2" data-eq="19" data-srcs="B:9;;E:-;;M:18" data-moves="B:扮演 (9) 里的基线 b;;E:组内求平均;;M:组里的得分" data-en="Group Mean · Baseline" data-ex="\(\mu=(1+0+1+0)/4=0.5\)：这道题上，模型现在大约一半能做对。" data-uses="18" data-via="组内平均分" data-why="它就是新的基线 \(b\)：这道题上，模型现在的平均水平。" data-how="把 \(G\) 个得分加起来除以 \(G\)。" data-sym="!\mu::组均值：这道题上 \(G\) 个回答的平均得分，充当基线;; G::组大小;; r_j::第 \(j\) 个回答的得分;; j::求和用的编号，从 1 到 \(G\);; \sum_{j=1}^{G}::把 \(G\) 个得分加起来">\[ \class{tB}{\mu}=\class{tE}{\frac1G\sum_{j=1}^{G}}\class{tM}{r_j} \]</div>
+      <div class="ln" data-s="3" data-eq="20" data-srcs="H:-;;E:19;;M:19;;B:19" data-moves="H:新：标准差;;E:同样的组内平均;;M:得分;;B:减去均值" data-en="Group Standard Deviation" data-ex="每个得分离均值都是 0.5，平方 0.25，平均 0.25，开根号 \(\sigma=0.5\)。" data-uses="18,19" data-via="组内标准差：分数分散得多开" data-why="用来统一尺度。不管奖励是 0/1 还是 0 到 100 分，除以 \(\sigma\) 后优势的大小都差不多。" data-how="每个得分减去均值、平方、求平均、再开根号。" data-sym="!\sigma::组标准差：得分分散得多开;; r_j-\mu::第 \(j\) 个得分离均值多远;; (\cdot)^2::平方，去掉正负号;; \sqrt{\cdot}::开平方根，把单位变回得分的单位;; G::组大小">\[ \class{tH}{\sigma}=\sqrt{\class{tE}{\frac1G\sum_{j=1}^{G}}\big(\class{tM}{r_j}-\class{tB}{\mu}\big)^2} \]</div>
+      <div class="ln box" data-s="4" data-eq="21" data-srcs="A:9;;M:18;;B:19;;H:20" data-moves="A:对应 (9) 的优势;;M:第 i 个得分;;B:基线 b 换成组均值 μ;;H:再除以标准差" data-en="Group-Relative Advantage · Normalization（标准化）" data-ex="\(o_1,o_3\)：\((1-0.5)/0.5=+1\)；\(o_2,o_4\)：\((0-0.5)/0.5=-1\)。" data-uses="9,19,20" data-via="标准化：减均值、除以标准差" data-why="GRPO 的核心公式。和 (9) 对比：\(b\) 换成了组均值 \(\mu\)，再多除一个 \(\sigma\)。完全不需要 Critic。" data-how="实际实现里分母会加一个很小的数，写成 \(\sigma+\varepsilon\)，防止 \(\sigma=0\) 时除以零。" data-sym="!\hat A_i::第 \(i\) 个回答的组相对优势：比组平均高出几个标准差;; r_i::第 \(i\) 个回答的得分;; \mu::组均值，见 (19);; \sigma::组标准差，见 (20);; i::回答编号">\[ \class{tA}{\hat A_i}=\frac{\class{tM}{r_i}-\class{tB}{\mu}}{\class{tH}{\sigma}} \]</div>
+      <div class="ln" data-s="5" data-eq="22" data-srcs="T:-;;A:21" data-moves="T:新：每个 token 的优势;;A:整段回答的优势 (21)，原样复制" data-en="Outcome Supervision（结果监督）· Token-level Advantage" data-ex="\(o_1\) 有 6 个 token（“3×12”“=36”“，36−8”“=28”“，答案”“28”），每个 token 的 \(\hat A_{1,t}\) 都是 +1；\(o_2\) 的每个 token 都是 −1。" data-uses="21,13" data-via="同一个回答里，每个 token 共享同一个优势" data-why="和 PPO 的 (13) 对比：PPO 给每个 token 单独估优势；GRPO 简单粗暴，整段回答对了，里面每个 token 都算“好”。" data-how="奖励只在最后给一次，没有 Critic 就没法区分哪个 token 更关键，所以干脆平均分配。" data-sym="!\hat A_{i,t}::回答 \(i\) 的第 \(t\) 个 token 的优势;; \hat A_i::回答 \(i\) 的整体优势，见 (21);; |o_i|::回答 \(i\) 的长度（token 个数）;; t::token 位置，从 1 到 \(|o_i|\)">\[ \class{tT}{\hat A_{i,t}}=\class{tA}{\hat A_i}\qquad\text{对 }t=1,\dots,|o_i| \]</div>
     </div>
   </div>
 </section>
@@ -529,7 +547,7 @@ aside.notes{display:none}
         <tr><td>o₄ ✗</td><td class="n neg">−1</td><td class="n">−3.50</td><td class="n">+3.50</td></tr></table>
       </div>
       <div>
-        <div class="ln" data-s="4" data-eq="S" data-en="Simplified Policy-Gradient Objective · Gradient Ascent（梯度上升）" data-ex="笔盒题 4 个回答：\(\tfrac14\big[(+1)(-2.00)+(-1)(-3.10)+(+1)(-2.40)+(-1)(-3.50)\big]=0.55\)。" data-via="③ 简化版目标：优势 × log 概率，组内平均" data-why="这就是 (7)(8) 的组相对版本。在第一次更新时 \(\pi_\theta=\pi_{\theta_{\text{old}}}\)，概率比都是 1，完整的 GRPO 目标的梯度和它一样。" data-how="用梯度上升让 \(J\) 变大。" data-sym="!J_{\text{简}}(\theta)::简化版目标：不含裁剪和 KL;; !\hat A_i\,\log\pi_\theta(o_i\mid q)::优势 × 回答的 log 概率;; G::组大小，这里是 4;; \hat A_i::组相对优势，见 (21);; \log\pi_\theta(o_i\mid q)::第 \(i\) 个回答的 log 概率，见 (2);; o_i::第 \(i\) 个回答;; q::题目;; \theta::模型参数">\[ J_{\text{简}}(\theta)=\frac1G\sum_{i=1}^{G}\hat A_i\,\log\pi_\theta(o_i\mid q) \]</div>
+        <div class="ln" data-s="4" data-eq="S" data-srcs="J:-;;E:-;;A:-;;L:-" data-moves="J:简化版目标;;E:组内平均，对应 (7) 的 1/N Σ;;A:组相对优势，来自 (21) 和上一页的表;;L:回答的 log 概率，按 (2) 逐 token 相加" data-en="Simplified Policy-Gradient Objective · Gradient Ascent（梯度上升）" data-ex="笔盒题 4 个回答：\(\tfrac14\big[(+1)(-2.00)+(-1)(-3.10)+(+1)(-2.40)+(-1)(-3.50)\big]=0.55\)。" data-via="③ 简化版目标：优势 × log 概率，组内平均" data-why="这就是 (7)(8) 的组相对版本。在第一次更新时 \(\pi_\theta=\pi_{\theta_{\text{old}}}\)，概率比都是 1，完整的 GRPO 目标的梯度和它一样。" data-how="用梯度上升让 \(J\) 变大。" data-sym="!J_{\text{简}}(\theta)::简化版目标：不含裁剪和 KL;; !\hat A_i\,\log\pi_\theta(o_i\mid q)::优势 × 回答的 log 概率;; G::组大小，这里是 4;; \hat A_i::组相对优势，见 (21);; \log\pi_\theta(o_i\mid q)::第 \(i\) 个回答的 log 概率，见 (2);; o_i::第 \(i\) 个回答;; q::题目;; \theta::模型参数">\[ \class{tJ}{J_{\text{简}}(\theta)}=\class{tE}{\frac1G\sum_{i=1}^{G}}\class{tA}{\hat A_i}\,\class{tL}{\log\pi_\theta(o_i\mid q)} \]</div>
         <div class="say" data-s="5">代入：\(J=\tfrac14(-2.00+3.10-2.40+3.50)=\tfrac14\times2.20=\mathbf{0.55}\)</div>
         <div class="say ok" data-s="6">要让 \(J\) 变大：\(\hat A\gt 0\) 的 o₁、o₃，log π 要<b>往 0 靠近</b>（概率变大）；\(\hat A\lt 0\) 的 o₂、o₄，log π 要<b>变得更负</b>（概率变小）。梯度上升就会自动这样改参数。</div>
       </div>
@@ -540,12 +558,12 @@ aside.notes{display:none}
 <!-- 15 full objective -->
 <section class="slide E" data-plan="140">
   <div class="hd"><span class="sec">GRPO · 5 / 7</span><h2>完整的 GRPO 目标函数，逐项拆开</h2></div>
-  <div class="body" data-rail="16,21,17">
+  <div class="body" data-rail="14,16,21,17">
     <div class="deriv">
-      <div class="ln box" data-s="1" data-eq="23" data-en="GRPO Objective (Group Relative Policy Optimization)" data-ex="看 \(o_1\) 的最后一个 token “28”：\(\rho=1.2,\ \hat A=+1\)，裁剪项 \(\min(1.2,1.2)=1.2\)；KL 项 \(0.04\times0.016\approx0.0006\)（见 (26)）。这个 token 贡献 \(1.2-0.0006\)，再和其他 token、其他回答一起取平均。" data-uses="16,21" data-via="完整版（DeepSeekMath, 2024）" data-why="看着吓人，其实只有三块：PPO 的裁剪目标、GRPO 的组相对优势、一个 KL 惩罚。下面一块一块拆。" data-how="外层 \(\mathbb E\)：对题目 \(q\) 和旧模型采出来的 \(G\) 个回答取平均。" data-sym="!J_{\text{GRPO}}(\theta)::GRPO 的目标函数，用梯度上升让它变大;; !\rho_{i,t}::回答 \(i\) 第 \(t\) 个 token 的新旧概率比，见 (24);; !\hat A_{i,t}::组相对优势，见 (21)(22);; !\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::新模型与参考模型的 KL 散度，见 (26);; \mathbb E::对题目 \(q\) 和旧模型采出的 \(G\) 个回答取平均;; G::组大小;; i::回答编号;; |o_i|::回答 \(i\) 的 token 数;; t::token 位置;; \min,\ \operatorname{clip}::和 PPO (16) 完全相同的裁剪;; \epsilon::裁剪范围;; \beta::KL 惩罚力度;; \pi_{\text{ref}}::参考模型;; \Vert::KL 里分隔两个分布的记号">\[ \begin{aligned}J_{\text{GRPO}}(\theta)=\mathbb E\Bigg[\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}\Big\{&\min\Big(\rho_{i,t}\hat A_{i,t},\;\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,\hat A_{i,t}\Big)\\&-\beta\,\mathbb D_{\text{KL}}\big[\pi_\theta\,\Vert\,\pi_{\text{ref}}\big]\Big\}\Bigg]\end{aligned} \]</div>
-      <div class="ln" data-s="2" data-eq="24" data-en="Importance Ratio" data-ex="token “28”：\(\rho_{1,6}=0.6/0.5=1.2\)，和 PPO 那页的数字一样。" data-uses="14" data-via="第一块：概率比，和 PPO 的 (14) 完全一样" data-why="仍然要“采一批数据更新几次”，所以仍然需要概率比和裁剪来踩刹车。" data-how="只是记号换了：状态写成“题目 \(q\) + 前面的 token \(o_{i,\lt t}\)”，动作写成 \(o_{i,t}\)。" data-sym="!\rho_{i,t}::新旧概率比（希腊字母 rho），作用同 PPO 的 \(r_t\);; !\pi_{\theta_{\text{old}}}::采样时的旧模型;; \pi_\theta::正在更新的模型;; o_{i,t}::回答 \(i\) 的第 \(t\) 个 token;; q::题目;; o_{i,\lt t}::回答 \(i\) 中第 \(t\) 个之前的 token">\[ \rho_{i,t}=\frac{\pi_\theta(o_{i,t}\mid q,\,o_{i,\lt t})}{\pi_{\theta_{\text{old}}}(o_{i,t}\mid q,\,o_{i,\lt t})} \]</div>
-      <div class="ln" data-s="3" data-eq="25" data-en="Length Normalization · Group Averaging" data-ex="\(o_1\) 的 6 个 token 各算一项，加起来除以 6；4 个回答都这样做，再加起来除以 4。" data-uses="21" data-via="第二块：两层平均，先在回答内按 token 平均，再在组内平均" data-why="\(\frac1{|o_i|}\) 让长回答和短回答的权重一样，\(\frac1G\) 让组大小不影响结果。（后来有人发现 \(\frac1{|o_i|}\) 会带来长度偏差，见“GRPO 的几个坑”那一页。）" data-how="优势 \(\hat A_{i,t}\) 来自 (22)：整段回答共享一个值。" data-sym="!\frac1G\sum_{i=1}^{G}::组内平均：对 \(G\) 个回答取平均;; !\frac1{|o_i|}\sum_{t=1}^{|o_i|}::回答内平均：对回答 \(i\) 的所有 token 取平均;; |o_i|::回答 \(i\) 的长度;; G::组大小;; (\cdots)::省略号，代表括号里的裁剪项和 KL 项">\[ \frac1G\sum_{i=1}^{G}\;\frac1{|o_i|}\sum_{t=1}^{|o_i|}\big(\cdots\big) \]</div>
-      <div class="ln" data-s="4" data-eq="26" data-en="KL Divergence · k3 Estimator（无偏 KL 估计）" data-ex="token “28”：\(\pi_{\text{ref}}=0.5,\ \pi_\theta=0.6\)，比值 \(0.5/0.6\approx0.833\)，\(\mathbb D_{\text{KL}}=0.833-\log0.833-1\approx0.833+0.182-1\approx0.016\)。" data-uses="17" data-via="第三块：KL 惩罚，从奖励里挪到了目标函数里" data-why="和 PPO 的 (17) 对比：PPO 把 KL 加进每个 token 的奖励，会搅进优势的计算；GRPO 直接在目标里减掉它，优势保持“干净”的组内比较。" data-how="用的是一种无偏、恒非负的 KL 估计（下一页详细讲）。\(\pi\) 都是对当前 token \(o_{i,t}\) 的概率。" data-sym="!\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::KL 散度：衡量两个模型的概率差多远，越大越不像;; !\frac{\pi_{\text{ref}}}{\pi_\theta}::参考模型与当前模型对这个 token 的概率比;; \pi_{\text{ref}}(o_{i,t}\mid\cdot)::参考模型给这个 token 的概率;; \pi_\theta(o_{i,t}\mid\cdot)::当前模型给这个 token 的概率;; \cdot::这里是省略写法，代表 \(q,\,o_{i,\lt t}\);; \log::自然对数;; -1::让“两个模型一样”时结果正好为 0">\[ \mathbb D_{\text{KL}}\big[\pi_\theta\Vert\pi_{\text{ref}}\big]=\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-\log\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-1 \]</div>
+      <div class="ln box" data-s="1" data-eq="23" data-srcs="J:16;;E:16;;I:16;;A:21;;C:16;;K:17" data-moves="J:PPO 目标的 GRPO 版;;E:期望 → 组内平均 + token 平均;;I:rₜ 换成 ρ;;A:优势换成组相对优势;;C:裁剪原样保留;;K:KL 从奖励挪进目标" data-en="GRPO Objective (Group Relative Policy Optimization)" data-ex="看 \(o_1\) 的最后一个 token “28”：\(\rho=1.2,\ \hat A=+1\)，裁剪项 \(\min(1.2,1.2)=1.2\)；KL 项 \(0.04\times0.016\approx0.0006\)（见 (26)）。这个 token 贡献 \(1.2-0.0006\)，再和其他 token、其他回答一起取平均。" data-uses="16,21" data-via="完整版（DeepSeekMath, 2024）" data-why="看着吓人，其实只有三块：PPO 的裁剪目标、GRPO 的组相对优势、一个 KL 惩罚。下面一块一块拆。" data-how="外层 \(\mathbb E\)：对题目 \(q\) 和旧模型采出来的 \(G\) 个回答取平均。" data-sym="!J_{\text{GRPO}}(\theta)::GRPO 的目标函数，用梯度上升让它变大;; !\rho_{i,t}::回答 \(i\) 第 \(t\) 个 token 的新旧概率比，见 (24);; !\hat A_{i,t}::组相对优势，见 (21)(22);; !\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::新模型与参考模型的 KL 散度，见 (26);; \mathbb E::对题目 \(q\) 和旧模型采出的 \(G\) 个回答取平均;; G::组大小;; i::回答编号;; |o_i|::回答 \(i\) 的 token 数;; t::token 位置;; \min,\ \operatorname{clip}::和 PPO (16) 完全相同的裁剪;; \epsilon::裁剪范围;; \beta::KL 惩罚力度;; \pi_{\text{ref}}::参考模型;; \Vert::KL 里分隔两个分布的记号">\[ \begin{aligned}\class{tJ}{J_{\text{GRPO}}(\theta)}=\mathbb E\Bigg[\class{tE}{\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}}\Big\{&\min\Big(\class{tI}{\rho_{i,t}\class{tA}{\hat A_{i,t}}},\;\class{tC}{\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,\hat A_{i,t}}\Big)\\&\class{tK}{-\beta\,\mathbb D_{\text{KL}}\big[\pi_\theta\,\Vert\,\pi_{\text{ref}}\big]}\Big\}\Bigg]\end{aligned} \]</div>
+      <div class="ln" data-s="2" data-eq="24" data-srcs="I:23;;P:14;;S:14" data-moves="I:就是 (23) 里的 ρ;;P:同 PPO (14)，记号换成 oᵢ,ₜ;;S:同 PPO (14)" data-en="Importance Ratio" data-ex="token “28”：\(\rho_{1,6}=0.6/0.5=1.2\)，和 PPO 那页的数字一样。" data-uses="14" data-via="第一块：概率比，和 PPO 的 (14) 完全一样" data-why="仍然要“采一批数据更新几次”，所以仍然需要概率比和裁剪来踩刹车。" data-how="只是记号换了：状态写成“题目 \(q\) + 前面的 token \(o_{i,\lt t}\)”，动作写成 \(o_{i,t}\)。" data-sym="!\rho_{i,t}::新旧概率比（希腊字母 rho），作用同 PPO 的 \(r_t\);; !\pi_{\theta_{\text{old}}}::采样时的旧模型;; \pi_\theta::正在更新的模型;; o_{i,t}::回答 \(i\) 的第 \(t\) 个 token;; q::题目;; o_{i,\lt t}::回答 \(i\) 中第 \(t\) 个之前的 token">\[ \class{tI}{\rho_{i,t}}=\frac{\class{tP}{\pi_\theta(o_{i,t}\mid q,\,o_{i,\lt t})}}{\class{tS}{\pi_{\theta_{\text{old}}}(o_{i,t}\mid q,\,o_{i,\lt t})}} \]</div>
+      <div class="ln" data-s="3" data-eq="25" data-srcs="E:23" data-moves="E:单独拆出 (23) 的两层平均" data-en="Length Normalization · Group Averaging" data-ex="\(o_1\) 的 6 个 token 各算一项，加起来除以 6；4 个回答都这样做，再加起来除以 4。" data-uses="21" data-via="第二块：两层平均，先在回答内按 token 平均，再在组内平均" data-why="\(\frac1{|o_i|}\) 让长回答和短回答的权重一样，\(\frac1G\) 让组大小不影响结果。（后来有人发现 \(\frac1{|o_i|}\) 会带来长度偏差，见“GRPO 的几个坑”那一页。）" data-how="优势 \(\hat A_{i,t}\) 来自 (22)：整段回答共享一个值。" data-sym="!\frac1G\sum_{i=1}^{G}::组内平均：对 \(G\) 个回答取平均;; !\frac1{|o_i|}\sum_{t=1}^{|o_i|}::回答内平均：对回答 \(i\) 的所有 token 取平均;; |o_i|::回答 \(i\) 的长度;; G::组大小;; (\cdots)::省略号，代表括号里的裁剪项和 KL 项">\[ \class{tE}{\frac1G\sum_{i=1}^{G}\;\frac1{|o_i|}\sum_{t=1}^{|o_i|}}\big(\cdots\big) \]</div>
+      <div class="ln" data-s="4" data-eq="26" data-srcs="K:23;;F:-" data-moves="K:(23) 里的 KL 项;;F:新：k3 估计" data-en="KL Divergence · k3 Estimator（无偏 KL 估计）" data-ex="token “28”：\(\pi_{\text{ref}}=0.5,\ \pi_\theta=0.6\)，比值 \(0.5/0.6\approx0.833\)，\(\mathbb D_{\text{KL}}=0.833-\log0.833-1\approx0.833+0.182-1\approx0.016\)。" data-uses="17" data-via="第三块：KL 惩罚，从奖励里挪到了目标函数里" data-why="和 PPO 的 (17) 对比：PPO 把 KL 加进每个 token 的奖励，会搅进优势的计算；GRPO 直接在目标里减掉它，优势保持“干净”的组内比较。" data-how="用的是一种无偏、恒非负的 KL 估计（下一页详细讲）。\(\pi\) 都是对当前 token \(o_{i,t}\) 的概率。" data-sym="!\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::KL 散度：衡量两个模型的概率差多远，越大越不像;; !\frac{\pi_{\text{ref}}}{\pi_\theta}::参考模型与当前模型对这个 token 的概率比;; \pi_{\text{ref}}(o_{i,t}\mid\cdot)::参考模型给这个 token 的概率;; \pi_\theta(o_{i,t}\mid\cdot)::当前模型给这个 token 的概率;; \cdot::这里是省略写法，代表 \(q,\,o_{i,\lt t}\);; \log::自然对数;; -1::让“两个模型一样”时结果正好为 0">\[ \class{tK}{\mathbb D_{\text{KL}}\big[\pi_\theta\Vert\pi_{\text{ref}}\big]}=\class{tF}{\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-\log\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-1} \]</div>
       <div class="say" data-s="5">和 PPO 比，GRPO 只改了两个零件：<b>优势从哪来</b>（Critic → 组内比较）、<b>KL 放在哪</b>（奖励 → 目标函数）。裁剪和概率比原样保留。</div>
     </div>
   </div>
@@ -567,7 +585,7 @@ aside.notes{display:none}
     </div>
     <div class="deriv">
       <div class="say" data-s="1"><b>为什么要拴住？</b>只追分数，模型可能学会钻验证器的空子（reward hacking，奖励欺骗），或者说话变得很怪。参考模型 \(\pi_{\text{ref}}\) 是“训练前的自己”，KL 惩罚量的是：现在的模型离原来的自己有多远。</div>
-      <div class="ln" data-s="2" data-eq="27" data-en="Non-negativity of the KL Estimator" data-ex="token “28”：\(x\approx0.833\)，\(f(x)\approx0.016\)，离 \(x=1\) 很近，几乎不罚。" data-uses="26" data-via="把 (26) 写成一个关于比值 \(x\) 的函数" data-why="看清它的形状，就明白它为什么好用：恒非负，在“没变”时为 0。" data-how="令 \(x=\pi_{\text{ref}}/\pi_\theta\)，(26) 就是 \(x-\ln x-1\)。因为 \(\ln x\le x-1\)，所以它总是 \(\ge 0\)。" data-sym="!f(x)::KL 估计写成比值 \(x\) 的函数;; !x::参考模型 / 当前模型 的概率比。注意：这里的 \(x\) 不是题目;; \ln::自然对数，和 \(\log\) 相同;; \ge 0::恒大于等于 0：永远是惩罚，不会变成奖励;; \pi_{\text{ref}},\ \pi_\theta::参考模型和当前模型">\[ f(x)=x-\ln x-1\;\ge 0,\qquad x=\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)} \]</div>
+      <div class="ln" data-s="2" data-eq="27" data-srcs="F:26;;I:26/F" data-moves="F:把 (26) 写成 x 的函数;;I:令其中的比值为 x" data-en="Non-negativity of the KL Estimator" data-ex="token “28”：\(x\approx0.833\)，\(f(x)\approx0.016\)，离 \(x=1\) 很近，几乎不罚。" data-uses="26" data-via="把 (26) 写成一个关于比值 \(x\) 的函数" data-why="看清它的形状，就明白它为什么好用：恒非负，在“没变”时为 0。" data-how="令 \(x=\pi_{\text{ref}}/\pi_\theta\)，(26) 就是 \(x-\ln x-1\)。因为 \(\ln x\le x-1\)，所以它总是 \(\ge 0\)。" data-sym="!f(x)::KL 估计写成比值 \(x\) 的函数;; !x::参考模型 / 当前模型 的概率比。注意：这里的 \(x\) 不是题目;; \ln::自然对数，和 \(\log\) 相同;; \ge 0::恒大于等于 0：永远是惩罚，不会变成奖励;; \pi_{\text{ref}},\ \pi_\theta::参考模型和当前模型">\[ \class{tF}{f(x)=x-\ln x-1}\;\ge 0,\qquad \class{tI}{x=\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}} \]</div>
       <div class="note" data-s="3">小偏离：\(\pi_\theta=0.5,\ \pi_{\text{ref}}=0.4\)，\(x=0.8\)，\(f=0.8-\ln0.8-1\approx\mathbf{0.02}\)，几乎不罚。</div>
       <div class="note" data-s="4">大偏离：\(\pi_\theta=0.8,\ \pi_{\text{ref}}=0.2\)，\(x=0.25\)，\(f=0.25-\ln0.25-1\approx\mathbf{0.64}\)，罚得重得多。</div>
       <div class="say" data-s="5">\(\beta\) 控制绳子松紧：DeepSeekMath 里取 0.04。\(\beta\) 太大学不动，太小容易跑偏。有些后来的工作（比如只用验证器打分的数学推理训练）干脆把 KL 项去掉。</div>
@@ -651,23 +669,23 @@ aside.notes{display:none}
   <button id="bg" aria-label="章节目录">目录 (G)</button>
   <button id="bpv" aria-label="讲解稿">讲解稿 (P)</button>
   <button id="baw" class="opt" aria-label="观众窗口">观众窗口</button>
-  <button id="ba" class="opt" aria-label="展开全部注解">全部注解 (A)</button>
+  <button id="bf" class="opt" aria-label="显示或隐藏彩色箭头">箭头 (F)</button><button id="ba" class="opt" aria-label="展开全部注解">全部注解 (A)</button>
   <button id="bt" class="opt" aria-label="提示">提示 (N)</button>
 </div>
 <script>
 const R0=String.raw;
 window.EQS={
- '3':['目标：期望奖励','基础',R0`J(\theta)=\mathbb E\,[R(x,y)]`],
- '6':['策略梯度 REINFORCE','策略梯度',R0`\nabla J=\mathbb E[R\,\nabla\log\pi_\theta]`],
- '7':['采样近似','策略梯度',R0`\nabla J\approx\tfrac1N\sum_i R(y_i)\nabla\log\pi_\theta(y_i)`],
- '9':['优势 = 得分 − 基线','策略梯度',R0`A_i=R(y_i)-b`],
- '13':['GAE 优势（PPO 用）','Actor-Critic',R0`\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}`],
- '14':['概率比','PPO',R0`r_t=\dfrac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)}`],
- '15':['无约束目标','PPO',R0`L^{\text{CPI}}=\mathbb E_t[r_t\hat A_t]`],
- '16':['PPO 裁剪目标','PPO',R0`\mathbb E_t\big[\min(r_t\hat A_t,\operatorname{clip}(r_t,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_t)\big]`],
- '17':['KL 进奖励（PPO）','PPO',R0`r_t=-\beta\log\tfrac{\pi_\theta}{\pi_{\text{ref}}}+R`],
- '21':['组相对优势','GRPO',R0`\hat A_i=\dfrac{r_i-\mu}{\sigma}`],
- '26':['KL 估计','GRPO',R0`\tfrac{\pi_{\text{ref}}}{\pi_\theta}-\log\tfrac{\pi_{\text{ref}}}{\pi_\theta}-1`]
+ '3':['目标：期望奖励','基础',R0`\class{tJ}{J(\theta)}=\class{tE}{\mathbb E}\,\big[\class{tM}{R(x,y)}\big]`],
+ '6':['策略梯度 REINFORCE','策略梯度',R0`\nabla J=\class{tE}{\mathbb E}\big[\class{tM}{R}\,\class{tL}{\nabla\log\pi_\theta}\big]`],
+ '7':['采样近似','策略梯度',R0`\nabla J\approx\class{tE}{\tfrac1N\sum_i}\class{tM}{R(y_i)}\,\class{tL}{\nabla\log\pi_\theta(y_i)}`],
+ '9':['优势 = 得分 − 基线','策略梯度',R0`\class{tA}{A_i}=\class{tM}{R(y_i)}-\class{tB}{b}`],
+ '13':['GAE 优势（PPO 用）','Actor-Critic',R0`\class{tA}{\hat A_t}=\sum_l(\gamma\lambda)^l\class{tD}{\delta_{t+l}}`],
+ '14':['概率比','PPO',R0`\class{tI}{r_t}=\dfrac{\class{tP}{\pi_\theta(a_t\mid s_t)}}{\class{tS}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)}}`],
+ '15':['无约束目标','PPO',R0`\class{tJ}{L^{\text{CPI}}}=\class{tE}{\mathbb E_t}[\class{tI}{r_t}\,\class{tA}{\hat A_t}]`],
+ '16':['PPO 裁剪目标','PPO',R0`\class{tJ}{L^{\text{CLIP}}}=\class{tE}{\mathbb E_t}\big[\min(\class{tI}{r_t\hat A_t},\class{tC}{\operatorname{clip}(r_t)\hat A_t})\big]`],
+ '17':['KL 进奖励（PPO）','PPO',R0`r_t=\class{tK}{-\beta\log\tfrac{\pi_\theta}{\pi_{\text{ref}}}}+R`],
+ '21':['组相对优势','GRPO',R0`\class{tA}{\hat A_i}=\dfrac{\class{tM}{r_i}-\class{tB}{\mu}}{\class{tH}{\sigma}}`],
+ '26':['KL 估计','GRPO',R0`\class{tF}{\tfrac{\pi_{\text{ref}}}{\pi_\theta}-\log\tfrac{\pi_{\text{ref}}}{\pi_\theta}-1}`]
 };
 window.EQ_NEW=['21','26'];
 window.HILITE={
@@ -764,6 +782,19 @@ let cur=0,step=0;
 const AUD=location.hash==='#audience';if(AUD)document.body.classList.add('audience');
 let bc=null;try{bc=new BroadcastChannel('deck:'+document.title)}catch(e){}
 let aud=null,remote=false,hasPresenter=false;
+let scrTok=0;
+function derivTarget(sl,c,d){
+  const off=e=>{let y=0,n=e;while(n&&n!==d){y+=n.offsetTop;n=n.offsetParent;if(n&&!d.contains(n))break}return e.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop};
+  const mj=[...c.children].find(x=>x.tagName==='MJX-CONTAINER');const mv=c.querySelector('.moves');
+  const hdTop=off(c),hdBot=Math.max(off(mj||c)+(mj||c).offsetHeight,mv&&mv.offsetHeight?off(mv)+mv.offsetHeight:0)+6;
+  let top=hdTop;const m=kvS(c.dataset.srcs);
+  Object.values(m).forEach(v=>{const r=v.split('/')[0];const e=[...sl.querySelectorAll('.ln')].find(l=>l.dataset.eq===r&&!l.classList.contains('hid'));if(e)top=Math.min(top,off(e))});
+  const prev=c.previousElementSibling;if(top===hdTop&&prev&&prev.classList.contains('ln'))top=off(prev);
+  top-=6;if(hdBot-top>d.clientHeight)top=hdBot-d.clientHeight+8;
+  const vt=d.scrollTop,vb=vt+d.clientHeight;if(top>=vt-2&&hdBot<=vb+2)return null;
+  return Math.max(0,top);
+}
+const kvS=t=>{const o={};(t||'').split(';;').forEach(x=>{const i=x.indexOf(':');if(i>0)o[x.slice(0,i).trim()]=x.slice(i+1).trim()});return o};
 function render(){
   slides.forEach((s,i)=>s.classList.toggle('act',i===cur));
   const sl=slides[cur];
@@ -774,10 +805,12 @@ function render(){
   for(const ln of sl.querySelectorAll('.ln')){const s=+(ln.dataset.s||0);const u=(ln.dataset.uses||'').split(',').filter(Boolean);if(s<=step)u.forEach(k=>seen.add(k));if(s===step)u.forEach(k=>used.add(k))}
   for(const c of sl.querySelectorAll('.card')){const k=c.dataset.k;c.classList.toggle('use',used.has(k));c.classList.toggle('seen',seen.has(k))}
   const c=sl.querySelector('.ln.cur');
-  setTimeout(()=>{if(c){const d=c.closest('.deriv');if(d){const top=c.offsetTop-d.offsetTop;if(top+c.offsetHeight>d.scrollTop+d.clientHeight||top<d.scrollTop)d.scrollTo({top:Math.max(0,top-d.clientHeight+c.offsetHeight+16),behavior:'smooth'})}}
+  const tokS=++scrTok;
+  setTimeout(()=>{if(tokS!==scrTok)return;if(c){const d=c.closest('.deriv');if(d){const t=derivTarget(sl,c,d);if(t!==null)d.scrollTo({top:t,behavior:'smooth'})}}
   else{const d=sl.querySelector('.deriv');if(d&&step===0)d.scrollTop=0}},380);
   document.getElementById('ctr').textContent=`${CH[chapOf(cur)].t} · ${cur+1}/${slides.length} · 第 ${step}/${sl.max} 步`;
   markToc();updMarks();
+  if(typeof scheduleFlows==='function')scheduleFlows();
   [...prog.children].forEach((b,i)=>b.style.opacity=i<cur?.9:i===cur?.6:.2);
   const n=sl.querySelector('aside.notes');document.getElementById('notes').textContent=n?n.textContent:((SC[cur]&&SC[cur].s[step])||'').replace(/[»«]/g,'');
   if(!AUD){try{history.replaceState(null,'','#s'+cur)}catch(e){}}
@@ -823,6 +856,7 @@ document.getElementById('baw').onclick=()=>{
   else{msg.textContent='观众窗口已打开：拖到投影屏幕上按 F11 全屏，在这里继续翻页即可。';setTimeout(()=>send({t:'deck',cur,step}),600)}
   document.body.classList.add('presenter');pvBuilt=-1;fit();pres();
 };
+document.getElementById('bf').onclick=()=>{document.body.classList.toggle('noflow');drawFlows(true)};
 document.getElementById('ba').onclick=()=>document.body.classList.toggle('allann');
 document.getElementById('bt').onclick=()=>document.getElementById('notes').classList.toggle('show');
 addEventListener('keydown',e=>{
@@ -873,11 +907,83 @@ slides.forEach((sl,i)=>wrapPhrases(sl,(window.HILITE||{})[i]));
 function updMarks(){const sl=slides[cur];if(!sl)return;sl.querySelectorAll('mark.hi').forEach(m=>{const vis=!m.closest('.hid');if(!vis)m.classList.remove('on');else if(!m.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('on')))})}
 function markS(html,i){const ps=(window.SHILITE||{})[i]||[];if(!ps.length)return html;
   return html.split(/(<[^>]+>)/).map(seg=>seg[0]==='<'?seg:ps.reduce((s,p)=>{const e=esc(p);return s.split(e).join('<mark>'+e+'</mark>')},seg)).join('')}
+
+/* ===== colour-coded term arrows ===== */
+const PAL={A:'#c1121f',B:'#0b4f8a',C:'#827717',D:'#5e35b1',E:'#455a64',F:'#d81b60',G:'#7b3fa0',H:'#6d4c41',I:'#3949ab',J:'#ad1457',K:'#00838f',L:'#e65100',M:'#1a7f4b',P:'#b26a00',Q:'#6d4c41',S:'#8d6e63',T:'#00695c'};
+{let c='';for(const[k,v]of Object.entries(PAL))c+=`.ln.cur .t${k},.ln.src .t${k},.card.use .t${k}{fill:${v};color:${v}}`;const st=document.createElement('style');st.textContent=c;document.head.append(st)}
+const NS='http://www.w3.org/2000/svg';
+const flow=document.createElementNS(NS,'svg');flow.setAttribute('class','flow');stage.append(flow);
+const kv=t=>{const o={};(t||'').split(';;').forEach(x=>{const i=x.indexOf(':');if(i>0)o[x.slice(0,i).trim()]=x.slice(i+1).trim()});return o};
+function sr(el){const S=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),k=S.width/1280;return{x:(r.left-S.left)/k,y:(r.top-S.top)/k,w:r.width/k,h:r.height/k}}
+function visIn(el){const sc=el.closest('.deriv,.rail');const r=sr(el);if(r.w===0&&r.h===0)return false;if(!sc)return true;const c=sr(sc);const cy=r.y+r.h/2;return cy>=c.y-2&&cy<=c.y+c.h+2}
+function tagEl(root,Z){return root.querySelector('mjx-container .t'+Z)||root.querySelector('.t'+Z)}
+function tagsIn(ln){const f=[...ln.children].find(c=>c.tagName==='MJX-CONTAINER')||ln;const out=[];f.querySelectorAll('[class]').forEach(e=>{for(const c of e.classList){const m=/^t([A-Z])$/.exec(c);if(m&&!out.includes(m[1]))out.push(m[1])}});return out}
+function srcFor(sl,ln,X){
+  const m=kv(ln.dataset.srcs);let e=m[X];
+  if(e==='-')return{none:true};
+  let ref=e||'',Z=X;if(ref.includes('/'))[ref,Z]=ref.split('/');
+  const lines=[...sl.querySelectorAll('.ln')];const me=lines.indexOf(ln);
+  const prev=lines.slice(0,me).filter(l=>!l.classList.contains('hid'));
+  let el=null,where='';
+  if(ref.startsWith('^')){el=prev[prev.length-+ref.slice(1)];where='above'}
+  else if(ref){el=prev.find(l=>l.dataset.eq===ref);where='above';if(!el){el=sl.querySelector(`.card[data-k="${ref}"]`);where='rail'}}
+  else{for(let i=prev.length-1;i>=0;i--)if(tagEl(prev[i],X)){el=prev[i];where='above';break}
+       if(!el){el=[...sl.querySelectorAll('.card')].find(c=>tagEl(c,X));where='rail'}}
+  if(!el)return{missing:ref||X};
+  const g=tagEl(el,Z);
+  return{el,g,where,ref:ref||el.dataset.eq||el.dataset.k,Z};
+}
+window.__flowCheck=()=>{const out=[];slides.forEach((sl,i)=>sl.querySelectorAll('.ln[data-srcs]').forEach(ln=>{const mv=kv(ln.dataset.srcs);const tags=tagsIn(ln);
+  for(const X of Object.keys(mv))if(!tags.includes(X))out.push([i,ln.dataset.eq,'SRCS-KEY-NOT-IN-FORMULA',X]);
+  for(const X of tags){const r=srcFor(sl,ln,X);if(r.missing)out.push([i,ln.dataset.eq,'NO-SRC',X,r.missing]);else if(!r.none&&!r.g)out.push([i,ln.dataset.eq,'NO-TAG',X,r.ref,r.Z]);else if(!mv[X])out.push([i,ln.dataset.eq,'IMPLICIT',X])}}));return out};
+function pillsFor(sl,ln){
+  const mv=kv(ln.dataset.moves);let box=ln.querySelector('.moves');
+  if(!box){box=document.createElement('div');box.className='moves';const a=ln.querySelector('.ann');ln.insertBefore(box,a||null)}
+  const html=tagsIn(ln).map(X=>{const r=srcFor(sl,ln,X);const fr=r.none||r.missing?'':(r.where==='rail'?`← 来自右侧 ${lab(r.ref)}`:`← 来自上方 ${lab(r.ref)}`);
+    return `<span class="mvp" style="--c:${PAL[X]||'#888'}"><i>●</i> ${esc(mv[X]||'')}${fr?` <span class="fr">${fr}</span>`:''}</span>`}).join('');
+  if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}
+}
+let ftok=0,fsig='';
+function drawFlows(anim){
+  const sl=slides[cur];const ln=sl.querySelector('.ln.cur[data-srcs]');
+  sl.querySelectorAll('.ln.src').forEach(l=>l.classList.remove('src'));
+  if(!ln||document.body.classList.contains('noflow')){flow.innerHTML='';fsig='';return}
+  let defs='<defs>'+Object.entries(PAL).map(([k,c])=>`<marker id="fa${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')+'</defs>';
+  let out='',sig='';
+  for(const X of tagsIn(ln)){
+    const c=PAL[X]||'#888';const tg=tagEl(ln,X);if(!tg||!visIn(tg))continue;
+    const t=sr(tg);sig+=X+Math.round(t.x)+','+Math.round(t.y)+';';
+    out+=`<rect class="bx" x="${t.x-3}" y="${t.y-2}" width="${t.w+6}" height="${t.h+4}" fill="${c}" stroke="${c}"/>`;
+    const r=srcFor(sl,ln,X);if(r.none||r.missing||!r.g)continue;
+    if(r.el.classList.contains('ln'))r.el.classList.add('src');
+    if(!visIn(r.g))continue;
+    const q=sr(r.g);sig+=Math.round(q.x)+','+Math.round(q.y)+';';
+    out+=`<rect class="bx s" x="${q.x-3}" y="${q.y-2}" width="${q.w+6}" height="${q.h+4}" fill="${c}" stroke="${c}"/>`;
+    let d;const tx=t.x+t.w/2,ty=t.y-3;
+    if(r.where==='rail'){const sx=q.x-3,sy=q.y+q.h/2;d=`M${sx} ${sy} C${sx-140} ${sy} ${tx+30} ${ty-70} ${tx} ${ty}`}
+    else{const sx=q.x+q.w/2,sy=q.y+q.h+2;const h=Math.max(30,ty-sy);d=`M${sx} ${sy} C${sx} ${sy+h*.55} ${tx} ${ty-h*.55} ${tx} ${ty}`}
+    const an=anim?' an':'';
+    out+=`<path class="hlw${an}" pathLength="1000" d="${d}" stroke="${c}"/><path class="hlc${an}" pathLength="1000" d="${d}" stroke="${c}" marker-end="url(#fa${X})"/>`;
+  }
+  if(anim||sig!==fsig){flow.innerHTML=defs+out;fsig=sig}
+}
+function scheduleFlows(){
+  const my=++ftok;flow.innerHTML='';fsig='';
+  const sl=slides[cur];const ln=sl.querySelector('.ln.cur[data-srcs]');
+  sl.querySelectorAll('.card').forEach(cd=>{if(ln&&Object.values(kv(ln.dataset.srcs)).some(v=>v.split('/')[0]===cd.dataset.k))cd.classList.add('use','seen')});
+  if(ln)pillsFor(sl,ln);
+  setTimeout(()=>{if(my!==ftok)return;drawFlows(true);
+    let n=0;const iv=setInterval(()=>{if(my!==ftok||++n>8){clearInterval(iv);return}drawFlows(false)},280)},900);
+}
+let fraf=0;const redraw=()=>{cancelAnimationFrame(fraf);fraf=requestAnimationFrame(()=>drawFlows(false))};
+document.querySelectorAll('.deriv,.rail').forEach(e=>e.addEventListener('scroll',redraw,{passive:true}));
+addEventListener('resize',redraw);addEventListener('mjx-ready',()=>{const sl=slides[cur];const ln=sl.querySelector('.ln.cur[data-srcs]');if(ln)pillsFor(sl,ln);drawFlows(false)});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='f'||e.key==='F'){document.body.classList.toggle('noflow');drawFlows(true)}});
 const h=/^#s(\d+)$/.exec(location.hash);if(h)cur=Math.min(+h[1],slides.length-1);
 if(AUD){addEventListener('message',e=>{if(e.data&&e.data.t==='deck')hasPresenter=true});if(bc)bc.addEventListener('message',e=>{if(e.data&&e.data.t==='deck')hasPresenter=true});send({t:'hello'})}
 render();
 }
 </script>
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global',displayAlign:'left',displayIndent:'0.4em'}};</script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['html']}},loader:{load:['[tex]/html']},svg:{fontCache:'global',displayAlign:'left',displayIndent:'0.4em'},startup:{ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>setTimeout(()=>dispatchEvent(new Event('mjx-ready')),50))}}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
 </body></html>
