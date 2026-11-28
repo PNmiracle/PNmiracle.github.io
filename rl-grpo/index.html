@@ -29,6 +29,9 @@ h2{font-size:30px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
 .ln.cur{background:var(--acct)}
 .ln.cur .tag{color:var(--acc)}
 .ln.box{border:1.5px solid var(--acc)}
+.lhd{position:relative;margin:-3px -70px 0 -14px;padding:3px 70px 4px 14px;border-radius:8px 8px 0 0}
+.ln.cur .lhd{position:sticky;top:0;z-index:3;background:linear-gradient(var(--acct),var(--acct)),var(--bg);box-shadow:0 6px 8px -6px color-mix(in srgb,var(--ink) 30%,transparent)}
+.ln .lhd .tag{top:22px}
 .chip{font-size:13px;padding:0 7px;border-radius:12px;background:var(--prt);color:var(--pr);font-weight:600;white-space:nowrap}
 .ln.cur .chip{background:var(--acc);color:#fff}
 .note{font-size:17px;color:var(--mut);padding:4px 14px}
@@ -786,6 +789,7 @@ for(const sl of slides){
     if(ln.dataset.via) via.querySelector('span').textContent=ln.dataset.via;
     if(ln.dataset.en){const e=document.createElement('span');e.className='en';e.textContent=ln.dataset.en;via.append(e)}
     ln.prepend(via);
+    const lhd=document.createElement('div');lhd.className='lhd';while(ln.firstChild)lhd.append(ln.firstChild);ln.append(lhd);
     if(ln.dataset.how||ln.dataset.sym||ln.dataset.why){
       const a=document.createElement('div');a.className='ann';
       let h='';
@@ -800,7 +804,7 @@ for(const sl of slides){
       if(ln.dataset.ex)h+=`<p class="how ex"><b>笔盒题例子 · </b>${ln.dataset.ex}</p>`;
       a.innerHTML=h;ln.append(a);
     }
-    if(ln.dataset.eq){const t=document.createElement('span');t.className='tag';t.textContent=lab(ln.dataset.eq);ln.append(t)}
+    if(ln.dataset.eq){const t=document.createElement('span');t.className='tag';t.textContent=lab(ln.dataset.eq);(ln.querySelector('.lhd')||ln).append(t)}
   }
   const body=sl.querySelector('.body[data-rail]');
   if(body){
@@ -823,8 +827,8 @@ let aud=null,remote=false,hasPresenter=false;
 let scrTok=0;
 function derivTarget(sl,c,d){
   const off=e=>{let y=0,n=e;while(n&&n!==d){y+=n.offsetTop;n=n.offsetParent;if(n&&!d.contains(n))break}return e.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop};
-  const mj=[...c.children].find(x=>x.tagName==='MJX-CONTAINER');const mv=c.querySelector('.moves');
-  const hdTop=off(c),hdBot=Math.max(off(mj||c)+(mj||c).offsetHeight,mv&&mv.offsetHeight?off(mv)+mv.offsetHeight:0)+6;
+  const hd=c.querySelector('.lhd')||c;
+  const hdTop=off(c),hdBot=off(hd)+hd.offsetHeight+6;
   let top=hdTop;const m=kvS(c.dataset.srcs);
   Object.values(m).flatMap(v=>v.split('+')).forEach(v=>{const r=v.split('/')[0];const e=[...sl.querySelectorAll('.ln')].find(l=>l.dataset.eq===r&&!l.classList.contains('hid'));if(e)top=Math.min(top,off(e))});
   const prev=c.previousElementSibling;if(top===hdTop&&prev&&prev.classList.contains('ln'))top=off(prev);
@@ -955,7 +959,7 @@ const kv=t=>{const o={};(t||'').split(';;').forEach(x=>{const i=x.indexOf(':');i
 function sr(el){const S=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),k=S.width/1280;return{x:(r.left-S.left)/k,y:(r.top-S.top)/k,w:r.width/k,h:r.height/k}}
 function visIn(el){const sc=el.closest('.deriv,.rail');const r=sr(el);if(r.w===0&&r.h===0)return false;if(!sc)return true;const c=sr(sc);const cy=r.y+r.h/2;return cy>=c.y-2&&cy<=c.y+c.h+2}
 function tagEl(root,Z){return root.querySelector('mjx-container .t'+Z)||root.querySelector('.t'+Z)}
-function tagsIn(ln){const f=[...ln.children].find(c=>c.tagName==='MJX-CONTAINER')||ln;const out=[];f.querySelectorAll('[class]').forEach(e=>{for(const c of e.classList){const m=/^t([A-Z])$/.exec(c);if(m&&!out.includes(m[1]))out.push(m[1])}});return out}
+function tagsIn(ln){const f=ln.querySelector('.lhd>mjx-container')||[...ln.children].find(c=>c.tagName==='MJX-CONTAINER')||ln;const out=[];f.querySelectorAll('[class]').forEach(e=>{for(const c of e.classList){const m=/^t([A-Z])$/.exec(c);if(m&&!out.includes(m[1]))out.push(m[1])}});return out}
 function srcFor(sl,ln,X){
   const m=kv(ln.dataset.srcs);let e=m[X];
   if(e==='-')return{none:true};
@@ -976,7 +980,7 @@ window.__flowCheck=()=>{const out=[];slides.forEach((sl,i)=>sl.querySelectorAll(
   for(const X of tags){const r=srcFor(sl,ln,X);if(r.missing)out.push([i,ln.dataset.eq,'NO-SRC',X,r.missing]);else if(!r.none)r.all.forEach(q=>{if(q.missing)out.push([i,ln.dataset.eq,'NO-SRC',X,q.missing]);else if(!q.g)out.push([i,ln.dataset.eq,'NO-TAG',X,q.ref,q.Z])});else if(!mv[X])out.push([i,ln.dataset.eq,'IMPLICIT',X])}}));return out};
 function pillsFor(sl,ln){
   const mv=kv(ln.dataset.moves);let box=ln.querySelector('.moves');
-  if(!box){box=document.createElement('div');box.className='moves';const a=ln.querySelector('.ann');ln.insertBefore(box,a||null)}
+  if(!box){box=document.createElement('div');box.className='moves';(ln.querySelector('.lhd')||ln).append(box)}
   const html=tagsIn(ln).map(X=>{const r=srcFor(sl,ln,X);const fr=r.none||r.missing?'':r.all.filter(q=>!q.missing).map(q=>q.where==='rail'?`右侧 ${lab(q.ref)}`:`上方 ${lab(q.ref)}`).join(' + ');
     return `<span class="mvp" style="--c:${PAL[X]||'#888'}"><i>●</i> ${esc(mv[X]||'')}${fr?` <span class="fr">← 来自 ${fr}</span>`:''}</span>`}).join('');
   if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}
