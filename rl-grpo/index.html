@@ -146,9 +146,9 @@ svg.pic .acc{fill:var(--acc)}svg.pic .pr{fill:var(--pr)}svg.pic .ok{fill:var(--o
 svg.flow{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:4;overflow:visible;mix-blend-mode:multiply}
 @media(prefers-color-scheme:dark){svg.flow{mix-blend-mode:screen}}
 :root[data-theme=light] svg.flow{mix-blend-mode:multiply}:root[data-theme=dark] svg.flow{mix-blend-mode:screen}
-svg.flow .hlw{fill:none;stroke-width:10;stroke-opacity:.2;stroke-linecap:round}
-svg.flow .hlc{fill:none;stroke-width:2;stroke-linecap:round}
-svg.flow .bx{fill-opacity:.1;stroke-width:1.6;rx:4}
+svg.flow .hlw{fill:none;stroke-width:5;stroke-opacity:.16;stroke-linecap:round;stroke-linejoin:round}
+svg.flow .hlc{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+svg.flow .bx{fill-opacity:.09;stroke-width:1.3;rx:3}
 svg.flow .bx.s{stroke-dasharray:4 3}
 svg.flow .an{stroke-dasharray:1000;stroke-dashoffset:1000;animation:fdraw .8s ease-out forwards}
 @keyframes fdraw{to{stroke-dashoffset:0}}
@@ -218,6 +218,48 @@ mjx-container{color:inherit}
 aside.notes{display:none}
 @media(max-width:700px){#hud .opt{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== compact, tidier layout ===== */
+.ln{margin:5px 0;padding:2px 66px 4px 12px}
+.lhd{margin:-2px -66px 0 -12px;padding:4px 66px 3px 12px}
+.ln.cur .lhd{padding-top:12px}
+.ln .via{font-size:13.5px;gap:4px 6px;line-height:1.35}
+.ln .via .en{font-size:12px;padding:0 6px;opacity:.85}
+.chip{font-size:12px;padding:0 6px}
+.moves{gap:3px 6px;margin:1px 0 2px}.moves .mvp{font-size:12px;padding:0 7px;border-width:1.2px}
+.ln.cur .ann,body.allann .ann{margin:2px 0 4px 2px}
+.ann{padding-left:10px}
+.ann .sh{font-size:12.5px;margin:6px 0 2px;letter-spacing:.02em}.ann .sh i{font-weight:500;color:var(--mut);font-style:italic}
+.ann .sh .shn{float:right;font-weight:500;color:var(--mut)}
+.ann .how{font-size:14px;line-height:1.5;margin:2px 0}
+.ann .steps{list-style:none;counter-reset:st;padding:0;margin:0 0 2px}
+.ann .steps li{counter-increment:st;display:grid;grid-template-columns:22px minmax(0,.85fr) minmax(0,1.3fr) auto;gap:2px 8px;align-items:baseline;font-size:14px;line-height:1.5;padding:2px 6px 2px 0;border-bottom:1px dashed var(--rule);margin:0}
+.ann .steps li::before{content:counter(st);width:18px;height:18px;border-radius:50%;background:var(--prt);color:var(--pr);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;align-self:start;margin-top:2px}
+.ann .steps li.w .sd{grid-column:2 / span 2}
+.ann .steps .sd{color:var(--ink)}.ann .steps .sm{color:var(--ink)}
+.ann .steps li.last{background:var(--acct);border-radius:6px;border-bottom:0;font-weight:600;padding-left:0}
+.ann .steps li.last::before{background:var(--acc);color:#fff}
+.ann .steps .ok{font-size:12px;white-space:nowrap}
+.ann .ex{margin:5px 0 2px;padding:3px 8px;font-size:14px}
+.ann .wf{gap:1px;margin:0 0 2px;font-size:13.5px}
+.ann .wf>div{display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline}
+.ann .wf .lc{font-size:12px}.ann .wf .rl{color:var(--pr)}
+.ann .sy{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1px 14px;font-size:13.5px;line-height:1.45}
+.ann .sy div{gap:6px}.ann .sy .t{min-width:0;flex:none}
+.ann .sy div.key{grid-column:auto}
+.ann .hw{margin-top:4px;padding-top:3px;border-top:1px solid var(--rule)}
+.ann .src0{color:var(--mut)}
+.ln .lhd .tag{top:50%;transform:translateY(-10%);font-size:17px}
+.say{font-size:18px;padding:6px 12px;margin:5px 0}
+.note{font-size:16px;padding:3px 12px}
+.railfig{padding:6px 9px;margin-bottom:9px}
+.card{padding:5px 9px 6px;margin-bottom:6px}
+.rail .rh{margin-bottom:5px}
+
+/* upcoming lines show as a faint preview instead of blank space */
+.deriv .ln.hid,.deriv>.say.hid,.deriv>.note.hid{visibility:visible;opacity:.16;filter:grayscale(1)}
+.deriv .ln.hid .moves,.deriv .ln.hid .ann,.deriv .ln.hid .via .en{display:none}
+.deriv .ln.hid .lhd{background:none!important;box-shadow:none!important}
 </style></head><body>
 <div id="view"><div id="stage">
 
@@ -774,12 +816,12 @@ const stage=document.getElementById('stage'),view=document.getElementById('view'
 function whereRows(sl,ln){
   const sv=(ln.dataset.srcs||'').split(';;').map(x=>x.trim()).filter(Boolean);const mv={};(ln.dataset.moves||'').split(';;').forEach(x=>{const i=x.indexOf(':');if(i>0)mv[x.slice(0,i).trim()]=x.slice(i+1).trim()});
   const refs={};sv.forEach(x=>{const i=x.indexOf(':');const X=x.slice(0,i).trim();x.slice(i+1).trim().split('+').forEach(pt=>{const r=pt.split('/')[0];if(r&&r!=='-'){(refs[r]=refs[r]||[]).push(mv[X]||'')}})});
-  const keys=Object.keys(refs);if(!keys.length)return '<p class="how"><b>来源 · </b>本行是新引入的定义或起点，没有上游公式。</p>';
+  const keys=Object.keys(refs);if(!keys.length)return '<p class="how src0"><b>来源 · </b>新引入的定义或起点，没有上游公式。</p>';
   const me=slides.indexOf(sl);
-  return '<div class="sh">来源 · Where it comes from</div><div class="wf">'+keys.map(r=>{
+  return '<div class="sh">来源 <i>Where it comes from</i></div><div class="wf">'+keys.map(r=>{
     const same=[...sl.querySelectorAll('.ln')].find(l=>l.dataset.eq===r);let name='',loc='';
     if(/^F\d/.test(r)){name=lab(r);loc='标准数学事实 · 右侧卡片'}else if(same){name=same.dataset.via||'';loc='本页上方'}else{const k=slides.findIndex(x=>x.querySelector(`.ln[data-eq="${r}"]`));name=(EQ[r]||[''])[0]||(k>=0?slides[k].querySelector(`.ln[data-eq="${r}"]`).dataset.via:'');loc=k>=0?`第 ${k+1} 页 · 右侧卡片`:'右侧卡片'}
-    return `<div><span class="chip">${lab(r)}</span><span class="nm">${name}</span><span class="lc">${loc}</span><span class="rl">${esc([...new Set(refs[r])].join('；'))}</span></div>`}).join('')+'</div>';
+    return `<div><span class="chip">${lab(r)}</span>${name&&!/^F\d/.test(r)?`<span class="nm">${name}</span>`:''}<span class="lc">${loc}</span><span class="rl">→ ${esc([...new Set(refs[r])].join('；'))}</span></div>`}).join('')+'</div>';
 }
 for(const sl of slides){
   for(const ln of sl.querySelectorAll('.ln')){
@@ -790,18 +832,18 @@ for(const sl of slides){
     if(ln.dataset.en){const e=document.createElement('span');e.className='en';e.textContent=ln.dataset.en;via.append(e)}
     ln.prepend(via);
     const lhd=document.createElement('div');lhd.className='lhd';while(ln.firstChild)lhd.append(ln.firstChild);ln.append(lhd);
-    if(ln.dataset.how||ln.dataset.sym||ln.dataset.why){
+    if(ln.dataset.how||ln.dataset.sym||ln.dataset.why||ln.dataset.steps){
       const a=document.createElement('div');a.className='ann';
       let h='';
-      if(ln.dataset.en)h+=`<p class="how"><b>英文术语 · </b><i>${esc(ln.dataset.en)}</i></p>`;
+      const stp=(ln.dataset.steps||'').split(';;').map(x=>x.trim()).filter(Boolean);
+      if(stp.length)h+='<div class="sh">逐步推导 <i>Step by step</i></div><ol class="steps">'+stp.map((x,i)=>{const last=i===stp.length-1;const k=x.indexOf('：');let d=x,m='';
+        if(k>0&&x.slice(k+1).trim().startsWith('\\('))[d,m]=[x.slice(0,k),x.slice(k+1)];
+        return `<li class="${last?'last':''}${m?'':' w'}"><span class="sd">${d}</span>${m?`<span class="sm">${m}</span>`:''}${last?`<span class="ok">✓ ${lab(ln.dataset.eq)}</span>`:''}</li>`}).join('')+'</ol>';
+      if(ln.dataset.ex)h+=`<p class="how ex"><b>笔盒题 · </b>${ln.dataset.ex}</p>`;
       h+=whereRows(sl,ln);
       const sy=(ln.dataset.sym||'').split(';;').map(x=>x.trim()).filter(Boolean);
-      if(sy.length)h+='<div class="sh">符号说明（本行每个符号，标黄的是关键）</div><div class="sy">'+sy.map(x=>{let [t,d]=x.split('::');t=t.trim();const key=t.startsWith('!');if(key)t=t.slice(1);return `<div class="${key?'key':''}"><span class="t">\\(${esc(t)}\\)</span><span class="d">${(d||'').trim()}</span></div>`}).join('')+'</div>';
-      if(ln.dataset.how)h+=`<p class="how"><b>一句话 · </b>${ln.dataset.how}</p>`;
-      const stp=(ln.dataset.steps||'').split(';;').map(x=>x.trim()).filter(Boolean);
-      if(stp.length)h+='<div class="sh">逐步推导 · Step by step</div><ol class="steps">'+stp.map((x,i)=>`<li class="${i===stp.length-1?'last':''}">${x}${i===stp.length-1?' <span class="ok">✓ 得到本行 '+lab(ln.dataset.eq)+'</span>':''}</li>`).join('')+'</ol>';
-      if(ln.dataset.why)h+=`<p class="how why"><b>为什么重要 · </b>${ln.dataset.why}</p>`;
-      if(ln.dataset.ex)h+=`<p class="how ex"><b>笔盒题例子 · </b>${ln.dataset.ex}</p>`;
+      if(sy.length)h+='<div class="sh">符号 <i>Notation</i><span class="shn">标黄 = 关键</span></div><div class="sy">'+sy.map(x=>{let [t,d]=x.split('::');t=t.trim();const key=t.startsWith('!');if(key)t=t.slice(1);return `<div class="${key?'key':''}"><span class="t">\\(${esc(t)}\\)</span><span class="d">${(d||'').trim()}</span></div>`}).join('')+'</div>';
+      if(ln.dataset.how||ln.dataset.why)h+='<div class="hw">'+(ln.dataset.how?`<p class="how"><b>一句话 · </b>${ln.dataset.how}</p>`:'')+(ln.dataset.why?`<p class="how why"><b>为什么重要 · </b>${ln.dataset.why}</p>`:'')+'</div>';
       a.innerHTML=h;ln.append(a);
     }
     if(ln.dataset.eq){const t=document.createElement('span');t.className='tag';t.textContent=lab(ln.dataset.eq);(ln.querySelector('.lhd')||ln).append(t)}
@@ -986,29 +1028,45 @@ function pillsFor(sl,ln){
   if(box.dataset.h!==html){box.innerHTML=html;box.dataset.h=html}
 }
 let ftok=0,fsig='';
+function roundPath(P,r){let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for(let i=1;i<P.length-1;i++){const [ax,ay]=P[i-1],[bx,by]=P[i],[cx,cy]=P[i+1];
+    const l1=Math.hypot(bx-ax,by-ay),l2=Math.hypot(cx-bx,cy-by);if(l1<.5||l2<.5)continue;const rr=Math.min(r,l1/2,l2/2);
+    d+=` L${(bx-(bx-ax)/l1*rr).toFixed(1)} ${(by-(by-ay)/l1*rr).toFixed(1)} Q${bx.toFixed(1)} ${by.toFixed(1)} ${(bx+(cx-bx)/l2*rr).toFixed(1)} ${(by+(cy-by)/l2*rr).toFixed(1)}`}
+  const L=P[P.length-1];return d+` L${L[0].toFixed(1)} ${L[1].toFixed(1)}`}
 function drawFlows(anim){
   const sl=slides[cur];const ln=sl.querySelector('.ln.cur[data-srcs]');
   sl.querySelectorAll('.ln.src').forEach(l=>l.classList.remove('src'));
   if(!ln||document.body.classList.contains('noflow')){flow.innerHTML='';fsig='';return}
-  let defs='<defs>'+Object.entries(PAL).map(([k,c])=>`<marker id="fa${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')+'</defs>';
-  let out='',sig='';
+  const defs='<defs>'+Object.entries(PAL).map(([k,c])=>`<marker id="fa${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')+'</defs>';
+  const H=sr(ln.querySelector('.lhd')||ln);const dv=ln.closest('.deriv');const D=dv?sr(dv):{x:0,w:900};
+  let boxes='',sig='';const arrows=[];
   for(const X of tagsIn(ln)){
     const c=PAL[X]||'#888';const tg=tagEl(ln,X);if(!tg||!visIn(tg))continue;
     const t=sr(tg);sig+=X+Math.round(t.x)+','+Math.round(t.y)+';';
-    out+=`<rect class="bx" x="${t.x-3}" y="${t.y-2}" width="${t.w+6}" height="${t.h+4}" fill="${c}" stroke="${c}"/>`;
+    boxes+=`<rect class="bx" x="${(t.x-2).toFixed(1)}" y="${(t.y-1.5).toFixed(1)}" width="${(t.w+4).toFixed(1)}" height="${(t.h+3).toFixed(1)}" fill="${c}" stroke="${c}"/>`;
     const r0=srcFor(sl,ln,X);if(r0.none||r0.missing)continue;
     for(const r of r0.all){if(r.missing||!r.g)continue;
-    if(r.el.classList.contains('ln'))r.el.classList.add('src');
-    if(!visIn(r.g))continue;
-    const q=sr(r.g);sig+=Math.round(q.x)+','+Math.round(q.y)+';';
-    out+=`<rect class="bx s" x="${q.x-3}" y="${q.y-2}" width="${q.w+6}" height="${q.h+4}" fill="${c}" stroke="${c}"/>`;
-    let d;const tx=t.x+t.w/2,ty=t.y-3;
-    if(r.where==='rail'){const sx=q.x-3,sy=q.y+q.h/2;d=`M${sx} ${sy} C${sx-140} ${sy} ${tx+30} ${ty-70} ${tx} ${ty}`}
-    else{const sx=q.x+q.w/2,sy=q.y+q.h+2;const h=Math.max(30,ty-sy);d=`M${sx} ${sy} C${sx} ${sy+h*.55} ${tx} ${ty-h*.55} ${tx} ${ty}`}
-    const an=anim?' an':'';
-    out+=`<path class="hlw${an}" pathLength="1000" d="${d}" stroke="${c}"/><path class="hlc${an}" pathLength="1000" d="${d}" stroke="${c}" marker-end="url(#fa${X})"/>`;
-  }}
-  if(anim||sig!==fsig){flow.innerHTML=defs+out;fsig=sig}
+      if(r.el.classList.contains('ln'))r.el.classList.add('src');
+      if(!visIn(r.g))continue;const q=sr(r.g);
+      if(r.where!=='rail'&&q.y+q.h/2>H.y-1&&q.y<H.y+H.h)continue; /* hidden under the pinned header */
+      sig+=Math.round(q.x)+','+Math.round(q.y)+';';
+      boxes+=`<rect class="bx s" x="${(q.x-2).toFixed(1)}" y="${(q.y-1.5).toFixed(1)}" width="${(q.w+4).toFixed(1)}" height="${(q.h+3).toFixed(1)}" fill="${c}" stroke="${c}"/>`;
+      arrows.push({X,c,t,q,rail:r.where==='rail'});
+    }
+  }
+  /* lanes: one horizontal lane per arrow inside the header's top strip, ordered by target x so drops never cross lanes */
+  arrows.sort((a,b)=>(a.t.x-b.t.x)||(a.rail-b.rail));
+  const n=arrows.length,step=Math.min(3.2,9/Math.max(1,n-1));
+  const railArr=arrows.filter(a=>a.rail);
+  let out='';
+  arrows.forEach((a,k)=>{
+    const tx=a.t.x+a.t.w/2,ty=a.t.y-2.5,ly=H.y+2.5+k*step;let P;
+    if(a.rail){const j=railArr.indexOf(a);const xr=D.x+D.w+4+j*4.5;const sy=a.q.y+a.q.h/2;P=[[a.q.x-2,sy],[xr,sy],[xr,ly],[tx,ly],[tx,ty]]}
+    else{const sx=a.q.x+a.q.w/2;P=Math.abs(sx-tx)<3?[[sx,a.q.y+a.q.h+1.5],[tx,ty]]:[[sx,a.q.y+a.q.h+1.5],[sx,ly],[tx,ly],[tx,ty]]}
+    const d=roundPath(P,6),an=anim?' an':'';
+    out+=`<path class="hlw${an}" pathLength="1000" d="${d}" stroke="${a.c}"/><path class="hlc${an}" pathLength="1000" d="${d}" stroke="${a.c}" marker-end="url(#fa${a.X})"/>`;
+  });
+  if(anim||sig!==fsig){flow.innerHTML=defs+boxes+out;fsig=sig}
 }
 function scheduleFlows(){
   const my=++ftok;flow.innerHTML='';fsig='';
