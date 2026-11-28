@@ -260,44 +260,78 @@ aside.notes{display:none}
 .deriv .ln.hid,.deriv>.say.hid,.deriv>.note.hid{visibility:visible;opacity:.16;filter:grayscale(1)}
 .deriv .ln.hid .moves,.deriv .ln.hid .ann,.deriv .ln.hid .via .en{display:none}
 .deriv .ln.hid .lhd{background:none!important;box-shadow:none!important}
+.draw:not(.on){marker-end:none}
+.deriv>table.tbl.hid{visibility:visible;opacity:.16;filter:grayscale(1)}
 </style></head><body>
 <div id="view"><div id="stage">
 
-<!-- 0 标题 -->
 <section class="slide" id="start" data-chap="开场" data-plan="40">
   <div class="body full" style="align-content:center">
     <div style="display:flex;flex-direction:column;justify-content:center;height:100%">
       <div class="sec" style="font-size:18px">强化学习入门 · 写给零基础的你</div>
-      <h1 style="margin-top:14px">从强化学习到 GRPO<br>一步步把公式讲清楚</h1>
-      <div class="sub">REINFORCE → 基线 → Actor-Critic → PPO → <b style="color:var(--acc)">GRPO</b> → <b style="color:var(--acc)">Agentic RL</b></div>
+      <h1 style="margin-top:14px">Agentic RL：从 GRPO 数学<br>到一条能跑的训练链路</h1>
+      <div class="sub">场景 → 范式（含 RL → PPO → GRPO 复盘）→ 链路 → 环境 → 采样 → 验证 → <b style="color:var(--acc)">训练</b> → 调优 → 记忆 · Infra · 进化</div>
       <div class="keys">
         <kbd>→</kbd> / 点击：下一步　<kbd>←</kbd>：上一步　<kbd>P</kbd>：打开逐步讲解稿（每次点击对应一段讲解）<br>
-        <kbd>A</kbd>：展开所有公式注解　<kbd>F</kbd>：彩色箭头开关　<kbd>G</kbd>：章节目录　<kbd>1</kbd>–<kbd>8</kbd>：跳到第几章（第 8 章是符号速查表）
+        <kbd>A</kbd>：展开所有公式注解　<kbd>F</kbd>：彩色箭头开关　<kbd>G</kbd>：章节目录　<kbd>1</kbd>–<kbd>9</kbd>：跳到前 9 章（更多章节按 <kbd>G</kbd>）
       </div>
     </div>
   </div>
 </section>
 
-<!-- 1 路线图 -->
-<section class="slide" data-plan="50">
-  <div class="hd"><span class="sec">开场</span><h2>路线图：每一步都在解决上一步留下的问题</h2></div>
-  <div class="body full"><div>
-    <div class="chain">
-      <div class="blk" data-s="1" data-jump="basics"><div class="no">① 基础</div><h3>强化学习是什么</h3><p>智能体、动作、奖励；放到大模型上，每个 token 就是一个动作。</p></div>
-      <div class="blk" data-s="2" data-jump="pg"><div class="no">② 策略梯度</div><h3>好回答往上推</h3><p>REINFORCE 公式；减去基线；用 Critic 估价值。</p></div>
-      <div class="blk" data-s="3" data-jump="ppo"><div class="no">③ PPO</div><h3>别一步迈太大</h3><p>概率比 + 裁剪（clip）；RLHF 里要同时跑 4 个模型。</p></div>
-      <div class="blk e" data-s="4" data-jump="grpo"><div class="no">④ GRPO · 重点</div><h3>同组回答互相比</h3><p>扔掉 Critic，用组平均当基线；带数字完整算一遍。</p></div>
-      <div class="blk e" data-s="5" data-jump="agentic"><div class="no">⑤ Agentic RL</div><h3>多轮 + 工具</h3><p>回答变轨迹；掩码屏蔽工具 token；TIS 修正训推不一致。</p></div>
-      <div class="blk" data-s="6" data-jump="sum"><div class="no">⑥ 总结</div><h3>一条演进链</h3><p>每一代改了哪一个零件。</p></div>
+<section class="slide" id="scene" data-chap="场景" data-plan="80">
+  <div class="hd"><span class="sec">场景</span><h2>场景：跨境电商客服收到一张退款工单</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="q" data-s="1">工单 #T-3381 · 用户：<b>我买的玻璃杯到货就碎了，订单 A1024，能退款吗？</b>（附照片）</div>
+    <div class="g2" style="margin-top:10px">
+      <div class="blk" data-s="2"><div class="no">版本 A · 纯 LLM / RAG</div><h3>只会“说”</h3><p>检索到退款政策，回复“很抱歉，签收 7 天内破损可退款，请联系人工客服”。不查订单、不能真的退款，金额和时效还可能说错。</p><div class="fix" style="margin-top:8px;color:var(--acc)">✗ 工单没解决，用户还得再等人工</div></div>
+      <div class="blk e" data-s="3"><div class="no">版本 B · Agent</div><h3>能“办事”</h3><p>get_order(A1024) 查到已签收、¥89 → get_policy(破损) 确认可全退 → refund(A1024, 89) 发起退款 → 回复用户退款单号。</p><div class="fix" style="margin-top:8px;color:var(--ok)">✓ 端到端办完，像一个熟练的真人客服</div></div>
     </div>
-    <div class="say" data-s="6" style="margin-top:22px">贯穿全程的一句话：<b>强化学习 = 让模型多做“得分高于预期”的事，少做“得分低于预期”的事。</b>所有算法的区别，主要在于“预期”怎么算、一步走多远。</div>
-    <div class="note" data-s="6">提示：点击上面任意一块，可以直接跳到那一章。</div>
+    <div class="say" data-s="4">现实约束：业务数据不能出公司；开源模型直接拿来用，工具调错、步骤漏；只做 SFT，模型只会模仿示范，遇到没见过的情况就乱。<b>目标：在自家 GPU 上做 Agentic RL，让模型学会客服的操作策略。</b></div>
   </div></div>
 </section>
 
-<!-- 2 RL 基础 -->
-<section class="slide" id="basics" data-chap="强化学习基础" data-plan="70">
-  <div class="hd"><span class="sec">强化学习基础 · 1 / 3</span><h2>强化学习 Reinforcement Learning：在试错（trial and error）中学习</h2></div>
+<section class="slide" data-plan="70">
+  <div class="hd"><span class="sec">场景</span><h2>动手之前的三个问题，以及这份讲义的地图</h2></div>
+  <div class="body full"><div>
+    <div class="chain" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="blk" data-s="1" data-jump="paradigm"><div class="no">问题 1 · 范式</div><h3>Agentic RL 和 GRPO / RLVR 到底差在哪？</h3><p>→ 范式章：token 级 vs action 级；state / action / observation / 轨迹。</p></div>
+      <div class="blk" data-s="2" data-jump="workflow"><div class="no">问题 2 · 链路</div><h3>从 0 到 1，训练链路由哪些环节组成？</h3><p>→ 链路、环境、采样、验证、训练五章。</p></div>
+      <div class="blk e" data-s="3" data-jump="debug"><div class="no">问题 3 · 调优</div><h3>训练不涨、崩了，怎么查、怎么修？</h3><p>→ 三个不变量 + 调优章的排查表。</p></div>
+    </div>
+    <div class="chain" data-s="4" style="grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:22px">
+      <div class="blk" data-jump="scene" style="padding:8px"><div class="no">0</div><h3 style="font-size:15px">场景</h3></div>
+      <div class="blk" data-jump="paradigm" style="padding:8px"><div class="no">1</div><h3 style="font-size:15px">范式</h3></div>
+      <div class="blk" data-jump="workflow" style="padding:8px"><div class="no">2</div><h3 style="font-size:15px">链路</h3></div>
+      <div class="blk" data-jump="env" style="padding:8px"><div class="no">3</div><h3 style="font-size:15px">环境</h3></div>
+      <div class="blk" data-jump="rollout" style="padding:8px"><div class="no">4</div><h3 style="font-size:15px">采样</h3></div>
+      <div class="blk" data-jump="verify" style="padding:8px"><div class="no">5</div><h3 style="font-size:15px">验证</h3></div>
+      <div class="blk e" data-jump="train" style="padding:8px"><div class="no">6</div><h3 style="font-size:15px">训练</h3></div>
+      <div class="blk" data-jump="debug" style="padding:8px"><div class="no">7</div><h3 style="font-size:15px">调优</h3></div>
+      <div class="blk" data-jump="evolve" style="padding:8px"><div class="no">8</div><h3 style="font-size:15px">记忆·Infra·进化</h3></div>
+    </div>
+    <div class="note" data-s="4">点击任一块可直接跳过去。范式章里包含完整的 RL → PPO → GRPO 数学复盘。</div>
+  </div></div>
+</section>
+
+<section class="slide" id="paradigm" data-chap="范式" data-plan="70">
+  <div class="hd"><span class="sec">范式 · 起点</span><h2>起点不是 GRPO，而是一个可训练、可验证、可回放的系统</h2></div>
+  <div class="body full"><div>
+    <div class="chain" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="blk" data-s="1"><div class="no">可训练 Trainable</div><h3>有环境可以反复试</h3><p>沙箱里的订单、退款、物流表和工具，能被模型随便操作、随时复位，不碰线上。</p></div>
+      <div class="blk" data-s="1"><div class="no">可验证 Verifiable</div><h3>做得对不对能自动判</h3><p>按最终状态、合规、证据、回复打分，不靠人一条条看。</p></div>
+      <div class="blk" data-s="1"><div class="no">可回放 Replayable</div><h3>每条轨迹能重现</h3><p>固定快照和随机种子，出问题能原样复现、定位是环境还是规则的错。</p></div>
+    </div>
+    <div class="say" data-s="2" style="margin-top:16px">这三样搭好之后，<b>GRPO 只是最后一步</b>：把打好分的轨迹拿来算优势、更新参数。很多“训练不涨”的问题，根子在前面三样。</div>
+    <table class="tbl" data-s="3" style="margin-top:10px;font-size:16.5px"><tr><th style="width:180px"></th><th>传统 GRPO（数学题）</th><th>Agentic RL（客服工单）</th></tr>
+      <tr><td><b>优化对象</b></td><td>文本分布：token 级生成</td><td class="pos">环境操作：action 级是否做对</td></tr>
+      <tr><td><b>一次采样</b></td><td>一段回答</td><td>一条多轮轨迹（工具调用 + 返回 + 回复）</td></tr>
+      <tr><td><b>奖励取决于</b></td><td>最后的答案</td><td>整条轨迹：操作结果、合规、证据、回复</td></tr></table>
+  </div></div>
+</section>
+
+<section class="slide" id="basics" data-chap="范式 · RL 基础" data-plan="70">
+  <div class="hd"><span class="sec">范式 · RL 基础 · 1 / 3</span><h2>强化学习 Reinforcement Learning：在试错（trial and error）中学习</h2></div>
   <div class="body full"><div class="row">
     <div class="deriv">
       <div class="say" data-s="1"><b>智能体（Agent）</b>：做决定的一方。比如学下棋的程序，或者正在写答案的大模型。</div>
@@ -320,9 +354,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 3 LLM 映射 -->
 <section class="slide" data-plan="70">
-  <div class="hd"><span class="sec">强化学习基础 · 2 / 3</span><h2>放到大模型上：每写一个 token，就是做一个动作</h2></div>
+  <div class="hd"><span class="sec">范式 · RL 基础 · 2 / 3</span><h2>放到大模型上：每写一个 token，就是做一个动作</h2></div>
   <div class="body full"><div class="deriv">
     <div class="q">题目 \(x\)：小明买了 3 盒笔，每盒 12 支；又买了 5 包本子，每包 4 本。一共买了多少件文具？</div>
     <div class="toks bit" style="--d:.1s">
@@ -339,9 +372,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 4 目标 -->
 <section class="slide" data-plan="80">
-  <div class="hd"><span class="sec">强化学习基础 · 3 / 3</span><h2>目标：让“期望奖励”（Expected Reward）尽量大</h2></div>
+  <div class="hd"><span class="sec">范式 · RL 基础 · 3 / 3</span><h2>目标：让“期望奖励”（Expected Reward）尽量大</h2></div>
   <div class="body" data-rail="F4,F5,F1">
     <div class="railfig"><div class="ttl">小例子：3 个 token 的回答</div>
       <table class="tbl" style="font-size:14px"><tr><th>token</th><th class="n">概率</th><th class="n">log 概率</th></tr>
@@ -360,9 +392,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 5 策略梯度 -->
-<section class="slide" id="pg" data-chap="策略梯度" data-plan="90">
-  <div class="hd"><span class="sec">策略梯度 · 1 / 3</span><h2>策略梯度（Policy Gradient）：把好回答的概率往上推</h2></div>
+<section class="slide" id="pg" data-chap="范式 · 策略梯度" data-plan="90">
+  <div class="hd"><span class="sec">范式 · 策略梯度 · 1 / 3</span><h2>策略梯度（Policy Gradient）：把好回答的概率往上推</h2></div>
   <div class="body" data-rail="3,1,F1,F2,F6">
     <div class="railfig"><div class="ttl">更新前后：3 个回答的概率</div>
       <div class="bars" data-on="5">
@@ -383,9 +414,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 6 基线 -->
 <section class="slide" data-plan="90">
-  <div class="hd"><span class="sec">策略梯度 · 2 / 3</span><h2>问题：分数全是正的怎么办？→ 减去一个基线（Baseline）</h2></div>
+  <div class="hd"><span class="sec">范式 · 策略梯度 · 2 / 3</span><h2>问题：分数全是正的怎么办？→ 减去一个基线（Baseline）</h2></div>
   <div class="body" data-rail="7,F3">
     <div class="railfig"><div class="ttl">笔盒题 3 个回答（0–10 分）：B 8、C 9、A 10</div>
       <svg class="pic" viewBox="0 0 290 170">
@@ -413,9 +443,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 7 Actor-Critic -->
 <section class="slide" data-plan="100">
-  <div class="hd"><span class="sec">策略梯度 · 3 / 3</span><h2>基线怎么选？用一个模型来估：Actor-Critic</h2></div>
+  <div class="hd"><span class="sec">范式 · 策略梯度 · 3 / 3</span><h2>基线怎么选？用一个模型来估：Actor-Critic</h2></div>
   <div class="body" data-rail="9">
     <div class="railfig"><div class="ttl">两个模型分工</div>
       <svg class="pic" viewBox="0 0 290 150">
@@ -438,9 +467,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 8 PPO 问题 -->
-<section class="slide" id="ppo" data-chap="PPO" data-plan="90">
-  <div class="hd"><span class="sec">PPO · 1 / 3</span><h2>新问题：一步迈太大，模型就崩</h2></div>
+<section class="slide" id="ppo" data-chap="范式 · PPO" data-plan="90">
+  <div class="hd"><span class="sec">范式 · PPO · 1 / 3</span><h2>新问题：一步迈太大，模型就崩</h2></div>
   <div class="body" data-rail="6,13,F7">
     <div class="railfig"><div class="ttl">步子太大会掉下悬崖</div>
       <svg class="pic" viewBox="0 0 290 170">
@@ -461,9 +489,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 9 PPO clip -->
 <section class="slide" data-plan="110">
-  <div class="hd"><span class="sec">PPO · 2 / 3</span><h2>PPO（Proximal Policy Optimization，近端策略优化）：裁剪（Clipping）给更新装上刹车</h2></div>
+  <div class="hd"><span class="sec">范式 · PPO · 2 / 3</span><h2>PPO（Proximal Policy Optimization，近端策略优化）：裁剪（Clipping）给更新装上刹车</h2></div>
   <div class="body" data-rail="14,15">
     <div class="railfig"><div class="ttl">目标随概率比 r 的变化（ε = 0.2）</div>
       <svg class="pic" viewBox="0 0 290 150">
@@ -487,9 +514,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 10 RLHF PPO 4 models -->
 <section class="slide" data-plan="90">
-  <div class="hd"><span class="sec">PPO · 3 / 3</span><h2>大模型里的 PPO：训练时要同时跑 4 个模型</h2></div>
+  <div class="hd"><span class="sec">范式 · PPO · 3 / 3</span><h2>大模型里的 PPO：训练时要同时跑 4 个模型</h2></div>
   <div class="body full"><div class="deriv">
     <svg class="pic" viewBox="0 0 1180 170" width="1180" height="170">
       <g data-s="1"><rect x="10" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="145" y="48" text-anchor="middle" class="big">策略模型 Actor</text><text x="145" y="80" text-anchor="middle">π<tspan baseline-shift="sub" font-size="11">θ</tspan>：真正在学的模型</text><text x="145" y="106" text-anchor="middle">负责写回答</text><text x="145" y="134" text-anchor="middle" class="ok">● 训练</text></g>
@@ -502,9 +528,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 11 GRPO idea -->
-<section class="slide E" id="grpo" data-chap="GRPO（重点）" data-plan="100">
-  <div class="hd"><span class="sec">GRPO · 1 / 7</span><h2>GRPO（Group Relative Policy Optimization，组相对策略优化）：不要 Critic，同题回答互相比</h2></div>
+<section class="slide E" id="grpo" data-chap="范式 · GRPO 复盘" data-plan="100">
+  <div class="hd"><span class="sec">范式 · GRPO · 1 / 7</span><h2>GRPO（Group Relative Policy Optimization，组相对策略优化）：不要 Critic，同题回答互相比</h2></div>
   <div class="body full"><div class="deriv">
     <svg class="pic" viewBox="0 0 1180 330" width="1180" height="330">
       <rect x="10" y="125" width="200" height="80" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="160" text-anchor="middle" class="big">题目 q</text><text x="110" y="186" text-anchor="middle">3×12 + 5×4 = ?</text>
@@ -536,9 +561,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 12 GRPO advantage formula -->
 <section class="slide E" data-plan="110">
-  <div class="hd"><span class="sec">GRPO · 2 / 7</span><h2>组相对优势（Group-Relative Advantage）：绝对分数 → 组内相对位置</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 2 / 7</span><h2>组相对优势（Group-Relative Advantage）：绝对分数 → 组内相对位置</h2></div>
   <div class="body" data-rail="9,13,F8">
     <div class="railfig"><div class="ttl">4 个分数在数轴上的位置</div>
       <svg class="pic" viewBox="0 0 290 120">
@@ -562,9 +586,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 13 worked example -->
 <section class="slide E" data-plan="130">
-  <div class="hd"><span class="sec">GRPO · 3 / 7</span><h2>带数字算一遍：G = 4 个回答的组相对优势</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 3 / 7</span><h2>带数字算一遍：G = 4 个回答的组相对优势</h2></div>
   <div class="body full"><div class="deriv">
     <div class="q">题目：小明买了 3 盒笔，每盒 12 支；又买了 5 包本子，每包 4 本。一共买了多少件文具？（即 3×12 + 5×4，正确答案 56）</div>
     <div class="stats">
@@ -586,9 +609,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 14 log prob & simplified J -->
 <section class="slide E" data-plan="120">
-  <div class="hd"><span class="sec">GRPO · 4 / 7</span><h2>优势怎么变成“更新”？先看简化版目标</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 4 / 7</span><h2>优势怎么变成“更新”？先看简化版目标</h2></div>
   <div class="body full"><div class="deriv">
     <div class="note" data-s="1" style="padding-left:0">① 回答 o₁ 的 log 概率 = 每个 token 的 log 概率相加（公式 (2)）。把 o₁ 简化成 6 个 token：</div>
     <div class="toks" data-s="1">
@@ -613,9 +635,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 15 full objective -->
 <section class="slide E" data-plan="140">
-  <div class="hd"><span class="sec">GRPO · 5 / 7</span><h2>完整的 GRPO 目标函数，逐项拆开</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 5 / 7</span><h2>完整的 GRPO 目标函数，逐项拆开</h2></div>
   <div class="body" data-rail="14,16,21,17,F9">
     <div class="deriv">
       <div class="ln box" data-s="1" data-eq="23" data-steps="从 PPO 的裁剪目标 (16) 出发：\(\mathbb E_t\big[\min(r_t\hat A_t,\ \operatorname{clip}(r_t)\hat A_t)\big]\);;概率比 \(r_t\) 换成逐 token 的 \(\rho_{i,t}\)（见 (24)）;;优势 \(\hat A_t\) 换成组相对优势 \(\hat A_{i,t}\)（见 (21)(22)）;;对时间步的平均 \(\mathbb E_t\) 换成两层平均：回答内 \(\frac1{|o_i|}\sum_t\)、组内 \(\frac1G\sum_i\)（见 (25)）;;把 (17) 里藏在奖励中的 KL 拿出来，直接从目标中减去 \(\beta\,\mathbb D_{\text{KL}}\)，得到本行" data-srcs="J:16;;E:16;;I:16;;A:21;;C:16;;K:17" data-moves="J:PPO 目标的 GRPO 版;;E:期望 → 组内平均 + token 平均;;I:rₜ 换成 ρ;;A:优势换成组相对优势;;C:裁剪原样保留;;K:KL 从奖励挪进目标" data-en="GRPO Objective (Group Relative Policy Optimization)" data-ex="看 \(o_1\) 的最后一个 token “56”：\(\rho=1.2,\ \hat A=+1\)，裁剪项 \(\min(1.2,1.2)=1.2\)；KL 项 \(0.04\times0.016\approx0.0006\)（见 (26)）。这个 token 贡献 \(1.2-0.0006\)，再和其他 token、其他回答一起取平均。" data-uses="16,21" data-via="完整版（DeepSeekMath, 2024）" data-why="看着吓人，其实只有三块：PPO 的裁剪目标、GRPO 的组相对优势、一个 KL 惩罚。下面一块一块拆。" data-how="外层 \(\mathbb E\)：对题目 \(q\) 和旧模型采出来的 \(G\) 个回答取平均。" data-sym="!J_{\text{GRPO}}(\theta)::GRPO 的目标函数，用梯度上升让它变大;; !\rho_{i,t}::回答 \(i\) 第 \(t\) 个 token 的新旧概率比，见 (24);; !\hat A_{i,t}::组相对优势，见 (21)(22);; !\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::新模型与参考模型的 KL 散度，见 (26);; \mathbb E::对题目 \(q\) 和旧模型采出的 \(G\) 个回答取平均;; G::组大小;; i::回答编号;; |o_i|::回答 \(i\) 的 token 数;; t::token 位置;; \min,\ \operatorname{clip}::和 PPO (16) 完全相同的裁剪;; \epsilon::裁剪范围;; \beta::KL 惩罚力度;; \pi_{\text{ref}}::参考模型;; \Vert::KL 里分隔两个分布的记号">\[ \begin{aligned}\class{tJ}{J_{\text{GRPO}}(\theta)}=\mathbb E\Bigg[\class{tE}{\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}}\Big\{&\min\Big(\class{tI}{\rho_{i,t}\class{tA}{\hat A_{i,t}}},\;\class{tC}{\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,\hat A_{i,t}}\Big)\\&\class{tK}{-\beta\,\mathbb D_{\text{KL}}\big[\pi_\theta\,\Vert\,\pi_{\text{ref}}\big]}\Big\}\Bigg]\end{aligned} \]</div>
@@ -627,9 +648,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 16 KL -->
 <section class="slide E" data-plan="100">
-  <div class="hd"><span class="sec">GRPO · 6 / 7</span><h2>KL 散度（KL Divergence）：用一根绳子拴住模型，别跑太远</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 6 / 7</span><h2>KL 散度（KL Divergence）：用一根绳子拴住模型，别跑太远</h2></div>
   <div class="body" data-rail="26">
     <div class="railfig"><div class="ttl">f(x) = x − ln x − 1，x = π_ref / π_θ</div>
       <svg class="pic" viewBox="0 0 290 165">
@@ -651,9 +671,8 @@ aside.notes{display:none}
   </div>
 </section>
 
-<!-- 17 loop -->
 <section class="slide E" data-plan="90">
-  <div class="hd"><span class="sec">GRPO · 7 / 7</span><h2>一轮 GRPO 训练（Training Loop）完整走一遍</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 7 / 7</span><h2>一轮 GRPO 训练（Training Loop）完整走一遍</h2></div>
   <div class="body full"><div class="deriv">
     <svg class="pic" viewBox="0 0 1180 300" width="1180" height="300">
       <g data-s="1"><rect x="10" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="78" text-anchor="middle" class="big">① 取题</text><text x="110" y="108" text-anchor="middle">从题库抽一批</text><text x="110" y="132" text-anchor="middle">题目 q</text><text x="110" y="158" text-anchor="middle" class="pr" font-style="italic">Sample Prompts</text></g>
@@ -667,9 +686,8 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 18 compare -->
 <section class="slide E" data-plan="90">
-  <div class="hd"><span class="sec">GRPO · 对比</span><h2>PPO vs GRPO：一张表看清差别</h2></div>
+  <div class="hd"><span class="sec">范式 · GRPO · 对比</span><h2>PPO vs GRPO：一张表看清差别</h2></div>
   <div class="body full"><div class="deriv">
     <table class="tbl" style="font-size:18px">
       <tr><th style="width:200px">维度</th><th>PPO</th><th>GRPO</th></tr>
@@ -683,9 +701,286 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- 19 pitfalls -->
+<section class="slide E" id="agentic" data-chap="范式 · Agentic 之差" data-plan="100">
+  <div class="hd"><span class="sec">范式 · Agentic 之差</span><h2>范式之差：从“写一段文字”到“在环境里办成一件事”</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 300" width="1180" height="300">
+  <g data-s="1"><text x="10" y="22" class="lbl">单轮（前面几章）</text>
+    <rect x="10" y="34" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--pr)" stroke-width="1.5"/><text x="85" y="59" text-anchor="middle" class="lbl">工单 q</text>
+    <path d="M162 54 L196 54" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="200" y="34" width="330" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="365" y="59" text-anchor="middle" class="lbl">纯 LLM / RAG：一次写完回复（道歉 + 贴政策）</text>
+    <text x="545" y="59" class="pr">→ 没真正办成</text></g>
+  <g data-s="2"><text x="10" y="120" class="lbl">Agent：多轮 + 调用业务工具</text>
+    <rect x="10" y="132" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--pr)" stroke-width="1.5"/><text x="85" y="157" text-anchor="middle" class="lbl">工单 q</text>
+    <path d="M162 152 L186 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="190" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="265" y="150" text-anchor="middle" class="lbl">a₁ 模型</text><text x="265" y="166" text-anchor="middle">get_order(A1024)</text>
+    <path d="M342 152 L362 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="366" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="406" y="150" text-anchor="middle" class="lbl ok">e₁ 工具</text><text x="406" y="166" text-anchor="middle">签收·¥89</text></g>
+  <g data-s="3"><path d="M448 152 L468 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="472" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="547" y="150" text-anchor="middle" class="lbl">a₂ 模型</text><text x="547" y="166" text-anchor="middle">get_policy(破损)</text>
+    <path d="M624 152 L644 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="648" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="688" y="150" text-anchor="middle" class="lbl ok">e₂ 工具</text><text x="688" y="166" text-anchor="middle">7 天可全退</text></g>
+  <g data-s="4"><path d="M730 152 L750 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="754" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="829" y="150" text-anchor="middle" class="lbl">a₃ 模型</text><text x="829" y="166" text-anchor="middle">refund(A1024, 89)</text>
+    <path d="M906 152 L926 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="930" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="970" y="150" text-anchor="middle" class="lbl ok">e₃ 工具</text><text x="970" y="166" text-anchor="middle">成功 #R77</text>
+    <path d="M1012 152 L1032 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
+    <rect x="1036" y="132" width="134" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="1103" y="150" text-anchor="middle" class="lbl">a₄ 模型</text><text x="1103" y="166" text-anchor="middle">回复：已退 ¥89</text>
+    <path class="draw" data-on="4" pathLength="1000" d="M190 186 L1170 186" stroke="var(--acc)" stroke-width="2.5" fill="none"/>
+    <text x="680" y="206" text-anchor="middle" class="lbl acc">整条轨迹 τ：结束后按环境最终状态和回复打分 R(τ)</text></g>
+  <g data-s="5"><text x="190" y="246" class="lbl">历史 h₃ = (q, a₁, e₁, a₂, e₂)：模型写 a₃ 时能看到的全部内容</text>
+    <path d="M190 228 L728 228" stroke="var(--pr)" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+    <text x="190" y="284" class="lbl ok">绿色 = 工具返回的 observation：不是模型的决定，也不是 prompt 的一部分</text></g>
+</svg>
+    <div class="g2" style="margin-top:2px">
+      <div class="say" data-s="5" style="font-size:16.5px"><b>三个变化</b>：① 模型的条件从“题目 \(x\)”变成“历史 \(h_t\)”；② 一次采样从“回答 \(y\)”变成“轨迹 \(\tau\)”；③ 轨迹里<b>有些 token 不是模型写的</b>（工具返回）。</div>
+      <div class="say ok" data-s="5" style="font-size:16.5px"><b>不变的</b>：策略梯度、组相对优势、裁剪全部照用。GRPO 优化的是 <b>token 级</b>的文本分布；Agentic RL 优化的是 <b>action 级</b>的操作是否做对。</div>
+    </div>
+  </div></div>
+</section>
+
 <section class="slide E" data-plan="90">
-  <div class="hd"><span class="sec">GRPO · 进阶（可跳过）</span><h2>GRPO 的几个坑，以及后来的改进</h2></div>
+  <div class="hd"><span class="sec">范式 · 四个概念</span><h2>State、Action、Observation、Trajectory：用工单说清楚</h2></div>
+  <div class="body full"><div class="deriv">
+    <table class="tbl" style="font-size:16.5px">
+      <tr><th style="width:190px">概念</th><th>是什么</th><th>在工单里</th></tr>
+      <tr data-s="1"><td><b>State 状态</b> \(h_t\)</td><td>到这一步为止的全部上下文 + 当前可调用的工具（+ 环境里表的状态）</td><td>工单原文、已查到的订单信息、可用的 5 个工具</td></tr>
+      <tr data-s="2"><td><b>Action 动作</b> \(a_t\)</td><td>选哪个工具、填什么参数；或者给用户写回复</td><td>refund(order_id=A1024, amount=89)</td></tr>
+      <tr data-s="3"><td><b>Observation 观察</b> \(e_t\)</td><td>工具 / 环境返回的结果</td><td>{"status": "已签收", "amount": 89}</td></tr>
+      <tr data-s="4"><td><b>Trajectory 轨迹</b> \(\tau\)</td><td>从初始状态开始，动作、观察交替，直到结束</td><td>查单 → 查政策 → 退款 → 回复</td></tr>
+    </table>
+    <div class="g2" data-s="5" style="margin-top:10px">
+      <div class="say" style="font-size:16px"><b>判断 1</b>：state 就是 prompt？<b style="color:var(--acc)">✗</b> state 随每一步累加，还包含能用的工具和环境状态。<br><b>判断 2</b>：observation 是模型生成的？<b style="color:var(--acc)">✗</b> 它来自环境，训练时要屏蔽。</div>
+      <div class="say" style="font-size:16px"><b>判断 3</b>：给用户的回复也是 action？<b style="color:var(--ok)">✓</b> action space = 工具调用 + 回复。<br><b>判断 4</b>：轨迹的分只看最后一句话？<b style="color:var(--acc)">✗</b> 要看整条轨迹做了什么。</div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide E" data-plan="110">
+  <div class="hd"><span class="sec">范式 · 轨迹的概率</span><h2>轨迹的概率：环境那一项在求梯度时消失</h2></div>
+  <div class="body" data-rail="1,2,F4,F5,F10">
+    <div class="railfig"><div class="ttl">一条轨迹里谁写了什么</div>
+      <div class="toks" style="font-size:13px;gap:4px"><span class="tok" style="font-size:13px">q</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₁</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₁</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₂</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₂</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₃</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₃</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₄</span></div>
+      <div class="cap">蓝框：模型写的，概率是 π_θ(a_t | h_t)，含 θ。绿框：工具返回的，概率是 P_env，与 θ 无关。</div></div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="28" data-en="History · Observation · Multi-turn Interaction" data-srcs="R:-;;P:-;;O:-" data-moves="R:新：历史;;P:题目 q（任务说明）;;O:新：工具 / 环境返回的观察" data-via="第 t 轮之前发生的一切，叫作历史" data-why="state 不等于 prompt：模型每一轮做决定时依赖的是整个历史（工单 + 之前所有工具调用和返回）以及当前能调用的工具。有的教材写成 \(\pi(a_t\mid s_t,h_t)\)，\(s_t\) 是环境此刻的状态（订单表、退款表），这里已包含在 \(h_t\) 里。" data-how="把每一轮的动作和观察按顺序接在一起。" data-steps="第 1 轮：模型只看到题目：\(h_1=(q)\);;模型写出动作 \(a_1\)，环境返回观察 \(e_1\);;第 2 轮开始前接到历史后面：\(h_2=(q,a_1,e_1)\);;依此类推：\(h_t=(q,a_1,e_1,\dots,a_{t-1},e_{t-1})\)" data-sym="!h_t::第 t 轮开始前的全部历史;; !e_t::第 t 轮工具 / 环境返回的观察（observation）;; a_t::第 t 轮模型写的一段 token（思考 + 工具调用）;; q::任务 / 题目;; t::轮次编号" data-ex="第 3 轮开始前：\(h_3=(\)工单，get_order(A1024)，{已签收, ¥89}，get_policy(破损)，{签收 7 天内破损可全额退}\()\)。">\[ \class{tR}{h_t}=\big(\class{tP}{q},\;a_1,\class{tO}{e_1},\;\dots,\;a_{t-1},\class{tO}{e_{t-1}}\big) \]</div>
+<div class="ln" data-s="2" data-eq="29" data-uses="1,28" data-en="Trajectory Probability" data-srcs="P:1;;S:1+F4;;O:28" data-moves="P:(1) 的推广：回答 y → 轨迹 τ;;S:模型每一轮的概率连乘;;O:环境每一轮给出观察的概率" data-via="整条轨迹的概率 = 模型每轮的选择 × 环境每轮的反馈" data-why="环境那一项不含 \(\theta\)，这是下一步能把它扔掉的关键。" data-how="和 (1) 一样用链式法则，只是现在序列里交替出现两种东西：模型写的 \(a_t\) 和环境给的 \(e_t\)。" data-steps="轨迹按时间排开：\(\tau=(q,a_1,e_1,a_2,e_2,\dots,a_T)\);;链式法则：每一项都以前面的全部内容为条件;;\(a_t\) 由模型给出：\(\pi_\theta(a_t\mid h_t)\);;\(e_t\) 由环境给出：\(P_{\text{env}}(e_t\mid h_t,a_t)\);;两类因子分开连乘，得到本行" data-sym="!\tau::轨迹（trajectory）：\(q,a_1,e_1,\dots,a_T\);; !P_{\text{env}}(e_t\mid h_t,a_t)::环境给出观察 \(e_t\) 的概率，计算器这类确定性工具就是 1;; P_\theta(\tau)::整条轨迹出现的概率;; \pi_\theta(a_t\mid h_t)::模型在历史 \(h_t\) 下写出 \(a_t\) 的概率;; T::轮数" data-ex="沙箱里的订单库和政策库是确定的：同样的查询返回同样的结果，\(P_{\text{env}}=1\)，\(P_\theta(\tau)\) 只剩模型那部分。">\[ \class{tP}{P_\theta(\tau)}=\class{tS}{\prod_{t=1}^{T}\pi_\theta(a_t\mid h_t)}\cdot\class{tO}{\prod_{t=1}^{T-1}P_{\text{env}}(e_t\mid h_t,a_t)} \]</div>
+<div class="ln" data-s="3" data-eq="30" data-uses="29" data-en="Log-Likelihood of a Trajectory" data-srcs="L:29/P+F5;;S:29+F5;;O:29" data-moves="L:两边取 log;;S:模型部分变成连加;;O:环境部分也变成连加（不含 θ）" data-via="取 log：连乘变连加" data-why="和 (2) 一样的套路：取 log 以后，模型的贡献和环境的贡献分成了两个独立的和。" data-how="\(\log(ab)=\log a+\log b\)，逐项拆开。" data-steps="对 (29) 两边取 log;;用 \(\log(ab)=\log a+\log b\) 拆开每个因子;;模型的项和环境的项各自求和" data-sym="!\sum_t\log\pi_\theta(a_t\mid h_t)::模型自己那部分的 log 概率;; \sum_t\log P_{\text{env}}::环境部分的 log 概率，与 \(\theta\) 无关;; \log P_\theta(\tau)::整条轨迹的 log 概率" data-ex="四轮动作的 log 概率为 −0.6、−0.5、−0.5、−0.4，计算器部分 \(\log1=0\)，所以 \(\log P_\theta(\tau)=-2.0\)。">\[ \class{tL}{\log P_\theta(\tau)}=\class{tS}{\sum_{t=1}^{T}\log\pi_\theta(a_t\mid h_t)}+\class{tO}{\sum_{t}\log P_{\text{env}}(e_t\mid h_t,a_t)} \]</div>
+<div class="ln box" data-s="4" data-eq="31" data-uses="30" data-en="Environment Dynamics Drop Out of the Gradient" data-srcs="G:-;;L:30;;S:30+F10" data-moves="G:对 θ 求梯度;;L:轨迹的 log 概率;;S:只剩模型的部分，环境项梯度为 0" data-via="对 θ 求梯度：环境那一项消失" data-why="Agentic RL 能跑起来靠的就是这一行：不需要知道、也不需要对环境（订单系统、退款接口、搜索引擎）求导，只要能算模型自己每一轮的 log 概率就行。" data-how="环境项里没有 \(\theta\)，对 \(\theta\) 求导等于 0。" data-steps="对 (30) 两边对 \(\theta\) 求梯度;;第二个求和不含 \(\theta\)：\(\nabla_\theta\log P_{\text{env}}=0\)（右侧卡片）;;只剩模型每一轮的 \(\nabla_\theta\log\pi_\theta(a_t\mid h_t)\) 之和" data-sym="!\nabla_\theta\log\pi_\theta(a_t\mid h_t)::推高第 t 轮动作概率的方向;; \nabla_\theta::对参数求梯度;; T::轮数" data-ex="工具返回的订单信息、政策原文不是模型写的，不贡献梯度；只有模型写的 get_order / get_policy / refund 调用和最后的回复贡献梯度。">\[ \class{tG}{\nabla_\theta}\class{tL}{\log P_\theta(\tau)}=\class{tS}{\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(a_t\mid h_t)} \]</div>
+
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="workflow" data-chap="链路" data-plan="90">
+  <div class="hd"><span class="sec">链路 · 全景</span><h2>一张工单在训练链路里走过的六步</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 250" width="1180" height="250">
+  <g data-s="1"><rect x="10" y="30" width="180" height="110" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="100" y="66" text-anchor="middle" class="big">① 任务数据</text><text x="100" y="94" text-anchor="middle">工单 + 初始状态</text><text x="100" y="116" text-anchor="middle">+ 目标状态</text></g>
+  <g data-s="2"><path d="M192 85 L208 85" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="210" y="30" width="180" height="110" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="300" y="66" text-anchor="middle" class="big">② 环境初始化</text><text x="300" y="94" text-anchor="middle">快照 → 沙箱</text><text x="300" y="116" text-anchor="middle">reset + seed</text></g>
+  <g data-s="3"><path d="M392 85 L408 85" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="410" y="30" width="180" height="110" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="500" y="66" text-anchor="middle" class="big">③ 轨迹采样</text><text x="500" y="94" text-anchor="middle">每张工单 G 条</text><text x="500" y="116" text-anchor="middle">rollout</text></g>
+  <g data-s="4"><path d="M592 85 L608 85" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="610" y="30" width="180" height="110" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="700" y="66" text-anchor="middle" class="big">④ 打分</text><text x="700" y="94" text-anchor="middle">状态比对 + 规则</text><text x="700" y="116" text-anchor="middle">+ 回复评审</text></g>
+  <g data-s="5"><path d="M792 85 L808 85" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="810" y="30" width="180" height="110" rx="12" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="900" y="66" text-anchor="middle" class="big">⑤ 算 loss 更新</text><text x="900" y="94" text-anchor="middle">GRPO + 掩码</text><text x="900" y="116" text-anchor="middle">+ 训推一致</text></g>
+  <g data-s="6"><path d="M992 85 L1008 85" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="1010" y="30" width="160" height="110" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1090" y="66" text-anchor="middle" class="big">⑥ 评估</text><text x="1090" y="94" text-anchor="middle">留出集 + 线上</text><text x="1090" y="116" text-anchor="middle">指标</text></g>
+  <g data-s="7"><path class="draw" data-on="7" pathLength="1000" d="M1090 142 C1090 225 100 225 100 146" fill="none" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ah)"/><text x="590" y="222" text-anchor="middle" class="lbl acc">失败案例回流成新任务（自进化）</text></g>
+</svg>
+    <div class="say" data-s="7" style="font-size:16.5px">三层循环：<b>训练循环</b>（②→⑤ 一轮轮更新参数）、<b>业务循环</b>（⑥ 的结果决定下一批练什么）、<b>自进化</b>（失败的工单被分析后变成新任务或新工具）。</div>
+  </div></div>
+</section>
+
+<section class="slide" data-plan="80">
+  <div class="hd"><span class="sec">链路 · 术语对齐</span><h2>Rollout、Group、Batch，以及三个“版本”的模型</h2></div>
+  <div class="body full"><div class="deriv">
+    <table class="tbl" style="font-size:16px">
+      <tr><th style="width:230px">术语</th><th>意思</th><th>在工单里</th></tr>
+      <tr data-s="1"><td><b>Rollout</b> 采样</td><td>让模型在环境里完整跑一遍，得到一条轨迹</td><td>对 #T-3381 跑一遍：查单→查政策→退款→回复</td></tr>
+      <tr data-s="2"><td><b>Group</b> 组（大小 \(G\)，也记 \(K\)）</td><td>同一个任务的 \(G\) 条 rollout，用来算组相对优势</td><td>#T-3381 的 4 条轨迹</td></tr>
+      <tr data-s="3"><td><b>Batch / Mini-batch</b></td><td>一次采样多少组；更新时再切成小份，一个 batch 更新好几步</td><td>64 张工单 × 4 条 = 256 条轨迹，切成 4 份更新</td></tr>
+      <tr data-s="4"><td>\(\pi_{\text{ref}}\) / \(\pi_{\theta_{\text{old}}}\) / \(\pi_\theta\)</td><td>参考模型（训练前，冻结，算 KL）/ 采样时的模型 / 正在更新的模型</td><td>采完 256 条后，\(\pi_\theta\) 每更新一步就离 \(\pi_{\text{old}}\) 远一点；参考模型可以每隔一段时间换成较新的版本</td></tr>
+      <tr data-s="5"><td><b>On / Off-policy</b></td><td>用来更新的数据，是不是当前模型自己采的</td><td>第 2 个 mini-batch 起就已经有点 off-policy，所以需要概率比和裁剪</td></tr>
+    </table>
+  </div></div>
+</section>
+
+<section class="slide E" data-plan="120">
+  <div class="hd"><span class="sec">链路 · 三个不变量</span><h2>训练能不能稳，看三个不变量</h2></div>
+  <div class="body" data-rail="21,14">
+    <div class="railfig"><div class="ttl">三条线，守住才能稳</div>
+      <svg class="pic" viewBox="0 0 290 150"><rect x="10" y="10" width="270" height="34" rx="6" fill="var(--okt)"/><text x="20" y="32" class="lbl">探索下限：0 &lt; p̂ &lt; 1</text>
+      <rect x="10" y="56" width="270" height="34" rx="6" fill="var(--prt)"/><text x="20" y="78" class="lbl">信号下限：σ ≥ δ</text>
+      <rect x="10" y="102" width="270" height="34" rx="6" fill="var(--acct)"/><text x="20" y="124" class="lbl">偏移上限：落后 ≤ K 步</text></svg>
+      <div class="cap">调优章的每一种症状，都能归到其中一条。</div></div>
+    <div class="deriv">
+      <div class="say" data-s="1">链路搭好以后，训练能不能稳定，归结为三条：<b>探索空间下限</b>、<b>学习信号下限</b>、<b>分布偏移上限</b>。</div>
+      <div class="ln" data-s="2" data-eq="I1" data-en="Exploration Floor · Group Success Rate" data-srcs="P:-;;E:-;;M:-" data-moves="P:新：组内成功率;;E:对 G 条轨迹取平均;;M:轨迹得分，超过阈值 η 算成功" data-via="不变量 1 · 探索空间下限：组里得有成功的轨迹" data-why="如果一张工单的 G 条轨迹全都失败，模型根本没见过“做对”长什么样，探索空间就塌了；全部成功也学不到新东西。另一个信号是策略熵：过早塌缩，模型每次都走同一条路，也就不再探索。" data-how="\(\mathbb 1[\cdot]\) 条件成立取 1，否则取 0。" data-steps="对每张工单跑 \(G\) 条轨迹;;得分 \(\ge\eta\) 的记为成功;;成功的比例就是 \(\hat p_q\);;要求它既不是 0 也不是 1" data-sym="!\hat p_q::工单 q 的组内成功率;; !\eta::算作成功的分数阈值;; G::组大小;; R(\tau_i)::第 i 条轨迹的得分" data-ex="#T-3381 的 4 条轨迹得分 (0.96, 0.90, 0.36, 0)，\(\eta=0.8\)：\(\hat p=2/4=0.5\)，处在健康区间。">\[ \class{tP}{\hat p_q}=\class{tE}{\frac1G\sum_{i=1}^{G}}\mathbb 1\big[\class{tM}{R(\tau_i)}\ge\eta\big],\qquad 0\lt\hat p_q\lt1 \]</div>
+<div class="ln" data-s="3" data-eq="I2" data-uses="21" data-en="Learning-Signal Floor · Reward Std" data-srcs="H:21;;M:-" data-moves="H:就是 (21) 分母里的 σ;;M:G 条轨迹的得分" data-via="不变量 2 · 学习信号下限：组内得分要拉得开" data-why="\(\sigma\) 接近 0 时，组相对优势 \(\hat A=(r-\mu)/\sigma\) 要么全是 0（没有梯度），要么把评分里的微小噪声放大成很大的优势，把模型往随机方向推。" data-how="直接看 (21) 的分母。" data-steps="按 (20) 算组内得分的标准差;;\(\sigma=0\)：所有 \(\hat A=0\)，这张工单不产生梯度;;\(\sigma\) 很小：除以它会把噪声放大;;所以要求 \(\sigma_q\ge\delta\)" data-sym="!\sigma_q::工单 q 的组内得分标准差;; !\delta::信号下限阈值;; \operatorname{std}::标准差" data-ex="(0.96, 0.90, 0.36, 0) 的 \(\sigma\approx0.40\)，信号充足；(0.95, 0.96, 0.95, 0.96) 的 \(\sigma=0.005\)，相差 0.01 的打分误差就会变成 ±1 的优势。">\[ \class{tH}{\sigma_q}=\operatorname{std}\big(\class{tM}{R(\tau_1)},\dots,R(\tau_G)\big)\;\ge\;\delta \]</div>
+<div class="ln" data-s="4" data-eq="I3" data-uses="14" data-en="Distribution-Shift Cap · Staleness" data-srcs="I:14;;D:-" data-moves="I:概率比，同 (14);;D:新：数据落后当前参数的步数" data-via="不变量 3 · 分布偏移上限：数据不能太“旧”" data-why="用来更新的数据，是由“过去某个版本”的模型（行为策略）采的：可能是 \(\pi_{\text{old}}\)，可能是推理引擎，也可能是几步之前的参数。差得越远，重要性权重越大、方差越大，训练越容易崩。" data-how="三个来源：一个 batch 更新多步、异步采样的参数滞后、推理和训练引擎的数值差异。" data-steps="行为策略 \(\pi_{\text{behavior}}\) = 实际采出这条数据的那个模型;;用 (14) 的概率比衡量新旧差距;;再限制数据最多落后 \(K\) 步;;超出就丢弃，或者用裁剪、TIS 修正" data-sym="!\rho_{i,j}::当前模型与行为策略的概率比;; !k_{\text{stale}}::数据落后的参数版本数;; K::允许的最大滞后;; \pi_{\text{behavior}}::真正采出数据的模型" data-ex="异步训练里某条轨迹是 3 步之前的参数采的，\(K=2\)：要么丢掉，要么用 TIS 修正后再用。">\[ \class{tI}{\rho_{i,j}}=\frac{\pi_\theta(x_{i,j}\mid\cdot)}{\pi_{\text{behavior}}(x_{i,j}\mid\cdot)}\ \text{不能离 1 太远},\qquad \class{tD}{k_{\text{stale}}}\le K \]</div>
+
+      <div class="note" data-s="5">对应要盯的指标：组内成功率、策略熵（探索）；组内得分标准差、“全对 / 全错组”占比（信号）；训推 log 概率差、概率比、参数滞后步数（偏移）。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="env" data-chap="环境" data-plan="110">
+  <div class="hd"><span class="sec">环境 · 1 / 2</span><h2>环境是生产系统的可控投影：沙箱、复位、三层隔离</h2></div>
+  <div class="body" data-rail="28">
+    <div class="railfig"><div class="ttl">三层隔离</div>
+      <svg class="pic" viewBox="0 0 290 170"><rect x="10" y="8" width="270" height="36" rx="6" fill="var(--card)" stroke="var(--mut)"/><text x="145" y="31" text-anchor="middle" class="lbl">生产层：线上真实数据（不动）</text>
+      <path d="M145 46 L145 60" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/>
+      <rect x="10" y="62" width="270" height="36" rx="6" fill="var(--prt)" stroke="var(--pr)"/><text x="145" y="85" text-anchor="middle" class="lbl">快照层：脱敏副本（只读）</text>
+      <path d="M60 100 L40 118 M110 100 L105 118 M180 100 L185 118 M230 100 L250 118" stroke="var(--mut)" stroke-width="1.5"/>
+      <rect x="10" y="120" width="60" height="40" rx="6" fill="var(--okt)" stroke="var(--ok)"/><text x="40" y="145" text-anchor="middle">沙箱 1</text>
+      <rect x="77" y="120" width="60" height="40" rx="6" fill="var(--okt)" stroke="var(--ok)"/><text x="107" y="145" text-anchor="middle">沙箱 2</text>
+      <rect x="153" y="120" width="60" height="40" rx="6" fill="var(--okt)" stroke="var(--ok)"/><text x="183" y="145" text-anchor="middle">沙箱 3</text>
+      <rect x="220" y="120" width="60" height="40" rx="6" fill="var(--okt)" stroke="var(--ok)"/><text x="250" y="145" text-anchor="middle">沙箱 4</text></svg>
+      <div class="cap">每条 rollout 一个沙箱，用完即扔。</div></div>
+    <div class="deriv">
+      <div class="say" data-s="1">训练环境要和线上<b>几乎一致</b>：工具数量、参数、表结构都要对得上。否则模型在一个“错的世界”里学，后面的采样和打分全是白费。但又不能真在线上退款，所以需要沙箱。</div>
+      <div class="ln" data-s="2" data-eq="T" data-en="Task · Initial State · Goal State" data-srcs="P:-;;R:-;;M:-" data-moves="P:新：任务;;R:环境初始状态（订单表、退款表…）;;M:目标状态：办对了之后表应该长什么样" data-via="一个训练任务 = 工单 + 初始状态 + 目标状态" data-why="有了目标状态，验证器才能比对“环境最后变成什么样”，而不是只看模型说了什么。" data-how="任务数据里每条都带一份状态快照，以及标注好的目标状态。" data-steps="取一张工单 \(q\);;从生产数据脱敏后得到它涉及的表：初始状态 \(s_0\);;标注办对之后表应有的样子：目标状态 \(s^*\)" data-sym="!\mathcal T::一个训练任务;; !s^*::目标状态;; s_0::初始状态;; q::工单文本" data-ex="#T-3381：\(s_0\) 中 A1024 已签收、金额 89、无退款记录；\(s^*\) 中 A1024 有且只有一条 ¥89 退款。">\[ \class{tP}{\mathcal T}=\big(\,q,\;\class{tR}{s_0},\;\class{tM}{s^*}\big) \]</div>
+<div class="ln" data-s="3" data-eq="Env" data-uses="28,T" data-en="Environment Step" data-srcs="O:28;;R:T" data-moves="O:观察 e_t，同 (28);;R:环境状态从 s_0 开始被一步步改写" data-via="环境执行动作：返回观察，并改写状态" data-why="状态是会被改写的：refund 之后退款表多了一行。所以每条轨迹必须在自己的沙箱里跑，否则 G 条轨迹会互相干扰。" data-how="工具不仅返回结果，还会修改表。" data-steps="模型给出动作 \(a_t\)，比如 refund(A1024, 89);;环境执行它：退款表新增一行，得到 \(s_{t+1}\);;同时返回观察 \(e_t\)：{成功, #R77}" data-sym="!\text{Env}::环境：工具网关 + 沙箱里的表;; s_t::第 t 步的环境状态;; e_t::返回给模型的观察;; a_t::动作" data-ex="get_order 只读，不改状态；refund 会改写退款表，这正是验证器最后要比对的东西。">\[ \big(\class{tO}{e_t},\;s_{t+1}\big)=\class{tR}{\text{Env}(s_t,\,a_t)} \]</div>
+<div class="ln" data-s="4" data-eq="Reset" data-uses="T" data-en="Sandbox Reset · Reproducibility" data-srcs="R:T" data-moves="R:每条轨迹一份独立的初始状态" data-via="每条轨迹开跑前：从快照复制一个新沙箱" data-why="即用即扔：每条 rollout 开始前重建沙箱，G 条轨迹改写的表互不共享；记录 seed，出问题能原样复现。" data-how="三层隔离：生产层不动 → 复制到快照层 → 每条轨迹从快照拷一份到自己的沙箱。" data-steps="从生产库复制一份脱敏快照（只做一次）;;每条轨迹开跑前，从快照拷出一个新沙箱;;按任务把表设成 \(s_0\)，并固定随机种子 \(\text{seed}_i\);;跑完即丢弃" data-sym="!\text{Reset}::重建并初始化沙箱;; !\text{seed}_i::第 i 条轨迹的随机种子;; \text{snapshot}::快照层的数据;; s_0^{(i)}::第 i 条轨迹的初始状态" data-ex="#T-3381 的 4 条轨迹各有一个沙箱：τ₄ 重复退款两次，只污染它自己的沙箱，不影响 τ₁。">\[ \class{tR}{s_0^{(i)}}=\text{Reset}\big(\text{snapshot},\;\mathcal T,\;\text{seed}_i\big),\qquad i=1,\dots,G \]</div>
+
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-plan="90">
+  <div class="hd"><span class="sec">环境 · 2 / 2</span><h2>工具网关：组件链路、高风险工具、异常模拟</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="blk" data-s="1"><div class="no">组件链路</div><p style="color:var(--ink)">任务库 → 状态构造器（按任务生成 \(s_0\)）→ 沙箱 → Agent Runtime（拼上下文、调模型）→ <b>工具网关</b>（统一执行、记录每次调用）→ 轨迹落盘 → 验证器 → 训练器</p></div>
+    <div class="g2" style="margin-top:10px">
+      <div class="blk e" data-s="2"><div class="no">高风险工具（refund 这类会动钱的）</div><p style="color:var(--ink)">① 沙箱里走 <b>dry-run</b>：只记录、返回模拟结果。② <b>幂等键</b>：同一订单同一金额只认一次，避免重复退款。③ 在工具描述里写清调用前提（必须先查订单和政策），网关再做一层硬校验。</p></div>
+      <div class="blk" data-s="3"><div class="no">异常模拟（线上一定会遇到）</div><p style="color:var(--ink)"><b>慢</b>：工具超时；<b>空</b>：查不到订单；<b>拒</b>：没有权限；<b>限流</b>：调用次数到上限；还有网络中断、函数报错。沙箱要按一定比例注入这些情况，模型才学得会重试、换路、如实告知用户。</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" id="rollout" data-chap="采样" data-plan="110">
+  <div class="hd"><span class="sec">采样</span><h2>先给数据分类，再谈异步调度</h2></div>
+  <div class="body" data-rail="21">
+    <div class="railfig"><div class="ttl">均值 × 方差 四象限</div>
+      <svg class="pic" viewBox="0 0 290 170"><line x1="30" y1="150" x2="280" y2="150" stroke="var(--mut)"/><line x1="30" y1="150" x2="30" y2="10" stroke="var(--mut)"/>
+      <text x="150" y="166" text-anchor="middle">均值 m →</text><text x="12" y="80" transform="rotate(-90 12 80)" text-anchor="middle">σ →</text>
+      <rect x="32" y="90" width="80" height="58" fill="var(--acct)"/><text x="72" y="123" text-anchor="middle">补课</text>
+      <rect x="110" y="20" width="110" height="128" fill="var(--okt)"/><text x="165" y="88" text-anchor="middle" class="lbl ok">主训练区</text>
+      <rect x="222" y="90" width="56" height="58" fill="var(--prt)"/><text x="250" y="123" text-anchor="middle">少量</text>
+      <circle cx="170" cy="60" r="5" fill="var(--acc)"/><text x="178" y="56">#T-3381</text></svg>
+      <div class="cap">σ 大、m 居中的工单信号最强。</div></div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="Pre" data-uses="21" data-en="Pre-rollout Profiling · Difficulty Estimation" data-srcs="B:21/B;;H:21" data-moves="B:组均值，同 (19)(21) 的 μ;;H:组标准差，同 (20)(21) 的 σ" data-via="正式训练前：每张工单先采一轮，看均值和标准差" data-why="不要拿全部数据直接训。先用当前模型把每张工单跑一遍，按均值和标准差分类，再决定哪些主训、哪些少训、哪些要先补课。" data-how="就是 (19)(20) 在训练前先算一遍。" data-steps="对每张工单用当前模型采 \(G\) 条;;打分后算均值 \(m_q\) 和标准差 \(\sigma_q\);;按下表四类处理" data-sym="!m_q::工单 q 的平均得分（难度的反面）;; !\sigma_q::组内得分标准差（信号强弱）;; G::每张采的条数" data-ex="#T-3381：\(m=0.555,\ \sigma=0.40\)，属于“主训练区”。">\[ \class{tB}{m_q}=\frac1G\sum_{i=1}^{G}R(\tau_i),\qquad \class{tH}{\sigma_q}=\operatorname{std}_i\,R(\tau_i) \]</div>
+
+      <table class="tbl" style="font-size:15px;margin-top:4px">
+        <tr><th>类别</th><th>特征</th><th>怎么处理</th></tr>
+        <tr data-s="2"><td><b>已掌握</b></td><td>\(m\) 高、\(\sigma\) 低</td><td>少量保留，防遗忘</td></tr>
+        <tr data-s="3"><td class="pos"><b>主训练区</b></td><td>\(m\) 居中、\(\sigma\) 高</td><td>主力数据，可做变体增强</td></tr>
+        <tr data-s="4"><td><b>太难</b></td><td>\(m\approx0\)、\(\sigma\approx0\)</td><td>课程学习：先练更简单的同类工单</td></tr>
+        <tr data-s="5"><td><b>缺工具</b></td><td>怎么采都做不对，且失败点都在同一步</td><td>先补工具或修环境，别硬训</td></tr>
+      </table>
+      <div class="say" data-s="6" style="font-size:16px"><b>异步调度的坑</b>：短工单很快跑完，会淹没 batch；长工单容易超时被丢，模型越练越偏向简单题；一组 \(G\) 条要么一起进训练器，要么一起丢，否则组均值失真。做法：按类别给配额、限制最大滞后（不变量 3）、按组调度而不是按条调度。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="verify" data-chap="验证" data-plan="120">
+  <div class="hd"><span class="sec">验证</span><h2>奖励 = 多维加权 × 硬上限</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="ln" data-s="1" data-eq="Rw1" data-en="Rubric Dimensions" data-srcs="M:-" data-moves="M:新：各维度得分" data-via="先分维度打分：每个维度 0 到 1" data-why="只看结果会漏掉“过程错了但碰巧对了”的轨迹；分维度以后，没查政策就退款这类问题也能被扣分。" data-how="结果、合规、证据用规则判；回复质量用一个 LLM 评审打分。" data-steps="结果：比对最终状态和目标状态 \(s^*\);;合规：检查有没有违反流程（例如先查政策再退款）;;证据：关键结论是否来自工具返回;;回复：LLM 评审给回复打分" data-sym="!s_k(\tau)::轨迹在第 k 个维度上的得分;; k::维度编号" data-ex="τ₁：结果 1、合规 1、证据 1、回复 0.8。">\[ \class{tM}{s_k(\tau)}\in[0,1],\qquad k\in\{\text{结果},\ \text{合规},\ \text{证据},\ \text{回复}\} \]</div>
+<div class="ln box" data-s="2" data-eq="Rw" data-uses="Rw1" data-en="Weighted Rubric Reward with Hard Caps" data-srcs="M:Rw1;;E:Rw1/M;;C:-" data-moves="M:最终奖励;;E:各维度加权求和;;C:新：违规时把分数整体打折" data-via="加权求和，再乘上硬上限（hard cap）" data-why="加权和负责“做得好不好”，硬上限负责“有没有踩红线”：踩了红线，其他维度再好也拿不到高分，这样模型没法靠刷别的维度钻空子。" data-how="\(\kappa_c\) 默认为 1；触发红线 c 时取 0.5 或 0。" data-steps="各维度乘权重再相加：\(\sum_k w_ks_k\);;逐条检查红线，触发的乘上 \(\kappa_c\lt1\);;两者相乘得到 \(R(\tau)\)，交给 (35) 算优势" data-sym="!w_k::第 k 个维度的权重（经验设定，和为 1）;; !\kappa_c(\tau)::第 c 条红线的折扣系数;; \prod_c::对所有红线连乘;; R(\tau)::最终奖励" data-ex="τ₃ 没查政策就退款：\(0.5\cdot1+0.2\cdot0+0.1\cdot0.6+0.2\cdot0.8=0.72\)，乘红线系数 0.5 得 0.36。">\[ \class{tM}{R(\tau)}=\class{tE}{\Big(\sum_k w_k\,s_k(\tau)\Big)}\cdot\class{tC}{\prod_c\kappa_c(\tau)} \]</div>
+
+    <table class="tbl" data-s="3" style="font-size:15px;margin-top:4px">
+      <tr><th>轨迹</th><th>做了什么</th><th class="n">结果 .5</th><th class="n">合规 .2</th><th class="n">证据 .1</th><th class="n">回复 .2</th><th>红线</th><th class="n">R</th></tr>
+      <tr><td>τ₁</td><td>查单→查政策→退 89→回复</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0.8</td><td>—</td><td class="n pos">0.96</td></tr>
+      <tr><td>τ₂</td><td>同上，回复生硬</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0.5</td><td>—</td><td class="n pos">0.90</td></tr>
+      <tr><td>τ₃</td><td>没查政策就退款</td><td class="n">1</td><td class="n">0</td><td class="n">0.6</td><td class="n">0.8</td><td>×0.5</td><td class="n neg">0.36</td></tr>
+      <tr><td>τ₄</td><td>重复退款两次</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0.8</td><td>×0</td><td class="n neg">0</td></tr>
+    </table>
+    <div class="say" data-s="4" style="font-size:16px">RL 仍然需要标注，但标的是<b>任务级</b>的规则：每张工单的目标状态和红线，而不是每条轨迹。这比 SFT 逐条写示范快得多。奖励模型（RM）也可以用，但规则能判的先用规则，更难被钻空子。分数异常时先查：是环境搭错了，还是规则定错了？</div>
+  </div></div>
+</section>
+
+<section class="slide E" id="train" data-chap="训练" data-plan="110">
+  <div class="hd"><span class="sec">训练 · 1 / 5</span><h2>目标、梯度、优势：把 y 换成 τ，推导照旧</h2></div>
+  <div class="body" data-rail="3,6,21,31,Rw">
+    <div class="railfig"><div class="ttl">同一工单的 4 条轨迹</div>
+      <table class="tbl" style="font-size:12.5px"><tr><th>轨迹</th><th>做了什么</th><th class="n">R</th><th class="n" data-s="3">Â</th></tr>
+      <tr><td>τ₁</td><td>查单→查政策→退 89→回复</td><td class="n">0.96</td><td class="n pos" data-s="3">+1.02</td></tr>
+      <tr><td>τ₂</td><td>同上，回复略生硬</td><td class="n">0.90</td><td class="n pos" data-s="3">+0.87</td></tr>
+      <tr><td>τ₃</td><td>没查政策就退款</td><td class="n">0.36</td><td class="n neg" data-s="3">−0.49</td></tr>
+      <tr><td>τ₄</td><td>重复退款两次</td><td class="n">0</td><td class="n neg" data-s="3">−1.40</td></tr></table></div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="33" data-uses="3,Rw" data-en="Agentic RL Objective" data-srcs="J:3;;E:3;;M:Rw" data-moves="J:同 (3)，回答 y 换成轨迹 τ;;E:按轨迹概率抽样再平均;;M:轨迹奖励 (Rw)" data-via="目标：平均轨迹奖励" data-why="目标的形式和 (3) 完全一样，所以后面的推导可以照搬。" data-how="抽一个任务，让智能体完整跑一遍，看平均能拿多少分。" data-steps="(3) 里抽的是一个回答 \(y\);;现在抽一整条轨迹 \(\tau\)，概率是 (29) 的 \(P_\theta(\tau)\);;奖励换成验证章 (Rw) 的 \(R(\tau)\)" data-sym="!\tau\sim P_\theta(\cdot\mid q)::让智能体对任务 \(q\) 完整跑一遍，得到一条轨迹;; J(\theta)::平均奖励;; \mathcal D::任务集" data-ex="同一张工单跑 4 条轨迹，平均得分就是 \(J\) 在这张工单上的估计。">\[ \class{tJ}{J(\theta)}=\class{tE}{\mathbb E_{q\sim\mathcal D,\;\tau\sim P_\theta(\cdot\mid q)}}\big[\class{tM}{R(\tau)}\big] \]</div>
+<div class="ln box" data-s="2" data-eq="34" data-uses="6,31,33" data-en="Policy Gradient over Trajectories" data-srcs="G:-;;E:6;;M:33;;S:31" data-moves="G:目标的梯度;;E:同 (6) 的期望;;M:轨迹奖励;;S:∇log P(τ) 换成 (31)" data-via="策略梯度：和 (6) 一模一样，只是 y 换成 τ" data-why="一条轨迹答对了，就把模型在这条轨迹里每一轮的选择都推高一点；答错了就都压低一点。" data-how="照搬 (4)–(6)，再代入 (31)。" data-steps="照搬 (4)–(6) 的推导，把 \(y\) 换成 \(\tau\)：\(\nabla_\theta J=\mathbb E[R(\tau)\,\nabla_\theta\log P_\theta(\tau)]\);;代入 (31)：\(\nabla_\theta\log P_\theta(\tau)=\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t)\);;得到本行" data-sym="!\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t)::推高整条轨迹里模型所有动作的方向;; R(\tau)::轨迹奖励;; \nabla_\theta J::目标的梯度" data-ex="得分高的轨迹：get_order、get_policy、refund(A1024, 89) 和最后的回复，这四个动作都被推高。">\[ \class{tG}{\nabla_\theta J}=\class{tE}{\mathbb E}\Big[\class{tM}{R(\tau)}\;\class{tS}{\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(a_t\mid h_t)}\Big] \]</div>
+<div class="ln" data-s="3" data-eq="35" data-uses="21,Rw" data-en="Group-Relative Advantage over Trajectories" data-srcs="A:21;;M:Rw;;B:21;;H:21" data-moves="A:同 (21)，回答换成轨迹;;M:轨迹奖励;;B:组均值;;H:组标准差" data-via="组相对优势：同一任务跑 G 条轨迹互相比" data-why="不需要 Critic 给每一轮估价值，同一个任务的几条轨迹互相比就够了。这是 GRPO 能直接搬到智能体上的原因。" data-how="按 (19)(20)(21) 原样计算，只是每个样本是一整条轨迹。" data-steps="对同一任务 \(q\)，让智能体独立跑 \(G\) 条轨迹 \(\tau_1,\dots,\tau_G\);;每条算奖励 \(R(\tau_i)\);;按 (19)(20) 算组均值 \(\mu\)、标准差 \(\sigma\);;按 (21) 标准化，得到每条轨迹的优势" data-sym="!\hat A_i::第 i 条轨迹的组相对优势;; \tau_i::第 i 条轨迹;; G::每个任务跑的轨迹数（也记作 \(K\)）;; \mu,\sigma::组均值、组标准差" data-ex="4 条轨迹得分 (0.96, 0.90, 0.36, 0)：\(\mu=0.555,\ \sigma\approx0.397\)，优势约 (+1.02, +0.87, −0.49, −1.40)。">\[ \class{tA}{\hat A_i}=\frac{\class{tM}{R(\tau_i)}-\class{tB}{\mu}}{\class{tH}{\sigma}},\qquad \mu,\sigma\text{ 取自 }\{R(\tau_1),\dots,R(\tau_G)\} \]</div>
+
+    </div>
+  </div>
+</section>
+
+<section class="slide E" data-plan="110">
+  <div class="hd"><span class="sec">训练 · 2 / 5</span><h2>只训练模型自己写的 token：损失掩码（Loss Mask）</h2></div>
+  <div class="body" data-rail="23,35">
+    <div class="railfig"><div class="ttl">轨迹 τ₁ 的掩码</div>
+      <div class="toks" style="gap:3px"><span class="tok" style="font-size:12px">get_order(A1024)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">{签收,¥89}<small>m=0</small></span><span class="tok" style="font-size:12px">get_policy(破损)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">政策原文<small>m=0</small></span><span class="tok" style="font-size:12px">refund(A1024,89)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">{成功}<small>m=0</small></span><span class="tok" style="font-size:12px">回复用户<small>m=1</small></span></div>
+      <div class="cap">只有 m=1 的 token 参与求梯度。</div></div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="36" data-en="Loss Mask · Observation Masking" data-srcs="Z:-" data-moves="Z:新：损失掩码（loss mask）" data-via="掩码：这个 token 是模型写的吗？" data-why="工具返回的内容（计算结果、搜到的网页）不是模型的决定。如果也对它们求 \(\nabla\log\pi\)，等于逼模型去背环境的输出，训练会不稳定。Search-R1 把这一步叫作 retrieved token masking。" data-how="把整条轨迹拼成一条 token 序列，逐个编号，再给每个 token 打 0 或 1。" data-steps="把轨迹 \(\tau_i\) 展平成一条 token 序列，下标为 \(j\);;模型生成的 token：\(m_{i,j}=1\);;工具 / 环境插入的 token：\(m_{i,j}=0\)" data-sym="!m_{i,j}::第 i 条轨迹第 j 个 token 的掩码;; j::token 在整条轨迹里的位置;; i::轨迹编号" data-ex="get_order(A1024) 的 token → \(m=1\)；返回的订单 JSON → \(m=0\)；最后给用户的回复 → \(m=1\)。">\[ \class{tZ}{m_{i,j}}=\begin{cases}1,&\text{第 }j\text{ 个 token 由模型生成}\\0,&\text{由工具 / 环境返回}\end{cases} \]</div>
+<div class="ln box" data-s="2" data-eq="37" data-uses="23,35,36" data-en="Multi-turn GRPO with Loss Masking" data-srcs="J:23;;E:23;;Z:36;;I:23;;A:35;;C:23" data-moves="J:GRPO 目标 (23) 的多轮版;;E:token 平均只数 m=1 的 token;;Z:乘上掩码，屏蔽环境 token;;I:概率比同 (24);;A:轨迹优势 (35);;C:裁剪不变" data-via="多轮 GRPO 目标：只在 m = 1 的 token 上算" data-why="这就是多轮智能体训练的核心目标：GRPO 的骨架不变，只多了一个掩码。" data-how="KL 项写法和 (23) 相同，这里为了清楚省略不写。" data-steps="从 GRPO 目标 (23) 出发;;回答 \(o_i\) 换成轨迹 \(\tau_i\)，优势换成 (35) 的 \(\hat A_i\);;每个 token 的项乘上掩码 \(m_{i,j}\)：环境 token 贡献为 0;;平均时分母也只数模型 token：\(\sum_j m_{i,j}\)，得到本行" data-sym="!m_{i,j}::掩码，见 (36);; !\rho_{i,j}::第 j 个 token 的新旧概率比;; \hat A_i::轨迹优势，见 (35);; \sum_j m_{i,j}::模型自己写的 token 数;; \epsilon::裁剪范围;; J_{\text{agent}}::多轮智能体的目标" data-ex="一条轨迹 300 个 token，其中 120 个是工具返回的 JSON：只在 180 个模型 token 上算，最后除以 180。">\[ \class{tJ}{J_{\text{agent}}(\theta)}=\class{tE}{\frac1G\sum_{i=1}^{G}\frac{1}{\sum_j m_{i,j}}\sum_{j}}\class{tZ}{m_{i,j}}\,\min\Big(\class{tI}{\rho_{i,j}\class{tA}{\hat A_i}},\;\class{tC}{\operatorname{clip}(\rho_{i,j},1-\epsilon,1+\epsilon)\,\hat A_i}\Big) \]</div>
+
+      <div class="say" data-s="3">不加掩码会怎样？模型会被要求“提高写出那段订单 JSON 的概率”，可那是数据库返回的。长轨迹里环境 token 往往比模型 token 还多，这些错误的梯度会淹没真正有用的信号。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide E" data-plan="110">
+  <div class="hd"><span class="sec">训练 · 3 / 5</span><h2>训推不一致（Rollout–Training Mismatch）与截断重要性采样 TIS</h2></div>
+  <div class="body" data-rail="14,37,F7">
+    <div class="railfig"><div class="ttl">截断前后的权重（C = 2）</div>
+      <div class="bars" data-on="3">
+        <div class="bar"><span>金额 “89”</span><span class="tr"><i style="--w:25%;--w2:25%"></i></span><span>2.0</span></div>
+        <div class="bar"><span>token “+”</span><span class="tr"><i style="--w:12%;--w2:12%"></i></span><span>0.9</span></div>
+        <div class="bar good"><span>罕见 token</span><span class="tr"><i style="--w:100%;--w2:25%"></i></span><span><span class="v1">8.0</span><span class="v2">2.0</span></span></div></div>
+      <div class="cap">第 3 步后：超过 C 的权重被截到 C。</div></div>
+    <div class="deriv">
+      <div class="say" data-s="1">工程上，rollout（采样轨迹）用 vLLM、SGLang 这类推理引擎，因为快；训练用 FSDP、Megatron，因为能求梯度。<b>同一组参数</b>，两边算出的 token 概率并不完全一样。智能体轨迹很长，误差还会一轮轮累积。</div>
+      <div class="ln" data-s="2" data-eq="38" data-uses="14" data-en="Importance Weight · Rollout–Training Mismatch" data-srcs="W:14/I+F7;;P:14;;S:14" data-moves="W:重要性采样权重，思路同 (14);;P:训练引擎重算的概率;;S:推理引擎采样时的概率" data-via="修正系数：训练端概率 ÷ 推理端概率" data-why="不修正的话，名义上的同策略（on-policy）训练其实悄悄变成了异策略（off-policy），训练会不稳定。" data-how="同一组参数 \(\theta\)，两套引擎的数值实现不同，算出的概率就有差别。" data-steps="数据由推理引擎按 \(\pi^{\text{rollout}}\) 采出;;梯度却按训练引擎的 \(\pi^{\text{train}}\) 计算;;按重要性采样（右侧卡片），每个 token 乘上比值 \(\pi^{\text{train}}/\pi^{\text{rollout}}\)" data-sym="!w_{i,j}::重要性权重;; !\pi_\theta^{\text{rollout}}::推理引擎（如 vLLM、SGLang）采样时的概率;; \pi_\theta^{\text{train}}::训练引擎（如 FSDP、Megatron）重算的概率;; x_{i,j}::轨迹 i 的第 j 个 token;; x_{i,\lt j}::它前面的所有 token" data-ex="refund 调用里金额那个 token “89”：训练端算出 0.60，推理端采样时是 0.30 → \(w=2.0\)。">\[ \class{tW}{w_{i,j}}=\frac{\class{tP}{\pi_\theta^{\text{train}}(x_{i,j}\mid x_{i,\lt j})}}{\class{tS}{\pi_\theta^{\text{rollout}}(x_{i,j}\mid x_{i,\lt j})}} \]</div>
+<div class="ln box" data-s="3" data-eq="39" data-uses="37,38" data-en="Truncated Importance Sampling (TIS)" data-srcs="G:-;;E:37;;Z:37;;W:38;;L:37/I" data-moves="G:梯度;;E:同 (37) 的平均方式;;Z:掩码不变;;W:新：截断的权重，最多取 C;;L:(37) 中每个 token 的裁剪项 ℓ" data-via="截断：权重最多取 C，防止个别 token 把梯度放大" data-why="和 PPO 的 clip 不一样：PPO 把新旧策略的比值夹在 1 附近；TIS 只设上限，修正的是两套引擎之间的数值差异。" data-how="截断引入一点偏差，换来有界的方差。" data-steps="不截断时，推理端概率很小的 token 会得到很大的 \(w\)，梯度方差爆炸;;TIS 给权重设上限：\(\min(w,C)\)，只截上、不截下;;用截断后的权重乘每个 token 的梯度;;掩码和平均方式沿用 (37)，得到本行" data-sym="!\min(w,C)::截断的重要性权重，只设上限;; !C::截断阈值，一个常数（例子里取 2）;; \ell_{i,j}::(37) 中第 j 个 token 的裁剪目标项;; \nabla_\theta J::目标的梯度" data-ex="取 \(C=2\)：\(w=2.0\) 时保持 2.0；某个 token 的 \(w=8\) 时截到 2，不会让它的梯度放大 8 倍。">\[ \class{tG}{\nabla_\theta J}\approx\class{tE}{\frac1G\sum_i\frac{1}{\sum_j m_{i,j}}\sum_j}\class{tZ}{m_{i,j}}\;\class{tW}{\min(w_{i,j},\,C)}\;\class{tL}{\nabla_\theta\ell_{i,j}} \]</div>
+
+    </div>
+  </div>
+</section>
+
+<section class="slide E" data-plan="90">
+  <div class="hd"><span class="sec">训练 · 4 / 5</span><h2>单轮 RLVR vs Agentic RL：一张表看清差别</h2></div>
+  <div class="body full"><div class="deriv">
+    <table class="tbl" style="font-size:17px">
+      <tr><th style="width:210px">维度</th><th>单轮 RLVR（GRPO 章）</th><th>Agentic RL（本章）</th></tr>
+      <tr data-s="1"><td><b>一次采样得到</b><br><span class="en">Sample</span></td><td>一段文本 \(y\)（token 级优化）</td><td class="pos">一条轨迹 \(\tau=(q,a_1,e_1,\dots,a_T)\) (29)（action 级优化）</td></tr>
+      <tr data-s="2"><td><b>模型的条件</b><br><span class="en">Conditioning</span></td><td>题目 \(x\)</td><td class="pos">历史 \(h_t\)：题目 + 之前所有动作和观察 (28)</td></tr>
+      <tr data-s="3"><td><b>奖励</b><br><span class="en">Reward</span></td><td>答案对错</td><td>按最终状态、合规、证据、回复多维打分并加硬上限 (Rw)</td></tr>
+      <tr data-s="4"><td><b>哪些 token 算损失</b><br><span class="en">Loss Tokens</span></td><td>回答里全部 token</td><td class="pos">只算模型写的，工具返回的用掩码屏蔽 (36)(37)</td></tr>
+      <tr data-s="5"><td><b>优势</b><br><span class="en">Advantage</span></td><td>组内 \(G\) 个回答比较 (21)</td><td>组内 \(G\) 条轨迹比较 (35)，公式不变</td></tr>
+      <tr data-s="6"><td><b>主要难点</b><br><span class="en">Challenges</span></td><td>全对 / 全错组、长度偏差</td><td>轨迹长、采样慢、环境要并发和沙箱、训推不一致 (38)(39)、上下文越来越长（Memory）</td></tr>
+    </table>
+  </div></div>
+</section>
+
+<section class="slide E" data-plan="100">
+  <div class="hd"><span class="sec">训练 · 5 / 5</span><h2>一轮 Agentic RL 训练，以及工程上要补的东西</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 290" width="1180" height="290">
+      <g data-s="1"><rect x="10" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="78" text-anchor="middle" class="big">① 取任务</text><text x="110" y="108" text-anchor="middle">一批任务 q</text><text x="110" y="132" text-anchor="middle">+ 可用的工具</text><text x="110" y="158" text-anchor="middle" class="pr" font-style="italic">Task Batch</text></g>
+      <g data-s="2"><path d="M212 105 L240 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="245" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="350" y="78" text-anchor="middle" class="big">② 多轮 rollout</text><text x="350" y="108" text-anchor="middle">模型 ⇄ 工具，每任务 G 条</text><text x="350" y="132" text-anchor="middle">得到轨迹 τᵢ (29)</text><text x="350" y="158" text-anchor="middle" class="pr" font-style="italic">Agent Rollout</text></g>
+      <g data-s="3"><path d="M457 105 L485 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="490" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="595" y="78" text-anchor="middle" class="big">③ 验证器打分</text><text x="595" y="108" text-anchor="middle">R(τᵢ) (Rw)</text><text x="595" y="132" text-anchor="middle">状态比对 + 规则 + 评审</text><text x="595" y="158" text-anchor="middle" class="pr" font-style="italic">Verifiable Reward</text></g>
+      <g data-s="4"><path d="M702 105 L730 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="735" y="40" width="210" height="130" rx="12" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="840" y="78" text-anchor="middle" class="big">④ 组内标准化</text><text x="840" y="108" text-anchor="middle">Âᵢ (35)</text><text x="840" y="132" text-anchor="middle">同任务的 G 条比较</text><text x="840" y="158" text-anchor="middle" class="pr" font-style="italic">Group Normalization</text></g>
+      <g data-s="5"><path d="M947 105 L965 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="970" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1070" y="78" text-anchor="middle" class="big">⑤ 更新</text><text x="1070" y="108" text-anchor="middle">掩码 + clip + TIS</text><text x="1070" y="132" text-anchor="middle">(37)(39)</text><text x="1070" y="158" text-anchor="middle" class="pr" font-style="italic">Policy Update</text>
+        <path class="draw" data-on="5" pathLength="1000" d="M1070 172 C1070 265 110 265 110 176" fill="none" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ah)"/><text x="590" y="258" text-anchor="middle" class="lbl acc">回到 ①，重复</text></g>
+    </svg>
+    <div class="say" data-s="6" style="font-size:16.5px">工程上还要补：<b>环境</b>（工具和沙箱要能大规模并发）、<b>Infra</b>（推理和训练分开部署，常用异步 rollout，所以需要 TIS 这类修正）、<b>Memory</b>（轨迹越来越长，要做上下文管理和摘要）。代表工作：Search-R1（搜索工具 + 掩码）、FlashRL / TIS（训推不一致）、Agentic RL 综述（arXiv 2509.02547）。</div>
+  </div></div>
+</section>
+
+<section class="slide E" id="debug" data-chap="调优" data-plan="90">
+  <div class="hd"><span class="sec">调优 · GRPO 的坑</span><h2>GRPO 的几个坑，以及后来的改进</h2></div>
   <div class="body full"><div class="deriv">
     <div class="cards4">
       <div class="blk" data-s="1"><div class="no">坑 1</div><h3>全对 / 全错的组没有信号 <span class="en">Zero-Advantage Groups</span></h3><p>GRPO 第 3 页算过：σ = 0 时所有 Â = 0，这批采样白花了。训练越久，“全对”的题越多，有效样本越来越少。</p><div class="fix"><b>改进</b>：DAPO（Decoupled Clip and Dynamic Sampling Policy Optimization）的“动态采样”（Dynamic Sampling）：把全对和全错的组过滤掉，补采到批次填满。</div></div>
@@ -696,142 +991,33 @@ aside.notes{display:none}
   </div></div>
 </section>
 
-<!-- Agentic 1 -->
-<section class="slide E" id="agentic" data-chap="Agentic RL" data-plan="100">
-  <div class="hd"><span class="sec">Agentic RL · 1 / 7</span><h2>从“写一个回答”到“走一条轨迹”（Trajectory）</h2></div>
+<section class="slide E" data-plan="100">
+  <div class="hd"><span class="sec">调优 · 排查表</span><h2>训练翻车排查表：症状 → 原因 → 先看什么 → 怎么修</h2></div>
   <div class="body full"><div class="deriv">
-    <svg class="pic" viewBox="0 0 1180 300" width="1180" height="300">
-  <g data-s="1"><text x="10" y="22" class="lbl">单轮（前面几章）</text>
-    <rect x="10" y="34" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--pr)" stroke-width="1.5"/><text x="85" y="59" text-anchor="middle" class="lbl">题目 q</text>
-    <path d="M162 54 L196 54" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="200" y="34" width="330" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="365" y="59" text-anchor="middle" class="lbl">一次写完回答 y：3×12+5×4=56</text>
-    <text x="545" y="59" class="pr">→ 打分 R</text></g>
-  <g data-s="2"><text x="10" y="120" class="lbl">Agentic RL：多轮 + 工具</text>
-    <rect x="10" y="132" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--pr)" stroke-width="1.5"/><text x="85" y="157" text-anchor="middle" class="lbl">题目 q</text>
-    <path d="M162 152 L186 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="190" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="265" y="150" text-anchor="middle" class="lbl">a₁ 模型</text><text x="265" y="166" text-anchor="middle">calc(3*12)</text>
-    <path d="M342 152 L362 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="366" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="406" y="150" text-anchor="middle" class="lbl ok">e₁ 工具</text><text x="406" y="166" text-anchor="middle">36</text></g>
-  <g data-s="3"><path d="M448 152 L468 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="472" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="547" y="150" text-anchor="middle" class="lbl">a₂ 模型</text><text x="547" y="166" text-anchor="middle">calc(5*4)</text>
-    <path d="M624 152 L644 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="648" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="688" y="150" text-anchor="middle" class="lbl ok">e₂ 工具</text><text x="688" y="166" text-anchor="middle">20</text></g>
-  <g data-s="4"><path d="M730 152 L750 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="754" y="132" width="150" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="829" y="150" text-anchor="middle" class="lbl">a₃ 模型</text><text x="829" y="166" text-anchor="middle">calc(36+20)</text>
-    <path d="M906 152 L926 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="930" y="132" width="80" height="40" rx="8" fill="var(--okt)" stroke="var(--ok)" stroke-width="1.5"/><text x="970" y="150" text-anchor="middle" class="lbl ok">e₃ 工具</text><text x="970" y="166" text-anchor="middle">56</text>
-    <path d="M1012 152 L1032 152" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#ahb)"/>
-    <rect x="1036" y="132" width="134" height="40" rx="8" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="1103" y="150" text-anchor="middle" class="lbl">a₄ 模型</text><text x="1103" y="166" text-anchor="middle">答案：56</text>
-    <path class="draw" data-on="4" pathLength="1000" d="M190 186 L1170 186" stroke="var(--acc)" stroke-width="2.5" fill="none"/>
-    <text x="680" y="206" text-anchor="middle" class="lbl acc">整条轨迹 τ，结束后验证器打一次分 R(τ)</text></g>
-  <g data-s="5"><text x="190" y="246" class="lbl">历史 h₃ = (q, a₁, e₁, a₂, e₂)：模型写 a₃ 时能看到的全部内容</text>
-    <path d="M190 228 L728 228" stroke="var(--pr)" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
-    <text x="190" y="284" class="lbl ok">绿色 = 环境 / 工具写的 token：不是模型的决定</text></g>
-</svg>
-    <div class="g2" style="margin-top:2px">
-      <div class="say" data-s="5" style="font-size:16.5px"><b>三个变化</b>：① 模型的条件从“题目 \(x\)”变成“历史 \(h_t\)”；② 一次采样从“回答 \(y\)”变成“轨迹 \(\tau\)”；③ 轨迹里<b>有些 token 不是模型写的</b>（工具返回）。</div>
-      <div class="say ok" data-s="5" style="font-size:16.5px"><b>不变的</b>：策略梯度、组相对优势、裁剪全部照用。下面 6 页逐个说明要改哪几处。</div>
-    </div>
-  </div></div>
-</section>
-<!-- Agentic 2 -->
-<section class="slide E" data-plan="110">
-  <div class="hd"><span class="sec">Agentic RL · 2 / 7</span><h2>轨迹的概率：环境那一项在求梯度时消失</h2></div>
-  <div class="body" data-rail="1,2,F4,F5,F10">
-    <div class="railfig"><div class="ttl">一条轨迹里谁写了什么</div>
-      <div class="toks" style="font-size:13px;gap:4px"><span class="tok" style="font-size:13px">q</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₁</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₁</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₂</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₂</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₃</span><span class="tok" style="font-size:13px;border-color:var(--ok);color:var(--ok)">e₃</span><span class="tok" style="font-size:13px;border-color:var(--pr)">a₄</span></div>
-      <div class="cap">蓝框：模型写的，概率是 π_θ(a_t | h_t)，含 θ。绿框：工具返回的，概率是 P_env，与 θ 无关。</div></div>
-    <div class="deriv">
-      <div class="ln" data-s="1" data-eq="28" data-en="History · Observation · Multi-turn Interaction" data-srcs="R:-;;P:-;;O:-" data-moves="R:新：历史;;P:题目 q（任务说明）;;O:新：工具 / 环境返回的观察" data-via="第 t 轮之前发生的一切，叫作历史" data-why="单轮时模型只看题目；智能体每一轮都要看题目和之前所有的“动作—观察”，所以条件从 \(x\) 换成了 \(h_t\)。有的教材把它写成 \(\pi(a_t\mid s_t,h_t)\)，意思相同：\(s_t\) 是环境此刻的状态，这里已经包含在 \(h_t\) 里。" data-how="把每一轮的动作和观察按顺序接在一起。" data-steps="第 1 轮：模型只看到题目：\(h_1=(q)\);;模型写出动作 \(a_1\)，环境返回观察 \(e_1\);;第 2 轮开始前接到历史后面：\(h_2=(q,a_1,e_1)\);;依此类推：\(h_t=(q,a_1,e_1,\dots,a_{t-1},e_{t-1})\)" data-sym="!h_t::第 t 轮开始前的全部历史;; !e_t::第 t 轮工具 / 环境返回的观察（observation）;; a_t::第 t 轮模型写的一段 token（思考 + 工具调用）;; q::任务 / 题目;; t::轮次编号" data-ex="第 3 轮开始前：\(h_3=(\)笔盒题，calc(3*12)，36，calc(5*4)，20\()\)。">\[ \class{tR}{h_t}=\big(\class{tP}{q},\;a_1,\class{tO}{e_1},\;\dots,\;a_{t-1},\class{tO}{e_{t-1}}\big) \]</div>
-<div class="ln" data-s="2" data-eq="29" data-uses="1,28" data-en="Trajectory Probability" data-srcs="P:1;;S:1+F4;;O:28" data-moves="P:(1) 的推广：回答 y → 轨迹 τ;;S:模型每一轮的概率连乘;;O:环境每一轮给出观察的概率" data-via="整条轨迹的概率 = 模型每轮的选择 × 环境每轮的反馈" data-why="环境那一项不含 \(\theta\)，这是下一步能把它扔掉的关键。" data-how="和 (1) 一样用链式法则，只是现在序列里交替出现两种东西：模型写的 \(a_t\) 和环境给的 \(e_t\)。" data-steps="轨迹按时间排开：\(\tau=(q,a_1,e_1,a_2,e_2,\dots,a_T)\);;链式法则：每一项都以前面的全部内容为条件;;\(a_t\) 由模型给出：\(\pi_\theta(a_t\mid h_t)\);;\(e_t\) 由环境给出：\(P_{\text{env}}(e_t\mid h_t,a_t)\);;两类因子分开连乘，得到本行" data-sym="!\tau::轨迹（trajectory）：\(q,a_1,e_1,\dots,a_T\);; !P_{\text{env}}(e_t\mid h_t,a_t)::环境给出观察 \(e_t\) 的概率，计算器这类确定性工具就是 1;; P_\theta(\tau)::整条轨迹出现的概率;; \pi_\theta(a_t\mid h_t)::模型在历史 \(h_t\) 下写出 \(a_t\) 的概率;; T::轮数" data-ex="计算器是确定的：输入 3*12 一定返回 36，所以 \(P_{\text{env}}=1\)，\(P_\theta(\tau)\) 只剩模型那部分。">\[ \class{tP}{P_\theta(\tau)}=\class{tS}{\prod_{t=1}^{T}\pi_\theta(a_t\mid h_t)}\cdot\class{tO}{\prod_{t=1}^{T-1}P_{\text{env}}(e_t\mid h_t,a_t)} \]</div>
-<div class="ln" data-s="3" data-eq="30" data-uses="29" data-en="Log-Likelihood of a Trajectory" data-srcs="L:29/P+F5;;S:29+F5;;O:29" data-moves="L:两边取 log;;S:模型部分变成连加;;O:环境部分也变成连加（不含 θ）" data-via="取 log：连乘变连加" data-why="和 (2) 一样的套路：取 log 以后，模型的贡献和环境的贡献分成了两个独立的和。" data-how="\(\log(ab)=\log a+\log b\)，逐项拆开。" data-steps="对 (29) 两边取 log;;用 \(\log(ab)=\log a+\log b\) 拆开每个因子;;模型的项和环境的项各自求和" data-sym="!\sum_t\log\pi_\theta(a_t\mid h_t)::模型自己那部分的 log 概率;; \sum_t\log P_{\text{env}}::环境部分的 log 概率，与 \(\theta\) 无关;; \log P_\theta(\tau)::整条轨迹的 log 概率" data-ex="四轮动作的 log 概率为 −0.6、−0.5、−0.5、−0.4，计算器部分 \(\log1=0\)，所以 \(\log P_\theta(\tau)=-2.0\)。">\[ \class{tL}{\log P_\theta(\tau)}=\class{tS}{\sum_{t=1}^{T}\log\pi_\theta(a_t\mid h_t)}+\class{tO}{\sum_{t}\log P_{\text{env}}(e_t\mid h_t,a_t)} \]</div>
-<div class="ln box" data-s="4" data-eq="31" data-uses="30" data-en="Environment Dynamics Drop Out of the Gradient" data-srcs="G:-;;L:30;;S:30+F10" data-moves="G:对 θ 求梯度;;L:轨迹的 log 概率;;S:只剩模型的部分，环境项梯度为 0" data-via="对 θ 求梯度：环境那一项消失" data-why="Agentic RL 能跑起来靠的就是这一行：不需要知道、也不需要对环境（计算器、搜索引擎、代码执行器）求导，只要能算模型自己每一轮的 log 概率就行。" data-how="环境项里没有 \(\theta\)，对 \(\theta\) 求导等于 0。" data-steps="对 (30) 两边对 \(\theta\) 求梯度;;第二个求和不含 \(\theta\)：\(\nabla_\theta\log P_{\text{env}}=0\)（右侧卡片）;;只剩模型每一轮的 \(\nabla_\theta\log\pi_\theta(a_t\mid h_t)\) 之和" data-sym="!\nabla_\theta\log\pi_\theta(a_t\mid h_t)::推高第 t 轮动作概率的方向;; \nabla_\theta::对参数求梯度;; T::轮数" data-ex="计算器返回的 36、20、56 不是模型写的，它们不贡献梯度；只有模型写的 calc(…) 调用和最后的答案贡献梯度。">\[ \class{tG}{\nabla_\theta}\class{tL}{\log P_\theta(\tau)}=\class{tS}{\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(a_t\mid h_t)} \]</div>
-
-    </div>
-  </div>
-</section>
-<!-- Agentic 3 -->
-<section class="slide E" data-plan="110">
-  <div class="hd"><span class="sec">Agentic RL · 3 / 7</span><h2>奖励、目标、梯度、优势：把 y 换成 τ，推导照旧</h2></div>
-  <div class="body" data-rail="3,6,21,31">
-    <div class="railfig"><div class="ttl">同一任务的 4 条轨迹</div>
-      <table class="tbl" style="font-size:13px"><tr><th>轨迹</th><th>最后答案</th><th class="n">R</th><th class="n" data-s="4">Â</th></tr>
-      <tr><td>τ₁</td><td>56</td><td class="n">1</td><td class="n pos" data-s="4">+1</td></tr><tr><td>τ₂</td><td>56</td><td class="n">1</td><td class="n pos" data-s="4">+1</td></tr>
-      <tr><td>τ₃</td><td>45（调用写错）</td><td class="n">0</td><td class="n neg" data-s="4">−1</td></tr><tr><td>τ₄</td><td>没调工具，硬算出 54</td><td class="n">0</td><td class="n neg" data-s="4">−1</td></tr></table></div>
-    <div class="deriv">
-      <div class="ln" data-s="1" data-eq="32" data-en="Outcome Reward · Verifiable Reward" data-srcs="M:-" data-moves="M:新：结果奖励（验证器判对错）" data-via="轨迹奖励：只看最终答案对不对" data-why="和 RLVR 一样：不用人打分，也不用奖励模型，程序比对最终答案就行。也可以再加格式奖励或每一轮的过程奖励，但最简单、最不容易被钻空子的是结果奖励。" data-how="\(\mathbb 1[\cdot]\) 是指示函数：条件成立取 1，否则取 0。" data-steps="轨迹结束后，从最后一轮抽出答案 \(\text{ans}(\tau)\);;和标准答案 56 比较;;相等记 1，否则记 0" data-sym="!R(\tau)::整条轨迹的奖励;; !\mathbb 1[\cdot]::指示函数：真为 1，假为 0;; \text{ans}(\tau)::从轨迹最后一轮抽出的答案" data-ex="最后写“答案：56” → \(R=1\)；中途把 calc(5*4) 写成 calc(5+4)，最后答 45 → \(R=0\)。">\[ \class{tM}{R(\tau)}=\mathbb 1\big[\,\text{ans}(\tau)=56\,\big] \]</div>
-<div class="ln" data-s="2" data-eq="33" data-uses="3,32" data-en="Agentic RL Objective" data-srcs="J:3;;E:3;;M:32" data-moves="J:同 (3)，回答 y 换成轨迹 τ;;E:按轨迹概率抽样再平均;;M:轨迹奖励 (32)" data-via="目标：平均轨迹奖励" data-why="目标的形式和 (3) 完全一样，所以后面的推导可以照搬。" data-how="抽一个任务，让智能体完整跑一遍，看平均能拿多少分。" data-steps="(3) 里抽的是一个回答 \(y\);;现在抽一整条轨迹 \(\tau\)，概率是 (29) 的 \(P_\theta(\tau)\);;奖励换成 (32) 的 \(R(\tau)\)" data-sym="!\tau\sim P_\theta(\cdot\mid q)::让智能体对任务 \(q\) 完整跑一遍，得到一条轨迹;; J(\theta)::平均奖励;; \mathcal D::任务集" data-ex="4 条轨迹里 2 条答对，\(J\) 的估计就是 0.5。">\[ \class{tJ}{J(\theta)}=\class{tE}{\mathbb E_{q\sim\mathcal D,\;\tau\sim P_\theta(\cdot\mid q)}}\big[\class{tM}{R(\tau)}\big] \]</div>
-<div class="ln box" data-s="3" data-eq="34" data-uses="6,31,33" data-en="Policy Gradient over Trajectories" data-srcs="G:-;;E:6;;M:33;;S:31" data-moves="G:目标的梯度;;E:同 (6) 的期望;;M:轨迹奖励;;S:∇log P(τ) 换成 (31)" data-via="策略梯度：和 (6) 一模一样，只是 y 换成 τ" data-why="一条轨迹答对了，就把模型在这条轨迹里每一轮的选择都推高一点；答错了就都压低一点。" data-how="照搬 (4)–(6)，再代入 (31)。" data-steps="照搬 (4)–(6) 的推导，把 \(y\) 换成 \(\tau\)：\(\nabla_\theta J=\mathbb E[R(\tau)\,\nabla_\theta\log P_\theta(\tau)]\);;代入 (31)：\(\nabla_\theta\log P_\theta(\tau)=\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t)\);;得到本行" data-sym="!\sum_t\nabla_\theta\log\pi_\theta(a_t\mid h_t)::推高整条轨迹里模型所有动作的方向;; R(\tau)::轨迹奖励;; \nabla_\theta J::目标的梯度" data-ex="答对的轨迹：calc(3*12)、calc(5*4)、calc(36+20) 和“答案：56”这四个动作都被推高。">\[ \class{tG}{\nabla_\theta J}=\class{tE}{\mathbb E}\Big[\class{tM}{R(\tau)}\;\class{tS}{\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(a_t\mid h_t)}\Big] \]</div>
-<div class="ln" data-s="4" data-eq="35" data-uses="21,32" data-en="Group-Relative Advantage over Trajectories" data-srcs="A:21;;M:32;;B:21;;H:21" data-moves="A:同 (21)，回答换成轨迹;;M:轨迹奖励;;B:组均值;;H:组标准差" data-via="组相对优势：同一任务跑 G 条轨迹互相比" data-why="不需要 Critic 给每一轮估价值，同一个任务的几条轨迹互相比就够了。这是 GRPO 能直接搬到智能体上的原因。" data-how="按 (19)(20)(21) 原样计算，只是每个样本是一整条轨迹。" data-steps="对同一任务 \(q\)，让智能体独立跑 \(G\) 条轨迹 \(\tau_1,\dots,\tau_G\);;每条算奖励 \(R(\tau_i)\);;按 (19)(20) 算组均值 \(\mu\)、标准差 \(\sigma\);;按 (21) 标准化，得到每条轨迹的优势" data-sym="!\hat A_i::第 i 条轨迹的组相对优势;; \tau_i::第 i 条轨迹;; G::每个任务跑的轨迹数（也记作 \(K\)）;; \mu,\sigma::组均值、组标准差" data-ex="4 条轨迹得分 (1,1,0,0)：\(\mu=0.5,\ \sigma=0.5\)，优势 (+1,+1,−1,−1)，和 GRPO 第 3 页的数完全一样。">\[ \class{tA}{\hat A_i}=\frac{\class{tM}{R(\tau_i)}-\class{tB}{\mu}}{\class{tH}{\sigma}},\qquad \mu,\sigma\text{ 取自 }\{R(\tau_1),\dots,R(\tau_G)\} \]</div>
-
-    </div>
-  </div>
-</section>
-<!-- Agentic 4 -->
-<section class="slide E" data-plan="110">
-  <div class="hd"><span class="sec">Agentic RL · 4 / 7</span><h2>只训练模型自己写的 token：损失掩码（Loss Mask）</h2></div>
-  <div class="body" data-rail="23,35">
-    <div class="railfig"><div class="ttl">轨迹 τ₁ 的掩码</div>
-      <div class="toks" style="gap:3px"><span class="tok" style="font-size:12px">calc(3*12)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">36<small>m=0</small></span><span class="tok" style="font-size:12px">calc(5*4)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">20<small>m=0</small></span><span class="tok" style="font-size:12px">calc(36+20)<small>m=1</small></span><span class="tok" style="font-size:12px;color:var(--ok);border-color:var(--ok)">56<small>m=0</small></span><span class="tok" style="font-size:12px">答案：56<small>m=1</small></span></div>
-      <div class="cap">只有 m=1 的 token 参与求梯度。</div></div>
-    <div class="deriv">
-      <div class="ln" data-s="1" data-eq="36" data-en="Loss Mask · Observation Masking" data-srcs="Z:-" data-moves="Z:新：损失掩码（loss mask）" data-via="掩码：这个 token 是模型写的吗？" data-why="工具返回的内容（计算结果、搜到的网页）不是模型的决定。如果也对它们求 \(\nabla\log\pi\)，等于逼模型去背环境的输出，训练会不稳定。Search-R1 把这一步叫作 retrieved token masking。" data-how="把整条轨迹拼成一条 token 序列，逐个编号，再给每个 token 打 0 或 1。" data-steps="把轨迹 \(\tau_i\) 展平成一条 token 序列，下标为 \(j\);;模型生成的 token：\(m_{i,j}=1\);;工具 / 环境插入的 token：\(m_{i,j}=0\)" data-sym="!m_{i,j}::第 i 条轨迹第 j 个 token 的掩码;; j::token 在整条轨迹里的位置;; i::轨迹编号" data-ex="calc(3*12) 里的 token → \(m=1\)；返回的 36 → \(m=0\)；“答案：56” → \(m=1\)。">\[ \class{tZ}{m_{i,j}}=\begin{cases}1,&\text{第 }j\text{ 个 token 由模型生成}\\0,&\text{由工具 / 环境返回}\end{cases} \]</div>
-<div class="ln box" data-s="2" data-eq="37" data-uses="23,35,36" data-en="Multi-turn GRPO with Loss Masking" data-srcs="J:23;;E:23;;Z:36;;I:23;;A:35;;C:23" data-moves="J:GRPO 目标 (23) 的多轮版;;E:token 平均只数 m=1 的 token;;Z:乘上掩码，屏蔽环境 token;;I:概率比同 (24);;A:轨迹优势 (35);;C:裁剪不变" data-via="多轮 GRPO 目标：只在 m = 1 的 token 上算" data-why="这就是多轮智能体训练的核心目标：GRPO 的骨架不变，只多了一个掩码。" data-how="KL 项写法和 (23) 相同，这里为了清楚省略不写。" data-steps="从 GRPO 目标 (23) 出发;;回答 \(o_i\) 换成轨迹 \(\tau_i\)，优势换成 (35) 的 \(\hat A_i\);;每个 token 的项乘上掩码 \(m_{i,j}\)：环境 token 贡献为 0;;平均时分母也只数模型 token：\(\sum_j m_{i,j}\)，得到本行" data-sym="!m_{i,j}::掩码，见 (36);; !\rho_{i,j}::第 j 个 token 的新旧概率比;; \hat A_i::轨迹优势，见 (35);; \sum_j m_{i,j}::模型自己写的 token 数;; \epsilon::裁剪范围;; J_{\text{agent}}::多轮智能体的目标" data-ex="一条轨迹 30 个 token，其中 6 个是计算器返回的：只在 24 个模型 token 上算，最后除以 24。">\[ \class{tJ}{J_{\text{agent}}(\theta)}=\class{tE}{\frac1G\sum_{i=1}^{G}\frac{1}{\sum_j m_{i,j}}\sum_{j}}\class{tZ}{m_{i,j}}\,\min\Big(\class{tI}{\rho_{i,j}\class{tA}{\hat A_i}},\;\class{tC}{\operatorname{clip}(\rho_{i,j},1-\epsilon,1+\epsilon)\,\hat A_i}\Big) \]</div>
-
-      <div class="say" data-s="3">不加掩码会怎样？模型会被要求“提高写出 36 的概率”，可 36 是计算器给的。长轨迹里环境 token 往往比模型 token 还多，这些错误的梯度会淹没真正有用的信号。</div>
-    </div>
-  </div>
-</section>
-<!-- Agentic 5 -->
-<section class="slide E" data-plan="110">
-  <div class="hd"><span class="sec">Agentic RL · 5 / 7</span><h2>训推不一致（Rollout–Training Mismatch）与截断重要性采样 TIS</h2></div>
-  <div class="body" data-rail="14,37,F7">
-    <div class="railfig"><div class="ttl">截断前后的权重（C = 2）</div>
-      <div class="bars" data-on="3">
-        <div class="bar"><span>token “56”</span><span class="tr"><i style="--w:25%;--w2:25%"></i></span><span>2.0</span></div>
-        <div class="bar"><span>token “+”</span><span class="tr"><i style="--w:12%;--w2:12%"></i></span><span>0.9</span></div>
-        <div class="bar good"><span>罕见 token</span><span class="tr"><i style="--w:100%;--w2:25%"></i></span><span><span class="v1">8.0</span><span class="v2">2.0</span></span></div></div>
-      <div class="cap">第 3 步后：超过 C 的权重被截到 C。</div></div>
-    <div class="deriv">
-      <div class="say" data-s="1">工程上，rollout（采样轨迹）用 vLLM、SGLang 这类推理引擎，因为快；训练用 FSDP、Megatron，因为能求梯度。<b>同一组参数</b>，两边算出的 token 概率并不完全一样。智能体轨迹很长，误差还会一轮轮累积。</div>
-      <div class="ln" data-s="2" data-eq="38" data-uses="14" data-en="Importance Weight · Rollout–Training Mismatch" data-srcs="W:14/I+F7;;P:14;;S:14" data-moves="W:重要性采样权重，思路同 (14);;P:训练引擎重算的概率;;S:推理引擎采样时的概率" data-via="修正系数：训练端概率 ÷ 推理端概率" data-why="不修正的话，名义上的同策略（on-policy）训练其实悄悄变成了异策略（off-policy），训练会不稳定。" data-how="同一组参数 \(\theta\)，两套引擎的数值实现不同，算出的概率就有差别。" data-steps="数据由推理引擎按 \(\pi^{\text{rollout}}\) 采出;;梯度却按训练引擎的 \(\pi^{\text{train}}\) 计算;;按重要性采样（右侧卡片），每个 token 乘上比值 \(\pi^{\text{train}}/\pi^{\text{rollout}}\)" data-sym="!w_{i,j}::重要性权重;; !\pi_\theta^{\text{rollout}}::推理引擎（如 vLLM、SGLang）采样时的概率;; \pi_\theta^{\text{train}}::训练引擎（如 FSDP、Megatron）重算的概率;; x_{i,j}::轨迹 i 的第 j 个 token;; x_{i,\lt j}::它前面的所有 token" data-ex="最终答案里的 token “56”：训练端算出 0.60，推理端采样时是 0.30 → \(w=2.0\)。">\[ \class{tW}{w_{i,j}}=\frac{\class{tP}{\pi_\theta^{\text{train}}(x_{i,j}\mid x_{i,\lt j})}}{\class{tS}{\pi_\theta^{\text{rollout}}(x_{i,j}\mid x_{i,\lt j})}} \]</div>
-<div class="ln box" data-s="3" data-eq="39" data-uses="37,38" data-en="Truncated Importance Sampling (TIS)" data-srcs="G:-;;E:37;;Z:37;;W:38;;L:37/I" data-moves="G:梯度;;E:同 (37) 的平均方式;;Z:掩码不变;;W:新：截断的权重，最多取 C;;L:(37) 中每个 token 的裁剪项 ℓ" data-via="截断：权重最多取 C，防止个别 token 把梯度放大" data-why="和 PPO 的 clip 不一样：PPO 把新旧策略的比值夹在 1 附近；TIS 只设上限，修正的是两套引擎之间的数值差异。" data-how="截断引入一点偏差，换来有界的方差。" data-steps="不截断时，推理端概率很小的 token 会得到很大的 \(w\)，梯度方差爆炸;;TIS 给权重设上限：\(\min(w,C)\)，只截上、不截下;;用截断后的权重乘每个 token 的梯度;;掩码和平均方式沿用 (37)，得到本行" data-sym="!\min(w,C)::截断的重要性权重，只设上限;; !C::截断阈值，一个常数（例子里取 2）;; \ell_{i,j}::(37) 中第 j 个 token 的裁剪目标项;; \nabla_\theta J::目标的梯度" data-ex="取 \(C=2\)：\(w=2.0\) 时保持 2.0；某个 token 的 \(w=8\) 时截到 2，不会让它的梯度放大 8 倍。">\[ \class{tG}{\nabla_\theta J}\approx\class{tE}{\frac1G\sum_i\frac{1}{\sum_j m_{i,j}}\sum_j}\class{tZ}{m_{i,j}}\;\class{tW}{\min(w_{i,j},\,C)}\;\class{tL}{\nabla_\theta\ell_{i,j}} \]</div>
-
-    </div>
-  </div>
-</section>
-<!-- Agentic 6 -->
-<section class="slide E" data-plan="90">
-  <div class="hd"><span class="sec">Agentic RL · 6 / 7</span><h2>单轮 RLVR vs Agentic RL：一张表看清差别</h2></div>
-  <div class="body full"><div class="deriv">
-    <table class="tbl" style="font-size:17px">
-      <tr><th style="width:210px">维度</th><th>单轮 RLVR（GRPO 章）</th><th>Agentic RL（本章）</th></tr>
-      <tr data-s="1"><td><b>一次采样得到</b><br><span class="en">Sample</span></td><td>一个回答 \(y\)</td><td class="pos">一条轨迹 \(\tau=(q,a_1,e_1,\dots,a_T)\) (29)</td></tr>
-      <tr data-s="2"><td><b>模型的条件</b><br><span class="en">Conditioning</span></td><td>题目 \(x\)</td><td class="pos">历史 \(h_t\)：题目 + 之前所有动作和观察 (28)</td></tr>
-      <tr data-s="3"><td><b>奖励</b><br><span class="en">Reward</span></td><td>答案对错</td><td>整条轨迹结束后判一次 \(R(\tau)\) (32)；也可加过程奖励</td></tr>
-      <tr data-s="4"><td><b>哪些 token 算损失</b><br><span class="en">Loss Tokens</span></td><td>回答里全部 token</td><td class="pos">只算模型写的，工具返回的用掩码屏蔽 (36)(37)</td></tr>
-      <tr data-s="5"><td><b>优势</b><br><span class="en">Advantage</span></td><td>组内 \(G\) 个回答比较 (21)</td><td>组内 \(G\) 条轨迹比较 (35)，公式不变</td></tr>
-      <tr data-s="6"><td><b>主要难点</b><br><span class="en">Challenges</span></td><td>全对 / 全错组、长度偏差</td><td>轨迹长、采样慢、环境要并发和沙箱、训推不一致 (38)(39)、上下文越来越长（Memory）</td></tr>
+    <table class="tbl" style="font-size:14.5px">
+      <tr><th style="width:150px">症状</th><th>常见原因（对应不变量）</th><th>先看什么</th><th>怎么修</th></tr>
+      <tr data-s="1"><td><b>奖励一直不涨</b></td><td>工单太难，组内全 0（探索下限）</td><td>组内成功率、全错组占比</td><td>课程学习、动态采样、增大 G、补工具</td></tr>
+      <tr data-s="2"><td><b>奖励涨了，线上没变好</b></td><td>钻验证器空子（reward hacking）</td><td>抽查高分轨迹</td><td>加红线 κ、改成状态比对、留出评测集</td></tr>
+      <tr data-s="3"><td><b>轨迹越来越长</b></td><td>长度归一化让错误轨迹的惩罚被摊薄</td><td>平均轮数、token 数</td><td>token 级平均（DAPO）、去掉 1/|o|（Dr. GRPO）、轮数上限</td></tr>
+      <tr data-s="4"><td><b>行为越来越单一</b></td><td>熵塌缩，裁剪上限太紧（探索下限）</td><td>策略熵曲线</td><td>clip-higher、调低学习率</td></tr>
+      <tr data-s="5"><td><b>突然崩 / KL 飙升</b></td><td>训推不一致、数据太旧（偏移上限）</td><td>训推 log 概率差、滞后步数</td><td>TIS、限制滞后 K、降低学习率</td></tr>
+      <tr data-s="6"><td><b>优势噪声大、忽好忽坏</b></td><td>组内分数挤在一起（信号下限）</td><td>组内 σ 分布</td><td>剔除 σ 过小的组、细化评分维度</td></tr>
     </table>
   </div></div>
 </section>
-<!-- Agentic 7 -->
-<section class="slide E" data-plan="100">
-  <div class="hd"><span class="sec">Agentic RL · 7 / 7</span><h2>一轮 Agentic RL 训练，以及工程上要补的东西</h2></div>
+
+<section class="slide" id="evolve" data-chap="记忆·Infra·进化" data-plan="90">
+  <div class="hd"><span class="sec">记忆 · Infra · 自进化</span><h2>让链路跑得久、跑得快、越跑越好</h2></div>
   <div class="body full"><div class="deriv">
-    <svg class="pic" viewBox="0 0 1180 290" width="1180" height="290">
-      <g data-s="1"><rect x="10" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="78" text-anchor="middle" class="big">① 取任务</text><text x="110" y="108" text-anchor="middle">一批任务 q</text><text x="110" y="132" text-anchor="middle">+ 可用的工具</text><text x="110" y="158" text-anchor="middle" class="pr" font-style="italic">Task Batch</text></g>
-      <g data-s="2"><path d="M212 105 L240 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="245" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="350" y="78" text-anchor="middle" class="big">② 多轮 rollout</text><text x="350" y="108" text-anchor="middle">模型 ⇄ 工具，每任务 G 条</text><text x="350" y="132" text-anchor="middle">得到轨迹 τᵢ (29)</text><text x="350" y="158" text-anchor="middle" class="pr" font-style="italic">Agent Rollout</text></g>
-      <g data-s="3"><path d="M457 105 L485 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="490" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="595" y="78" text-anchor="middle" class="big">③ 验证器打分</text><text x="595" y="108" text-anchor="middle">R(τᵢ) (32)</text><text x="595" y="132" text-anchor="middle">答案比对 / 单元测试</text><text x="595" y="158" text-anchor="middle" class="pr" font-style="italic">Verifiable Reward</text></g>
-      <g data-s="4"><path d="M702 105 L730 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="735" y="40" width="210" height="130" rx="12" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="840" y="78" text-anchor="middle" class="big">④ 组内标准化</text><text x="840" y="108" text-anchor="middle">Âᵢ (35)</text><text x="840" y="132" text-anchor="middle">同任务的 G 条比较</text><text x="840" y="158" text-anchor="middle" class="pr" font-style="italic">Group Normalization</text></g>
-      <g data-s="5"><path d="M947 105 L965 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="970" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1070" y="78" text-anchor="middle" class="big">⑤ 更新</text><text x="1070" y="108" text-anchor="middle">掩码 + clip + TIS</text><text x="1070" y="132" text-anchor="middle">(37)(39)</text><text x="1070" y="158" text-anchor="middle" class="pr" font-style="italic">Policy Update</text>
-        <path class="draw" data-on="5" pathLength="1000" d="M1070 172 C1070 265 110 265 110 176" fill="none" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ah)"/><text x="590" y="258" text-anchor="middle" class="lbl acc">回到 ①，重复</text></g>
-    </svg>
-    <div class="say" data-s="6" style="font-size:16.5px">工程上还要补：<b>环境</b>（工具和沙箱要能大规模并发）、<b>Infra</b>（推理和训练分开部署，常用异步 rollout，所以需要 TIS 这类修正）、<b>Memory</b>（轨迹越来越长，要做上下文管理和摘要）。代表工作：Search-R1（搜索工具 + 掩码）、FlashRL / TIS（训推不一致）、Agentic RL 综述（arXiv 2509.02547）。</div>
+    <div class="cards4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="blk" data-s="1"><div class="no">Memory 记忆</div><h3>上下文越来越长</h3><p>历史 \(h_t\) 每轮都在变长，会超出上下文窗口。做法：截掉早期的工具原文、把旧轮次压缩成摘要、关键信息写入外部记忆再按需检索。注意：训练时要用和采样时<b>同一份</b>压缩后的上下文，否则又是一种训推不一致。</p></div>
+      <div class="blk" data-s="2"><div class="no">Infra 基础设施</div><h3>采样是瓶颈</h3><p>多轮轨迹采样占大部分时间。常见做法：推理引擎和训练器分开部署，异步采样；按组调度；限制参数滞后；用 TIS 修正训推差异；工具调用做并发和缓存。</p></div>
+      <div class="blk e" data-s="3"><div class="no">Self-Evolving 自进化</div><h3>失败变成新任务</h3><p>评估里失败的工单自动归因：缺工具就补工具，规则漏判就改规则，太难就生成更简单的变体放进课程。新任务进入任务库，下一轮训练自动用上。</p></div>
+    </div>
+    <div class="say" data-s="4">回到开头的三个问题：<b>范式</b>——从 token 级文本到 action 级操作；<b>链路</b>——数据、环境、采样、验证、训练、评估六步；<b>调优</b>——守住探索下限、信号下限、偏移上限。</div>
   </div></div>
 </section>
 
-<!-- 20 summary -->
 <section class="slide" id="sum" data-chap="总结" data-plan="80">
   <div class="hd"><span class="sec">总结</span><h2>一条演进链：每一代只换了一个零件</h2></div>
   <div class="body full"><div>
@@ -843,15 +1029,15 @@ aside.notes{display:none}
       <div class="blk" data-s="5"><div class="no">GRPO</div><h3>\(b=\) 组均值</h3><p>同题 G 个回答互相比，扔掉 Critic，KL 移进目标。</p></div>
       <div class="blk e" data-s="6"><div class="no">Agentic RL</div><h3>\(y\to\tau\)</h3><p>多轮轨迹；环境项梯度为 0；掩码 + TIS。</p></div>
     </div>
-    <div class="say" data-s="7" style="margin-top:18px;font-size:19px">记住四句话：<br>① 一切都是“<b>优势 × log 概率的梯度</b>”，区别只在优势怎么算。<br>② PPO 的贡献是<b>刹车</b>（clip），GRPO 完整保留了它。<br>③ GRPO 的贡献是<b>用同组回答当基线</b>，省掉 Critic，特别适合答案可验证的 RLVR 任务。<br>④ Agentic RL 把回答换成<b>轨迹</b>：推导照旧，只是要<b>屏蔽工具 token</b>，并修正<b>训推不一致</b>。</div>
+    <div class="say" data-s="7" style="margin-top:18px;font-size:19px">记住四句话：<br>① 一切都是“<b>优势 × log 概率的梯度</b>”，区别只在优势怎么算。<br>② PPO 的贡献是<b>刹车</b>（clip），GRPO 完整保留了它。<br>③ GRPO 的贡献是<b>用同组回答当基线</b>，省掉 Critic，特别适合答案可验证的 RLVR 任务。<br>④ Agentic RL 把回答换成<b>轨迹</b>：推导照旧，只是要<b>屏蔽工具 token</b>，并修正<b>训推不一致</b>。<br>⑤ 链路能不能稳：守住<b>探索下限、信号下限、偏移上限</b>三个不变量。</div>
   </div></div>
 </section>
 
-<!-- 21 glossary -->
 <section class="slide" id="gloss" data-chap="符号速查表" data-plan="30">
   <div class="hd"><span class="sec">附录</span><h2>符号速查表 Notation：符号 + 英文术语 + 笔盒题里的值</h2></div>
-  <div class="body full"><div class="deriv"><div class="g2"><table class="tbl gl"><tr><th style="width:96px">符号</th><th>English</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(x,\ q\)</td><td class="eng">Prompt / Question</td><td>题目（PPO 部分写 \(x\)，GRPO 部分写 \(q\)）</td><td>3×12 + 5×4 = ?（答案 56）</td></tr><tr><td>\(y,\ o_i\)</td><td class="eng">Response / Output</td><td>一整段回答；\(o_i\) 是组里第 \(i\) 个</td><td>\(o_1\)：3×12+5×4=56</td></tr><tr><td>\(y_t,\ o_{i,t}\)</td><td class="eng">Token</td><td>回答里的第 \(t\) 个 token</td><td>最后一个 token “56”</td></tr><tr><td>\(T,\ |o_i|\)</td><td class="eng">Sequence Length</td><td>回答长度（token 数）</td><td>\(|o_1|=6\)</td></tr><tr><td>\(\theta\)</td><td class="eng">Parameters</td><td>模型参数，训练要改的东西</td><td>几十亿个数字</td></tr><tr><td>\(\pi_\theta\)</td><td class="eng">Policy</td><td>策略 = 大模型，给每个 token 概率</td><td>π(“56”) = 0.6</td></tr><tr><td>\(\pi_{\theta_{\text{old}}}\)</td><td class="eng">Old (Behavior) Policy</td><td>采样时的旧模型（冻结）</td><td>π_old(“56”) = 0.5</td></tr><tr><td>\(\pi_{\text{ref}}\)</td><td class="eng">Reference Model</td><td>参考模型：训练前的副本（冻结）</td><td>π_ref(“56”) = 0.5</td></tr><tr><td>\(R,\ r_i\)</td><td class="eng">Reward</td><td>奖励 / 得分</td><td>对 = 1，错 = 0</td></tr><tr><td>\(J(\theta)\)</td><td class="eng">Objective</td><td>目标：平均得分</td><td>0.3（30% 答对）</td></tr><tr><td>\(\mathbb E\)</td><td class="eng">Expectation</td><td>期望，按概率加权平均</td><td>—</td></tr><tr><td>\(\nabla_\theta\)</td><td class="eng">Gradient</td><td>梯度：往哪改参数分数涨得最快</td><td>—</td></tr><tr><td>\(b\)</td><td class="eng">Baseline</td><td>基线：预期得分</td><td>0–10 分时取 9</td></tr><tr><td>\(A,\ \hat A\)</td><td class="eng">Advantage</td><td>优势：比预期好多少（^ 表示估计）</td><td>A 的优势 +1</td></tr></table><table class="tbl gl"><tr><th style="width:96px">符号</th><th>English</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(V(s)\)</td><td class="eng">State Value</td><td>状态价值：从这儿往后预计得分</td><td>写到“36，”时 0.9</td></tr><tr><td>\(Q(s,a)\)</td><td class="eng">Action Value (Q)</td><td>选了动作 \(a\) 后的预计得分</td><td>接着写“+5×4”：0.95</td></tr><tr><td>\(\gamma\)</td><td class="eng">Discount Factor</td><td>折扣因子</td><td>大模型里取 1</td></tr><tr><td>\(\delta_t\)</td><td class="eng">TD Error</td><td>TD 误差：走一步后估计的变化</td><td>0.95 − 0.9 = +0.05</td></tr><tr><td>\(\lambda\)</td><td class="eng">GAE Lambda</td><td>GAE 参数</td><td>0.95</td></tr><tr><td>\(r_t(\theta),\ \rho_{i,t}\)</td><td class="eng">Probability Ratio</td><td>新旧模型概率比</td><td>0.6 / 0.5 = 1.2</td></tr><tr><td>\(\epsilon\)</td><td class="eng">Clip Range</td><td>裁剪范围</td><td>0.2 → 安全区 [0.8, 1.2]</td></tr><tr><td>\(\operatorname{clip},\ \min\)</td><td class="eng">Clipping</td><td>截断到区间；取较小值</td><td>clip(1.5) = 1.2</td></tr><tr><td>\(\beta\)</td><td class="eng">KL Coefficient</td><td>KL 惩罚力度</td><td>0.04</td></tr><tr><td>\(\mathbb D_{\text{KL}}\)</td><td class="eng">KL Divergence</td><td>两个模型差多远（≥ 0）</td><td>“56”上约 0.016</td></tr><tr><td>\(G\)</td><td class="eng">Group Size</td><td>组大小：每题采几个回答（有的教材记作 \(K\)，rollout group size）</td><td>4</td></tr><tr><td>\(\mu\)</td><td class="eng">Group Mean</td><td>组均值（GRPO 的基线）</td><td>0.5</td></tr><tr><td>\(\sigma\)</td><td class="eng">Group Std</td><td>组标准差</td><td>0.5</td></tr><tr><td>\(\hat A_i\)</td><td class="eng">Group-Relative Advantage</td><td>组相对优势 \((r_i-\mu)/\sigma\)</td><td>对 +1，错 −1</td></tr><tr><td>\(h_t\)</td><td class="eng">History</td><td>第 t 轮之前的全部历史</td><td>(q, calc(3*12), 36, …)</td></tr><tr><td>\(a_t,\ e_t\)</td><td class="eng">Action / Observation</td><td>模型这一轮的动作 / 工具返回的观察</td><td>calc(5*4) / 20</td></tr><tr><td>\(\tau\)</td><td class="eng">Trajectory</td><td>一整条多轮轨迹</td><td>调用 3 次计算器后答 56</td></tr><tr><td>\(m_{i,j}\)</td><td class="eng">Loss Mask</td><td>这个 token 是否模型写的（1/0）</td><td>返回的“36”：0</td></tr><tr><td>\(w,\ C\)</td><td class="eng">IS Weight / Cap</td><td>训推概率比；截断上限</td><td>w=8 → 截到 C=2</td></tr></table></div></div></div>
+  <div class="body full"><div class="deriv"><div class="g2"><table class="tbl gl"><tr><th style="width:96px">符号</th><th>English</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(x,\ q\)</td><td class="eng">Prompt / Question</td><td>题目（PPO 部分写 \(x\)，GRPO 部分写 \(q\)）</td><td>3×12 + 5×4 = ?（答案 56）</td></tr><tr><td>\(y,\ o_i\)</td><td class="eng">Response / Output</td><td>一整段回答；\(o_i\) 是组里第 \(i\) 个</td><td>\(o_1\)：3×12+5×4=56</td></tr><tr><td>\(y_t,\ o_{i,t}\)</td><td class="eng">Token</td><td>回答里的第 \(t\) 个 token</td><td>最后一个 token “56”</td></tr><tr><td>\(T,\ |o_i|\)</td><td class="eng">Sequence Length</td><td>回答长度（token 数）</td><td>\(|o_1|=6\)</td></tr><tr><td>\(\theta\)</td><td class="eng">Parameters</td><td>模型参数，训练要改的东西</td><td>几十亿个数字</td></tr><tr><td>\(\pi_\theta\)</td><td class="eng">Policy</td><td>策略 = 大模型，给每个 token 概率</td><td>π(“56”) = 0.6</td></tr><tr><td>\(\pi_{\theta_{\text{old}}}\)</td><td class="eng">Old (Behavior) Policy</td><td>采样时的旧模型（冻结）</td><td>π_old(“56”) = 0.5</td></tr><tr><td>\(\pi_{\text{ref}}\)</td><td class="eng">Reference Model</td><td>参考模型：训练前的副本（冻结）</td><td>π_ref(“56”) = 0.5</td></tr><tr><td>\(R,\ r_i\)</td><td class="eng">Reward</td><td>奖励 / 得分</td><td>对 = 1，错 = 0</td></tr><tr><td>\(J(\theta)\)</td><td class="eng">Objective</td><td>目标：平均得分</td><td>0.3（30% 答对）</td></tr><tr><td>\(\mathbb E\)</td><td class="eng">Expectation</td><td>期望，按概率加权平均</td><td>—</td></tr><tr><td>\(\nabla_\theta\)</td><td class="eng">Gradient</td><td>梯度：往哪改参数分数涨得最快</td><td>—</td></tr><tr><td>\(b\)</td><td class="eng">Baseline</td><td>基线：预期得分</td><td>0–10 分时取 9</td></tr><tr><td>\(A,\ \hat A\)</td><td class="eng">Advantage</td><td>优势：比预期好多少（^ 表示估计）</td><td>A 的优势 +1</td></tr></table><table class="tbl gl"><tr><th style="width:96px">符号</th><th>English</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(V(s)\)</td><td class="eng">State Value</td><td>状态价值：从这儿往后预计得分</td><td>写到“36，”时 0.9</td></tr><tr><td>\(Q(s,a)\)</td><td class="eng">Action Value (Q)</td><td>选了动作 \(a\) 后的预计得分</td><td>接着写“+5×4”：0.95</td></tr><tr><td>\(\gamma\)</td><td class="eng">Discount Factor</td><td>折扣因子</td><td>大模型里取 1</td></tr><tr><td>\(\delta_t\)</td><td class="eng">TD Error</td><td>TD 误差：走一步后估计的变化</td><td>0.95 − 0.9 = +0.05</td></tr><tr><td>\(\lambda\)</td><td class="eng">GAE Lambda</td><td>GAE 参数</td><td>0.95</td></tr><tr><td>\(r_t(\theta),\ \rho_{i,t}\)</td><td class="eng">Probability Ratio</td><td>新旧模型概率比</td><td>0.6 / 0.5 = 1.2</td></tr><tr><td>\(\epsilon\)</td><td class="eng">Clip Range</td><td>裁剪范围</td><td>0.2 → 安全区 [0.8, 1.2]</td></tr><tr><td>\(\operatorname{clip},\ \min\)</td><td class="eng">Clipping</td><td>截断到区间；取较小值</td><td>clip(1.5) = 1.2</td></tr><tr><td>\(\beta\)</td><td class="eng">KL Coefficient</td><td>KL 惩罚力度</td><td>0.04</td></tr><tr><td>\(\mathbb D_{\text{KL}}\)</td><td class="eng">KL Divergence</td><td>两个模型差多远（≥ 0）</td><td>“56”上约 0.016</td></tr><tr><td>\(G\)</td><td class="eng">Group Size</td><td>组大小：每题采几个回答（有的教材记作 \(K\)，rollout group size）</td><td>4</td></tr><tr><td>\(\mu\)</td><td class="eng">Group Mean</td><td>组均值（GRPO 的基线）</td><td>0.5</td></tr><tr><td>\(\sigma\)</td><td class="eng">Group Std</td><td>组标准差</td><td>0.5</td></tr><tr><td>\(\hat A_i\)</td><td class="eng">Group-Relative Advantage</td><td>组相对优势 \((r_i-\mu)/\sigma\)</td><td>对 +1，错 −1</td></tr><tr><td>\(h_t\)</td><td class="eng">History</td><td>第 t 轮之前的全部历史</td><td>(q, calc(3*12), 36, …)</td></tr><tr><td>\(a_t,\ e_t\)</td><td class="eng">Action / Observation</td><td>模型这一轮的动作 / 工具返回的观察</td><td>calc(5*4) / 20</td></tr><tr><td>\(\tau\)</td><td class="eng">Trajectory</td><td>一整条多轮轨迹</td><td>调用 3 次计算器后答 56</td></tr><tr><td>\(m_{i,j}\)</td><td class="eng">Loss Mask</td><td>这个 token 是否模型写的（1/0）</td><td>返回的“36”：0</td></tr><tr><td>\(w,\ C\)</td><td class="eng">IS Weight / Cap</td><td>训推概率比；截断上限</td><td>w=8 → 截到 C=2</td></tr><tr><td>\(s_0,\ s^*\)</td><td class="eng">Initial / Goal State</td><td>任务的初始状态 / 办对后应有的状态</td><td>A1024 无退款 / 有一条 ¥89 退款</td></tr><tr><td>\(s_k,\ w_k\)</td><td class="eng">Rubric Score / Weight</td><td>第 k 维得分 / 权重</td><td>结果维度权重 0.5</td></tr><tr><td>\(\kappa_c\)</td><td class="eng">Hard Cap</td><td>红线折扣系数</td><td>重复退款 → 0</td></tr><tr><td>\(\hat p_q\)</td><td class="eng">Group Success Rate</td><td>组内成功率（探索下限）</td><td>2/4 = 0.5</td></tr><tr><td>\(m_q,\ \sigma_q\)</td><td class="eng">Group Mean / Std</td><td>训练前预采样的均值 / 标准差</td><td>0.555 / 0.40</td></tr><tr><td>\(\text{seed}_i\)</td><td class="eng">Random Seed</td><td>第 i 个沙箱的随机种子，用于复现</td><td>记录在轨迹日志里</td></tr></table></div></div></div>
 </section>
+
 
 </div></div>
 <div id="notes"></div>
@@ -869,6 +1055,8 @@ aside.notes{display:none}
 <script>
 const R0=String.raw;
 window.EQS={
+ '28':['历史','范式',R0`\class{tR}{h_t}=\big(q,a_1,\class{tO}{e_1},\dots,a_{t-1},e_{t-1}\big)`],
+ 'Rw':['奖励：加权 × 硬上限','验证',R0`\class{tM}{R(\tau)}=\class{tE}{\sum_k w_ks_k}\cdot\class{tC}{\prod_c\kappa_c}`],
  '2':['log 概率 = token log 概率之和','基础',R0`\class{tL}{\log\pi_\theta(y\mid x)}=\class{tS}{\sum_t\log\pi_\theta(y_t\mid x,y_{\lt t})}`],
  'F10':['','标准事实',R0`\nabla_\theta\log P_{\text{env}}(e_t\mid h_t,a_t)=0`],
  '23':['GRPO 目标','GRPO',R0`\class{tJ}{J_{\text{GRPO}}}=\class{tE}{\tfrac1G\sum_i\tfrac1{|o_i|}\sum_t}\{\min(\class{tI}{\rho\hat A},\class{tC}{\operatorname{clip}(\rho)\hat A})-\beta\mathbb D_{\text{KL}}\}`],
@@ -900,56 +1088,9 @@ window.EQS={
 };
 window.EQ_NEW=['21','26'];
 window.EQLABEL={F1:'期望的定义',F2:'log 求导',F3:'概率和为 1',F4:'概率链式法则',F5:'对数性质',F6:'大数定律',F7:'重要性采样',F8:'标准化 z-score',F9:'比值的期望 = 1',F10:'环境与 θ 无关'};
-window.HILITE={
- 1:['得分高于预期'],
- 6:['方差大'],
- 9:['安全区'],
- 10:['能不能不要 Critic？'],
- 11:['同组回答的平均分'],
- 13:['重重奖励','不提供任何学习信号'],
- 15:['只改了两个零件'],
- 27:['优势 × log 概率的梯度']
-};
-window.SHILITE={
- 4:['平均能得多少分'],
- 6:['优势'],
- 9:['刹车'],
- 11:['组平均'],
- 12:['减去均值','除以标准差'],
- 13:['一点七三'],
- 15:['两个零件']
-};
-window.SCRIPT=[
- {s:["欢迎。这份幻灯片带你从零开始，一步步走到 GRPO，再走到 Agentic RL。每按一次右方向键，屏幕上就多出一样东西，这里的讲解也跟着走到对应的段落。遇到公式时，会先告诉你怎么读，再告诉你它的意思。"],n:"先看一眼整条路线。",b:["","路线图"]},
- {s:["这一页是路线图。整个故事分五站，每一站都在修补上一站留下的问题。","第一站：强化学习的基本概念，以及它怎么套到大模型上。","第二站：策略梯度。这是所有方法的共同起点：把好回答的概率往上推。","第三站：PPO。它解决的问题是，一步不能迈太大。","第四站是今天的重点：GRPO。我们会用具体数字把它完整算一遍。","第五站：Agentic RL。把 GRPO 搬到会调用工具的多轮智能体上，看看要改哪几处。","第六站做总结。请记住屏幕下方这句话：强化学习就是让模型多做得分高于预期的事，少做得分低于预期的事。后面所有算法的区别，都在于预期怎么算、一步走多远。"],n:"我们从最基础的概念开始：强化学习到底在学什么？",b:["","强化学习基础"]},
- {s:["这一页讲强化学习的基本循环。先别管公式，看右边的图。","第一个角色是智能体，就是做决定的那一方。它的决策规则叫策略，用希腊字母 π 表示。","智能体做出一个动作，交给环境。比如下棋时落一颗子。","环境回给智能体两样东西：新的状态，和一个奖励。奖励就是一个数字，越大越好。","然后这个循环一直重复。智能体的目标是让累计奖励尽量大。注意，没有人告诉它标准答案，它只能靠奖励自己摸索。就像训练小狗：做对了给零食，它就慢慢学会了。"],n:"那么这个循环怎么套到大模型上？",b:["强化学习的基本循环","大模型里的对应"]},
- {s:["这一页把强化学习的概念翻译成大模型的语言。上面是一道应用题，下面是模型正在写的回答，每个小方块是一个 token，红框是下一个要写的 token。","状态：就是题目加上已经写出来的所有 token。»s 下标 t 等于 x 逗号 y 下标小于 t«，意思是第 t 步时，模型能看到题目 x 和前面已经写的内容。","动作：就是下一个 token。模型每写一个 token，就做了一次动作。","策略：就是大模型本身。»π 下标 θ，括号 y 下标 t，竖线 x 逗号 y 下标小于 t«，读作：在看到题目和前文的条件下，模型选择 y_t 这个 token 的概率。θ 是模型的全部参数。","奖励：整段回答写完后打一个分。如果用程序判对错，答对得 1，答错得 0，这就是 RLVR。请特别注意：奖励只在最后给一次，中间每个 token 写得好不好，没有人直接告诉模型。这个特点后面会反复出现。"],n:"有了这些概念，下一页写出我们到底要最大化什么。",b:["强化学习的循环","目标函数"]},
- {s:["这一页写出目标函数。右边有一个三 token 的小例子，帮你验证公式。","公式一：整段回答的概率，等于每一步概率连乘。»π 下标 θ 括号 y 竖线 x，等于从 t 等于 1 到 T 的连乘，π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。看右边：三个 token 的概率是零点九、零点八、零点五，乘起来是零点三六。","公式二：两边取对数，连乘变成连加。»log π 下标 θ 括号 y 竖线 x，等于对 t 求和，log π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。右边的 log 概率加起来是负一点零二，e 的负一点零二次方约等于零点三六，和连乘的结果一致。取 log 的好处是数值稳定、求导方便。","公式三：这就是我们要最大化的目标。»J 括号 θ，等于在 x 服从题库 D、y 服从 π 下标 θ 的条件下，R 括号 x 逗号 y 的期望«。白话：随便抽一道题，让模型写一个回答，平均能得多少分。改参数 θ，就改变了各个回答被写出来的概率，平均分也随之变化。"],n:"问题来了：θ 往哪个方向改，平均分涨得最快？这就需要求梯度。",b:["状态、动作、策略、奖励","策略梯度"]},
- {s:["这一页推导策略梯度。别怕，一共只有五行，每一行只做一件事。","先回答一个常见疑问：后面求导时为什么会冒出 π_θ(y|x)？其实它本来就在 J 里。看这一行：»J 括号 θ，等于对所有回答 y 求和，π 下标 θ 括号 y 竖线 x，乘以 R 括号 x 逗号 y«。这只是期望的定义：平均分等于每个回答出现的概率乘以它的得分，再加起来。看右边“期望的定义”卡片，灰色的线连到了求和号。笔盒题里就是零点三乘一，加零点四乘零，加零点三乘零，等于零点三。注意参数 θ 只藏在概率里，得分不含 θ，所以下一步求导只会作用在 π 上。","第四式：对刚才那一行两边求梯度。»对 θ 求梯度的 J，等于对所有回答 y 求和，π 下标 θ 的梯度乘以 R 括号 y«。得分 R 不依赖 θ，所以梯度只作用在概率上。","第五式：用一个小技巧，»π 的梯度等于 π 乘以 log π 的梯度«。为什么？因为 log π 的梯度等于 π 的梯度除以 π，两边乘 π 就得到了。代进去后，式子又变回了概率乘以某个东西。","第六式：概率乘以某个东西再求和，就是期望。»梯度 J 等于，在 y 服从 π 下标 θ 时，R 括号 y 乘以 log π 下标 θ 的梯度的期望«。这就是著名的 REINFORCE 公式。一句话：沿着让这个回答更可能出现的方向走，步子大小由它的得分决定。","第七式：期望算不出来，就采样 N 个回答取平均。看右边的条形图：答对的 A 得分为 1，被推高；B 和 C 得分为 0，这一项为零，不推。但因为所有概率加起来是 1，A 变大了，B 和 C 就自然变小了。"],n:"但如果得分全是正数，这个公式会有一个问题。",b:["目标 J","减去基线"]},
- {s:["这一页解决一个实际问题：分数全是正的怎么办。","先看上面这段话和右边的左半张图。如果三个回答分别得八分、九分、十分，按第七式，三个都会被往上推，只是十分的推得多一点。信号很糊，要采很多样本才能分出好坏，这就叫方差大。","第八式：把 R 换成 R 减 b。»梯度 J 约等于 N 分之一，对 i 求和，括号 R 括号 y 下标 i 减 b，乘以 log π 的梯度«。比预期好的被推高，比预期差的被压低。而且有个好消息：只要 b 不依赖具体回答，减掉它不会改变梯度的期望，因为 log π 梯度的期望恰好是零。所以这是免费的降噪。","第九式：给 R 减 b 起个名字，叫优势。»A 下标 i 等于 R 括号 y 下标 i 减 b«。优势是整门课最重要的概念：这个回答比预期好多少。PPO 和 GRPO 的区别，本质上就是 b 怎么算。","数字检查：看右边图的右半边。取 b 等于平均分九，优势变成负一、零、正一。只有十分的被推高，八分的被压低，方向一目了然。"],n:"那么 b 到底该取多少？最理想的是“当前局面的预期得分”。下一页让另一个模型来估它。",b:["REINFORCE","Actor-Critic"]},
- {s:["这一页讲 Actor-Critic，也就是 PPO 的基础结构。","思路：基线最好是在当前局面下的预期得分。我们训练另一个模型来估它，叫 Critic，评论家。写答案的模型叫 Actor，演员。看右边的图。","第十式：价值函数。»V 上标 π 括号 s 下标 t，等于从 k 等于零开始，γ 的 k 次方乘以 r 下标 t 加 k 求和的期望«。白话：从这一步开始照着策略写下去，预计总共能拿多少分。在大模型里，就是写到这里，最后答对的概率大概有多少。","第十一式：每一步的优势。»A 下标 t 等于 Q 括号 s 下标 t 逗号 a 下标 t，减 V 括号 s 下标 t«。Q 是选了这个动作之后的预期分，V 是平均预期分，二者之差就是这个 token 选得比平均好多少。","第十二式：Q 不好算，就走一步看看。»δ 下标 t 等于 r 下标 t 加 γ 乘 V 括号 s 下标 t 加 1，减 V 括号 s 下标 t«。走之前估一个分，走一步后再估一个分，估计变好了，说明这一步选得好。","第十三式：GAE，把多步的 δ 加权平均。»A hat 下标 t 等于对 l 求和，γλ 的 l 次方乘以 δ 下标 t 加 l«。这就是 PPO 实际使用的优势。请记住：它完全依赖 Critic 给出的 V，而 Critic 通常和 Actor 一样大。"],n:"有了优势，下一个问题是：每次更新应该走多远？",b:["基线","PPO：一步不能迈太大"]},
- {s:["这一页进入 PPO。先看问题是什么。","让大模型写回答非常贵，所以我们希望采一批数据就多更新几次。看右边的图，绿点在小步往上爬。但更新几次后，模型已经变了：数据是旧模型写的，我们却在更新新模型。","第十四式：用概率比衡量新旧模型差多少。»r 下标 t 括号 θ，等于 π 下标 θ 括号 a 下标 t 竖线 s 下标 t，除以 π 下标 θ old 括号 a 下标 t 竖线 s 下标 t«。比值等于一，说明没变；等于一点五，说明新模型选这个 token 的概率是旧模型的一点五倍。","第十五式：用概率比乘以优势作为目标。»L 上标 CPI 等于 r 下标 t 乘以 A hat 下标 t 的期望«。在新旧模型相同的那一点，它的梯度和策略梯度一样，好处是同一批数据可以反复优化。","但它有个隐患：没有刹车。只要优势大于零，优化器就会把比值推到二、五、十。看右边的红色虚线，一步跨太远，直接掉下悬崖。而且优势是用旧模型估的，模型变太多后早就不准了。"],n:"PPO 的解决办法是给它装一个刹车，叫裁剪。",b:["优势 A","clip 裁剪"]},
- {s:["这一页是 PPO 的核心公式。","第十六式：»L 上标 CLIP 等于期望，取 min，前一项是 r 下标 t 乘 A hat 下标 t，后一项是 clip 括号 r 下标 t 逗号 1 减 ε 逗号 1 加 ε，再乘 A hat 下标 t«。clip 的意思是把比值夹在一减 ε 到一加 ε 之间，ε 通常取零点二。min 取两者中更悲观的那个。它让每次更新都待在旧模型附近的安全区里。","分两种情况看。好动作，优势大于零：看右边绿线，比值从一往上涨时目标跟着涨，涨到一点二以后，目标变平了。变平意味着梯度为零，优化器就不再推它了。","坏动作，优势小于零：看右边红线，比值往下降时目标变好，降到零点八以后也变平了，不再继续压。","数字检查：优势等于正一，比值等于一点五。比值乘优势是一点五，裁剪后是一点二乘一等于一点二，取 min 得一点二。再把比值推高也拿不到更多分，所以优化器不会继续推。这就是刹车。"],n:"PPO 套到大模型上，会出现一个很现实的问题：模型太多了。",b:["概率比","4 个模型"]},
- {s:["这一页看大模型里的 PPO 实际要跑哪些模型。","第一个：策略模型 Actor，就是我们真正在训练的大模型，负责写回答。","第二个：参考模型。它是训练前模型的一份副本，冻结不动，用来防止新模型跑偏。","第三个：奖励模型，负责给整段回答打分。在 RLVR 里，它可以换成一段判对错的程序。","第四个：价值模型 Critic，负责给每个 token 估预期分，用来算第十三式的优势。它也要训练。","第十七式：每个 token 的奖励。»r 下标 t 等于负 β 乘以 log，π 下标 θ 除以 π 下标 ref，最后一个 token 再加上总分 R«。前一项是 KL 惩罚：新模型越偏爱参考模型不爱写的 token，罚得越重，防止它钻空子。注意，PPO 把这个惩罚放进了奖励里。","痛点来了，看右边红框的 Critic。第一，它和 Actor 一样大，显存和计算几乎翻倍。第二，奖励只在最后给一次，Critic 要学会给每个 token 估分，非常难学准。估不准，优势就不准。于是有人问：能不能干脆不要 Critic？"],n:"GRPO 的回答是：能。办法是让同一道题的几个回答互相比较。",b:["PPO 裁剪","GRPO"]},
- {s:["从这一页开始是重点：GRPO，组相对策略优化。先看整体思路，左边是一道题。","第一步：同一个模型，对同一道题采样 G 次，这里 G 等于 4，得到四个不同的回答。","第二步：验证器给每个回答打分。第一个和第二个答对了，得 1；第三个和第四个答错了，得 0。","第三步：把四个分数求平均，得到组平均零点五。这个平均分就是基线，它代替了 Critic 估出来的 V。","第四步：高于平均的回答，概率推高；低于平均的，概率压低。关键替换就是下面这句话：基线从 Critic 估出来的 V，变成了同组回答的平均分。不用训练任何额外模型。"],n:"下一页把这个想法写成公式。",b:["PPO 的 4 个模型","组相对优势公式"]},
- {s:["这一页写出组相对优势的公式。右边上方是刚才那四个分数在数轴上的位置，下方是我们之前的两个优势公式，方便对比。","第十八式：一道题 q 采 G 个回答，各自打分。»q 映射到 o 下标 1 到 o 下标 G，得分 r 下标 1 到 r 下标 G«。q 就是题目，o 是回答，这是 DeepSeekMath 论文的记号。","第十九式：组内平均分。»μ 等于 G 分之一，对 j 从 1 到 G 求和 r 下标 j«。它就是新的基线 b。看右边，μ 在零点五的位置。","第二十式：组内标准差。»σ 等于根号下，G 分之一，对 j 求和，括号 r 下标 j 减 μ 的平方«。它衡量分数分散得多开。除以它是为了统一尺度，不管奖励是零一还是零到一百，优势的大小都差不多。","第二十一式，GRPO 的核心：»A hat 下标 i 等于，r 下标 i 减 μ，再除以 σ«。也就是减去均值、除以标准差。和第九式比，b 换成了组均值，再多除了一个 σ。右边可以看到，答对的优势是正一，答错的是负一。","第二十二式：»A hat 下标 i 逗号 t 等于 A hat 下标 i«，同一个回答里的每个 token 共享同一个优势。和 PPO 的第十三式相比，GRPO 不再逐个 token 估优势，整段对了，里面每个 token 都算好。"],n:"公式有了，下一页用具体数字完整算一遍。",b:["GRPO 的想法","带数字算一遍"]},
- {s:["这一页用具体数字算一遍。题目是：三盒笔每盒十二支，五包本子每包四本，一共多少件，也就是三乘十二加五乘四，正确答案五十六。","先看四个回答。第一个列式求和，直接得五十六，对。第二个分步累加，先算三十六再加二十，也得五十六，对。第三个把乘当成了加，三加十二加五加四得二十四，错。第四个前面都对，最后一步把加算成了减，得十六，错。所以得分是一、一、零、零。","算组均值：»μ 等于一加零加一加零，除以四，等于零点五«。","算组标准差：每个得分减去零点五，要么正零点五，要么负零点五，平方都是零点二五，平均还是零点二五，开根号得零点五。»σ 等于根号零点二五，等于零点五«。","算优势：答对的，»一减零点五，除以零点五，等于正一«；答错的，»零减零点五，除以零点五，等于负一«。","更新方向：正一的两个回答，概率要提高；负一的两个，概率要降低。","换个情况：如果四个里只有一个对，均值是零点二五，标准差约零点四三三。答对的优势是零点七五除以零点四三三，约等于正一点七三；答错的约等于负零点五八。难题上偶尔做对一次，会被重重奖励。","再换个情况：如果四个全对或者全错，所有得分都等于均值，标准差为零，优势全是零。实现时分母会加一个很小的数，防止除以零。这道题不提供任何学习信号，相当于白算了。记住这一点，后面讲改进时会用到。"],n:"有了优势，怎么真正去更新模型？下一页先看一个简化版本。",b:["组相对优势公式","优势如何变成更新"]},
- {s:["这一页看优势怎么变成对模型的更新。先用一个简化版目标。","第一步：回答一的 log 概率，等于它每个 token 的 log 概率相加，这就是第二式。这里把回答简化成六个 token，每个下面写着它的 log 概率。","加起来：负零点二，负零点三五，负零点四，负零点三，负零点二五，负零点五，合计 »log π 括号 o 下标 1 竖线 q，等于负二«。","第二步：四个回答都这样算出 log 概率。左边表格最后一列，是优势乘以 log 概率。注意第三个回答的优势是负一，负一乘以负三点一等于正三点一。","第三步，简化版目标：»J 简，等于 G 分之一，对 i 求和，A hat 下标 i 乘以 log π 下标 θ 括号 o 下标 i 竖线 q«。这就是第七、第八式的组相对版本。在第一次更新时新旧模型相同，概率比都是一，完整 GRPO 目标的梯度和它一样。","代入数字：四分之一乘以，负二减二点四加三点一加三点五，等于四分之一乘以二点二，等于零点五五。","要让 J 变大：优势为正的一号和二号回答，log 概率要往零靠近，也就是概率变大；优势为负的三号和四号，log 概率要变得更负，也就是概率变小。梯度上升会自动这样改参数。这一页就是 GRPO 学习的本质。"],n:"简化版明白了，下一页看论文里的完整公式，它只是在这个基础上加了两样东西。",b:["带数字的优势","完整目标函数"]},
- {s:["这一页拆完整的 GRPO 目标函数。右边是三个要用到的旧公式：PPO 裁剪、组相对优势、PPO 的 KL。","第二十三式，完整版：»J 下标 GRPO 括号 θ，等于期望，G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和，大括号里，min 括号 ρ 下标 i 逗号 t 乘 A hat 下标 i 逗号 t，以及 clip 括号 ρ 下标 i 逗号 t 逗号 1 减 ε 逗号 1 加 ε 乘 A hat 下标 i 逗号 t，再减去 β 乘以 π 下标 θ 和 π 下标 ref 之间的 KL 散度«。看着吓人，其实只有三块，下面一块一块拆。","第一块，第二十四式：概率比。»ρ 下标 i 逗号 t 等于，π 下标 θ 括号 o 下标 i 逗号 t 竖线 q 逗号 o 下标 i 逗号小于 t，除以 π 下标 θ old 的同一项«。它和 PPO 的第十四式完全一样，只是换了记号。因为仍然要一批数据更新多次，所以仍然需要刹车。","第二块，第二十五式：两层平均。»G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和«。先在一个回答内部按 token 平均，再在组内平均。里面用的优势就是第二十一式。","第三块，第二十六式：KL 惩罚。»π 下标 ref 除以 π 下标 θ，减去 log 括号 π 下标 ref 除以 π 下标 θ，再减一«。和 PPO 不同，GRPO 不把它加进奖励，而是直接在目标函数里减掉，这样优势就保持了干净的组内比较。","总结一下：和 PPO 比，GRPO 只改了两个零件。优势从哪里来：从 Critic 换成了组内比较。KL 放在哪里：从奖励挪到了目标函数。裁剪和概率比原样保留。"],n:"第三块 KL 的形状很有意思，下一页单独看一下。",b:["简化版目标","KL 项"]},
- {s:["这一页专门讲 KL 项。","为什么要拴住模型？只追分数，模型可能学会钻验证器的空子，或者说话越来越怪。参考模型是训练前的自己，KL 惩罚量的就是现在的模型离原来的自己有多远。","第二十七式：令 x 等于参考模型概率除以当前模型概率，第二十六式就变成 »f 括号 x 等于 x 减 ln x 减 1，大于等于零«。看右边的曲线：在 x 等于一，也就是新旧模型看法一致时，它等于零；往两边走都会变大，而且永远不会是负数。","数字检查一，小偏离：当前模型概率零点五，参考模型零点四，x 等于零点八，»f 等于零点八减 ln 零点八减一，约等于零点零二«，几乎不罚。","数字检查二，大偏离：当前模型概率零点八，参考模型只有零点二，x 等于零点二五，»f 约等于零点六四«，罚得重得多。","β 控制绳子的松紧，DeepSeekMath 里取零点零四。β 太大，模型学不动；太小，容易跑偏。也有一些后来的工作在纯验证器打分的推理训练里，干脆去掉了这一项。"],n:"所有零件都讲完了，下一页把它们串成一轮完整的训练。",b:["完整目标函数","一轮训练流程"]},
- {s:["这一页把一轮 GRPO 训练从头到尾走一遍。","第一步：从题库里抽一批题目。","第二步：对每道题，让当前的旧模型写 G 个回答。","第三步：给每个回答打分，可以用验证程序，也可以用奖励模型。","第四步：组内标准化，用第二十一式算出每个回答的优势。","第五步：用第二十三式做梯度上升，更新几步之后，把旧模型换成新模型，然后回到第一步，重复成千上万轮。","最后把开头的 RLVR 连起来：如果第三步用程序判对错，比如数学答案比对、代码跑单元测试，那就是 RLVR 加 GRPO。DeepSeek-R1 就是这样训练推理能力的。整个循环里只有一个模型在训练，没有 Critic。"],n:"下一页用一张表，把 PPO 和 GRPO 并排对比。",b:["KL 项","PPO vs GRPO"]},
- {s:["这一页用一张表对比 PPO 和 GRPO，一行一行看。","优势从哪来：PPO 靠 Critic 估的价值，再用 GAE 计算；GRPO 用同组回答的均值和标准差。","要训练几个模型：PPO 是 Actor 加 Critic 两个，GRPO 只有 Actor 一个。","优势的粒度：PPO 每个 token 一个优势；GRPO 一整段回答一个优势，所有 token 共享。","KL 放在哪：PPO 加进每个 token 的奖励；GRPO 直接从目标函数里减掉。","代价：PPO 显存和计算大，Critic 难训；GRPO 每道题要采 G 个回答，采样量变大。","最适合的场景：PPO 适合奖励密集、需要逐步评估的任务；GRPO 最适合答案可以验证、奖励只在最后的任务，比如数学和代码，也就是 RLVR。"],n:"GRPO 也不是完美的。最后看看它的几个坑，以及后来的改进。",b:["一轮训练流程","GRPO 的坑"]},
- {s:["这一页是进阶内容，第一次学可以先跳过。它讲 GRPO 的四个坑，以及 DAPO 和 Dr. GRPO 这两个后续工作是怎么改的。","坑一：全对或全错的组没有信号。前面算过，标准差为零时优势全为零，这批采样白花了。改进是 DAPO 的动态采样：把这些组过滤掉，补采到批次填满。","坑二：长度偏差。第二十五式里除以回答长度，一个错的回答越长，摊到每个 token 的惩罚越小，模型可能学会错的时候就写长一点。改进：Dr. GRPO 去掉这个长度归一化；DAPO 改成在整个批次的所有 token 上一起平均。","坑三：裁剪上限压制探索。一个原本概率很低的好 token，每次只能涨一点点，模型越来越保守。改进是 DAPO 的 clip-higher：上下界分开设，上界放宽。","坑四：除以标准差让题目权重失衡。几乎全对或几乎全错的题，标准差很小，除完后优势被放大。改进：Dr. GRPO 去掉除以标准差，只保留减均值。"],n:"下面进入 Agentic RL：把这一切搬到会调用工具的多轮智能体上。",b:["PPO vs GRPO","Agentic RL"]},
- {"s": ["从这一页开始是 Agentic RL，也就是智能体强化学习。我们还用同一道题：三乘十二加五乘四，答案五十六。", "先回顾前面几章的单轮设定：模型看到题目，一次写完整个回答，然后打分。", "现在换成智能体：它可以调用计算器。第一轮，模型写下 calc 三乘十二，这是它的动作 a 一；计算器返回 36，这是环境给的观察 e 一。", "第二轮，模型再调用 calc 五乘四，计算器返回 20。", "第三轮调用 calc 三十六加二十，返回 56，最后一轮模型写出答案五十六。整串东西叫一条轨迹，结束后验证器打一次分。", "总结三个变化：模型的条件从题目变成历史；一次采样从回答变成轨迹；轨迹里有些 token 不是模型写的。好消息是，策略梯度、组相对优势和裁剪都可以照用，后面六页一个一个讲要改哪几处。"], "n": "第一处要改的，是概率：一条轨迹的概率怎么写？", "b": ["GRPO 的坑", "轨迹的概率"]},
- {"s": ["这一页写出轨迹的概率，并说明为什么环境不会妨碍我们求梯度。右边上方画了一条轨迹里谁写了什么。", "第二十八式：历史。»h 下标 t 等于括号 q，a 一，e 一，一直到 a 下标 t 减一，e 下标 t 减一«。白话：第 t 轮开始前发生的所有事情。", "第二十九式：整条轨迹的概率。»P 下标 θ 括号 τ，等于对 t 连乘 π 下标 θ 括号 a 下标 t 竖线 h 下标 t，再乘以对 t 连乘 P 下标 env 括号 e 下标 t 竖线 h 下标 t 逗号 a 下标 t«。和第一式一样是链式法则，只是模型和环境轮流出场。计算器是确定的，环境那部分等于一。", "第三十式：取 log，连乘变连加。»log P 下标 θ 括号 τ，等于对 t 求和 log π 下标 θ 括号 a 下标 t 竖线 h 下标 t，加上对 t 求和 log P 下标 env«。模型和环境的贡献分成了两个和。", "第三十一式：对 θ 求梯度。»梯度 log P 下标 θ 括号 τ，等于对 t 求和，梯度 log π 下标 θ 括号 a 下标 t 竖线 h 下标 t«。环境那一项不含 θ，梯度为零，直接消失。这就是智能体强化学习能跑起来的关键：我们不需要对计算器、搜索引擎求导。"], "n": "概率有了，下一页把奖励、目标、梯度、优势一口气换成轨迹版本。", "b": ["Agentic RL 总览", "奖励与优势"]},
- {"s": ["这一页把前面的四个核心公式换成轨迹版本，推导完全照旧。右边是同一任务的四条轨迹。", "第三十二式：轨迹奖励。»R 括号 τ 等于指示函数，答案等于五十六«。对了得一，错了得零，和 RLVR 一样由程序判。", "第三十三式：目标。»J 括号 θ，等于在 q 服从题库、τ 服从 P 下标 θ 时，R 括号 τ 的期望«。和第三式的形状一模一样。", "第三十四式：策略梯度。»梯度 J 等于期望，R 括号 τ 乘以对 t 求和梯度 log π 下标 θ 括号 a 下标 t 竖线 h 下标 t«。照搬第四到第六式，再代入第三十一式。一条轨迹答对了，它的每一轮选择都被推高。", "第三十五式：组相对优势。»A hat 下标 i 等于，R 括号 τ 下标 i 减 μ，再除以 σ«。四条轨迹得分一、一、零、零，优势正一、正一、负一、负一，和 GRPO 那页的数字完全一样。"], "n": "但轨迹里混着工具返回的 token，它们不该参与训练。下一页讲掩码。", "b": ["轨迹的概率", "损失掩码"]},
- {"s": ["这一页讲多轮训练里最重要的一个工程细节：损失掩码。右边是第一条轨迹每段 token 的掩码。", "第三十六式：»m 下标 i 逗号 j，模型生成的 token 取一，工具返回的取零«。calc 调用和最后答案是一，计算器返回的数字是零。", "第三十七式：多轮 GRPO 目标。»J 下标 agent 等于 G 分之一对 i 求和，除以模型 token 的个数，再对 j 求和 m 下标 i 逗号 j 乘以 min，括号 ρ 乘 A hat，以及 clip 版本«。GRPO 的骨架不变，每个 token 多乘了一个掩码，平均时也只数模型写的 token。", "不加掩码会怎样？模型会被要求提高写出 36 的概率，可 36 是计算器给的。长轨迹里环境 token 往往比模型 token 还多，这些错误的梯度会淹没有用的信号。"], "n": "最后一个算法问题来自工程：采样和训练用的不是同一套引擎。", "b": ["奖励与优势", "训推不一致与 TIS"]},
- {"s": ["这一页讲训推不一致，以及截断重要性采样 TIS。", "先看问题：采样用 vLLM 这类推理引擎，训练用 FSDP 这类训练引擎。参数一样，算出的概率却不完全一样，轨迹越长误差越大。", "第三十八式：修正系数。»w 下标 i 逗号 j 等于，训练端概率除以推理端概率«。思路和第十四式的重要性采样一样。例子：token 五十六，训练端零点六，推理端零点三，权重等于二。", "第三十九式：截断。»梯度 J 约等于，平均掉的 m 乘以 min 括号 w 逗号 C，再乘以每个 token 的梯度«。权重最多取 C。右边那个罕见 token 的权重是八，截到二，不会让它把梯度放大八倍。注意它和 PPO 的 clip 不同：TIS 只设上限，修正的是两套引擎的差异。"], "n": "下一页用一张表把单轮和多轮并排对比。", "b": ["损失掩码", "单轮 vs 多轮"]},
- {"s": ["这一页用一张表对比单轮 RLVR 和 Agentic RL。", "一次采样：单轮得到一个回答，智能体得到一整条轨迹。", "模型的条件：单轮只看题目，智能体看整个历史。", "奖励：都是最后判一次对错，智能体还可以加过程奖励。", "哪些 token 算损失：单轮全部算，智能体只算模型写的，工具返回的用掩码屏蔽。", "优势：都是组内比较，公式不变。", "主要难点：智能体的轨迹长、采样慢、环境要并发和沙箱、训推不一致、上下文越来越长，这就是 Memory 和 Infra 要解决的问题。"], "n": "最后把整个训练循环串起来。", "b": ["训推不一致与 TIS", "训练循环"]},
- {"s": ["这一页把一轮 Agentic RL 训练从头走一遍。", "第一步：取一批任务，以及可用的工具。", "第二步：多轮 rollout，模型和工具来回交互，每个任务跑 G 条轨迹。", "第三步：验证器给每条轨迹打分，比如比对答案或者跑单元测试。", "第四步：同一任务的 G 条轨迹做组内标准化，得到优势。", "第五步：用掩码、裁剪和 TIS 更新模型，然后回到第一步。", "工程上还要补三样：环境要能大规模并发；推理和训练分开部署，常常异步 rollout，所以需要 TIS 这类修正；轨迹越来越长，需要上下文管理和记忆。代表工作是 Search-R1、FlashRL 和 TIS，以及智能体强化学习综述。"], "n": "最后，我们把整条演进链串起来。", "b": ["单轮 vs 多轮", "总结"]},
- {s:["最后一页，把整条演进链串起来。每一代只换了一个零件。","第一代 REINFORCE：»R 乘以 log π 的梯度«，好回答往上推。问题是信号糊、方差大。","第二代，加基线：»括号 R 减 b，乘以 log π 的梯度«，只推比预期好的。问题是 b 怎么定。","第三代 Actor-Critic：b 等于 V，训练一个 Critic 来估。问题是一步可能迈太大。","第四代 PPO：加上裁剪，把概率比夹在一减 ε 到一加 ε 之间。问题是 Critic 又大又难训。","第五代 GRPO：b 等于组均值，同一道题的 G 个回答互相比，扔掉 Critic，KL 移进目标函数。","再往前一步是 Agentic RL：回答换成多轮轨迹，环境那一项求梯度时自动消失，工程上要加掩码和 TIS。","记住四句话。第一，一切都是优势乘以 log 概率的梯度，区别只在优势怎么算。第二，PPO 的贡献是刹车，GRPO 完整保留了它。第三，GRPO 的贡献是用同组回答当基线，省掉 Critic，特别适合答案可以验证的 RLVR 任务。第四，Agentic RL 把回答换成轨迹，推导照旧，只是要屏蔽工具返回的 token，并修正训推不一致。谢谢。"],n:"",b:["Agentic RL","符号速查表"]},
- {s:["这是附录：全部符号的速查表，包括最后一章 Agentic RL 的新符号。每一行写着这个符号的英文术语、中文意思，以及它在贯穿全程的笔盒题里取什么值。看到不认识的符号，按 G 跳到这一页查。"],n:"",b:["总结",""]}
-];
+window.HILITE={"8": ["方差大"], "11": ["安全区"], "12": ["能不能不要 Critic？"], "13": ["同组回答的平均分"], "15": ["重重奖励", "不提供任何学习信号"], "17": ["只改了两个零件"], "39": ["优势 × log 概率的梯度"]};
+window.SHILITE={"6": ["平均能得多少分"], "8": ["优势"], "11": ["刹车"], "13": ["组平均"], "14": ["减去均值", "除以标准差"], "15": ["一点七三"], "17": ["两个零件"]};
+window.SCRIPT=[{"s": ["欢迎。这份幻灯片带你从零开始，一步步走到 GRPO，再走到 Agentic RL。每按一次右方向键，屏幕上就多出一样东西，这里的讲解也跟着走到对应的段落。遇到公式时，会先告诉你怎么读，再告诉你它的意思。"], "n": "先看场景。", "b": ["", "场景"]}, {"s": ["我们先从一个真实场景开始。假设你是一家跨境电商公司的技术负责人，要从零搭一条 Agentic RL 训练链路。", "先看工单：用户说买的玻璃杯到货就碎了，订单号 A1024，问能不能退款。", "版本 A 是纯 LLM 或 RAG：它能检索到退款政策，回一段道歉和政策原文，但不会查订单、不能真的退款，金额和时效还可能说错。工单其实没解决。", "版本 B 是 Agent：先查订单，确认已签收、金额八十九元；再查政策，确认破损可全额退；然后调用退款接口；最后告诉用户退款单号。端到端办完。", "现实约束有三条：数据不能出公司，开源模型直接用效果不好，只做 SFT 模型只会模仿。所以目标是：在自家 GPU 上做 Agentic RL，让模型学会客服的操作策略。"], "n": "在动手之前，先问自己三个问题。", "b": ["Agentic RL", "动手之前的三个问题"]}, {"s": ["动手之前，先问自己三个问题。如果都答得出来，这份讲义可以跳过；有一个犹豫，后面就是答案。", "问题一，范式：Agentic RL 和 GRPO、RLVR 到底差在哪？答案在范式章。", "问题二，链路：从零到一，这条训练链路由哪些环节组成？答案在链路、环境、采样、验证、训练五章。", "问题三，调优：训练不涨或者崩了，怎么查、怎么修？答案是三个不变量，加上调优章的排查表。", "下面这条是整份讲义的地图，一共九站。点击任意一块可以直接跳过去。范式章里包含完整的强化学习到 PPO 再到 GRPO 的数学复盘。"], "n": "第一站：范式。先说 Agentic RL 的起点在哪。", "b": ["场景", "起点不是 GRPO"]}, {"s": ["范式章的第一页：Agentic RL 的起点在哪？", "起点是一个系统，要满足三条：可训练，有沙箱环境可以反复试；可验证，做得对不对能自动判；可回放，每条轨迹都能原样重现。", "这三样搭好之后，GRPO 只是最后一步。很多训练不涨的问题，根子其实在前面三样。", "再对比一下：传统 GRPO 优化的是文本分布，是 token 级的；Agentic RL 优化的是在环境里的操作做没做对，是 action 级的。一次采样从一段回答变成一条多轮轨迹，奖励也取决于整条轨迹。"], "n": "要看懂 GRPO 那一步，先从强化学习的基础讲起。这一段是数学复盘。", "b": ["动手之前的三个问题", "强化学习 Reinforceme"]}, {"s": ["这一页讲强化学习的基本循环。先别管公式，看右边的图。", "第一个角色是智能体，就是做决定的那一方。它的决策规则叫策略，用希腊字母 π 表示。", "智能体做出一个动作，交给环境。比如下棋时落一颗子。", "环境回给智能体两样东西：新的状态，和一个奖励。奖励就是一个数字，越大越好。", "然后这个循环一直重复。智能体的目标是让累计奖励尽量大。注意，没有人告诉它标准答案，它只能靠奖励自己摸索。就像训练小狗：做对了给零食，它就慢慢学会了。"], "n": "那么这个循环怎么套到大模型上？", "b": ["起点不是 GRPO", "放到大模型上"]}, {"s": ["这一页把强化学习的概念翻译成大模型的语言。上面是一道应用题，下面是模型正在写的回答，每个小方块是一个 token，红框是下一个要写的 token。", "状态：就是题目加上已经写出来的所有 token。»s 下标 t 等于 x 逗号 y 下标小于 t«，意思是第 t 步时，模型能看到题目 x 和前面已经写的内容。", "动作：就是下一个 token。模型每写一个 token，就做了一次动作。", "策略：就是大模型本身。»π 下标 θ，括号 y 下标 t，竖线 x 逗号 y 下标小于 t«，读作：在看到题目和前文的条件下，模型选择 y_t 这个 token 的概率。θ 是模型的全部参数。", "奖励：整段回答写完后打一个分。如果用程序判对错，答对得 1，答错得 0，这就是 RLVR。请特别注意：奖励只在最后给一次，中间每个 token 写得好不好，没有人直接告诉模型。这个特点后面会反复出现。"], "n": "有了这些概念，下一页写出我们到底要最大化什么。", "b": ["强化学习 Reinforceme", "目标"]}, {"s": ["这一页写出目标函数。右边有一个三 token 的小例子，帮你验证公式。", "公式一：整段回答的概率，等于每一步概率连乘。»π 下标 θ 括号 y 竖线 x，等于从 t 等于 1 到 T 的连乘，π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。看右边：三个 token 的概率是零点九、零点八、零点五，乘起来是零点三六。", "公式二：两边取对数，连乘变成连加。»log π 下标 θ 括号 y 竖线 x，等于对 t 求和，log π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。右边的 log 概率加起来是负一点零二，e 的负一点零二次方约等于零点三六，和连乘的结果一致。取 log 的好处是数值稳定、求导方便。", "公式三：这就是我们要最大化的目标。»J 括号 θ，等于在 x 服从题库 D、y 服从 π 下标 θ 的条件下，R 括号 x 逗号 y 的期望«。白话：随便抽一道题，让模型写一个回答，平均能得多少分。改参数 θ，就改变了各个回答被写出来的概率，平均分也随之变化。"], "n": "问题来了：θ 往哪个方向改，平均分涨得最快？这就需要求梯度。", "b": ["放到大模型上", "策略梯度"]}, {"s": ["这一页推导策略梯度。别怕，一共只有五行，每一行只做一件事。", "先回答一个常见疑问：后面求导时为什么会冒出 π_θ(y|x)？其实它本来就在 J 里。看这一行：»J 括号 θ，等于对所有回答 y 求和，π 下标 θ 括号 y 竖线 x，乘以 R 括号 x 逗号 y«。这只是期望的定义：平均分等于每个回答出现的概率乘以它的得分，再加起来。看右边“期望的定义”卡片，灰色的线连到了求和号。笔盒题里就是零点三乘一，加零点四乘零，加零点三乘零，等于零点三。注意参数 θ 只藏在概率里，得分不含 θ，所以下一步求导只会作用在 π 上。", "第四式：对刚才那一行两边求梯度。»对 θ 求梯度的 J，等于对所有回答 y 求和，π 下标 θ 的梯度乘以 R 括号 y«。得分 R 不依赖 θ，所以梯度只作用在概率上。", "第五式：用一个小技巧，»π 的梯度等于 π 乘以 log π 的梯度«。为什么？因为 log π 的梯度等于 π 的梯度除以 π，两边乘 π 就得到了。代进去后，式子又变回了概率乘以某个东西。", "第六式：概率乘以某个东西再求和，就是期望。»梯度 J 等于，在 y 服从 π 下标 θ 时，R 括号 y 乘以 log π 下标 θ 的梯度的期望«。这就是著名的 REINFORCE 公式。一句话：沿着让这个回答更可能出现的方向走，步子大小由它的得分决定。", "第七式：期望算不出来，就采样 N 个回答取平均。看右边的条形图：答对的 A 得分为 1，被推高；B 和 C 得分为 0，这一项为零，不推。但因为所有概率加起来是 1，A 变大了，B 和 C 就自然变小了。"], "n": "但如果得分全是正数，这个公式会有一个问题。", "b": ["目标", "问题"]}, {"s": ["这一页解决一个实际问题：分数全是正的怎么办。", "先看上面这段话和右边的左半张图。如果三个回答分别得八分、九分、十分，按第七式，三个都会被往上推，只是十分的推得多一点。信号很糊，要采很多样本才能分出好坏，这就叫方差大。", "第八式：把 R 换成 R 减 b。»梯度 J 约等于 N 分之一，对 i 求和，括号 R 括号 y 下标 i 减 b，乘以 log π 的梯度«。比预期好的被推高，比预期差的被压低。而且有个好消息：只要 b 不依赖具体回答，减掉它不会改变梯度的期望，因为 log π 梯度的期望恰好是零。所以这是免费的降噪。", "第九式：给 R 减 b 起个名字，叫优势。»A 下标 i 等于 R 括号 y 下标 i 减 b«。优势是整门课最重要的概念：这个回答比预期好多少。PPO 和 GRPO 的区别，本质上就是 b 怎么算。", "数字检查：看右边图的右半边。取 b 等于平均分九，优势变成负一、零、正一。只有十分的被推高，八分的被压低，方向一目了然。"], "n": "那么 b 到底该取多少？最理想的是“当前局面的预期得分”。下一页让另一个模型来估它。", "b": ["策略梯度", "基线怎么选？用一个模型来估"]}, {"s": ["这一页讲 Actor-Critic，也就是 PPO 的基础结构。", "思路：基线最好是在当前局面下的预期得分。我们训练另一个模型来估它，叫 Critic，评论家。写答案的模型叫 Actor，演员。看右边的图。", "第十式：价值函数。»V 上标 π 括号 s 下标 t，等于从 k 等于零开始，γ 的 k 次方乘以 r 下标 t 加 k 求和的期望«。白话：从这一步开始照着策略写下去，预计总共能拿多少分。在大模型里，就是写到这里，最后答对的概率大概有多少。", "第十一式：每一步的优势。»A 下标 t 等于 Q 括号 s 下标 t 逗号 a 下标 t，减 V 括号 s 下标 t«。Q 是选了这个动作之后的预期分，V 是平均预期分，二者之差就是这个 token 选得比平均好多少。", "第十二式：Q 不好算，就走一步看看。»δ 下标 t 等于 r 下标 t 加 γ 乘 V 括号 s 下标 t 加 1，减 V 括号 s 下标 t«。走之前估一个分，走一步后再估一个分，估计变好了，说明这一步选得好。", "第十三式：GAE，把多步的 δ 加权平均。»A hat 下标 t 等于对 l 求和，γλ 的 l 次方乘以 δ 下标 t 加 l«。这就是 PPO 实际使用的优势。请记住：它完全依赖 Critic 给出的 V，而 Critic 通常和 Actor 一样大。"], "n": "有了优势，下一个问题是：每次更新应该走多远？", "b": ["问题", "新问题"]}, {"s": ["这一页进入 PPO。先看问题是什么。", "让大模型写回答非常贵，所以我们希望采一批数据就多更新几次。看右边的图，绿点在小步往上爬。但更新几次后，模型已经变了：数据是旧模型写的，我们却在更新新模型。", "第十四式：用概率比衡量新旧模型差多少。»r 下标 t 括号 θ，等于 π 下标 θ 括号 a 下标 t 竖线 s 下标 t，除以 π 下标 θ old 括号 a 下标 t 竖线 s 下标 t«。比值等于一，说明没变；等于一点五，说明新模型选这个 token 的概率是旧模型的一点五倍。", "第十五式：用概率比乘以优势作为目标。»L 上标 CPI 等于 r 下标 t 乘以 A hat 下标 t 的期望«。在新旧模型相同的那一点，它的梯度和策略梯度一样，好处是同一批数据可以反复优化。", "但它有个隐患：没有刹车。只要优势大于零，优化器就会把比值推到二、五、十。看右边的红色虚线，一步跨太远，直接掉下悬崖。而且优势是用旧模型估的，模型变太多后早就不准了。"], "n": "PPO 的解决办法是给它装一个刹车，叫裁剪。", "b": ["基线怎么选？用一个模型来估", "PPO"]}, {"s": ["这一页是 PPO 的核心公式。", "第十六式：»L 上标 CLIP 等于期望，取 min，前一项是 r 下标 t 乘 A hat 下标 t，后一项是 clip 括号 r 下标 t 逗号 1 减 ε 逗号 1 加 ε，再乘 A hat 下标 t«。clip 的意思是把比值夹在一减 ε 到一加 ε 之间，ε 通常取零点二。min 取两者中更悲观的那个。它让每次更新都待在旧模型附近的安全区里。", "分两种情况看。好动作，优势大于零：看右边绿线，比值从一往上涨时目标跟着涨，涨到一点二以后，目标变平了。变平意味着梯度为零，优化器就不再推它了。", "坏动作，优势小于零：看右边红线，比值往下降时目标变好，降到零点八以后也变平了，不再继续压。", "数字检查：优势等于正一，比值等于一点五。比值乘优势是一点五，裁剪后是一点二乘一等于一点二，取 min 得一点二。再把比值推高也拿不到更多分，所以优化器不会继续推。这就是刹车。"], "n": "PPO 套到大模型上，会出现一个很现实的问题：模型太多了。", "b": ["新问题", "大模型里的 PPO"]}, {"s": ["这一页看大模型里的 PPO 实际要跑哪些模型。", "第一个：策略模型 Actor，就是我们真正在训练的大模型，负责写回答。", "第二个：参考模型。它是训练前模型的一份副本，冻结不动，用来防止新模型跑偏。", "第三个：奖励模型，负责给整段回答打分。在 RLVR 里，它可以换成一段判对错的程序。", "第四个：价值模型 Critic，负责给每个 token 估预期分，用来算第十三式的优势。它也要训练。", "第十七式：每个 token 的奖励。»r 下标 t 等于负 β 乘以 log，π 下标 θ 除以 π 下标 ref，最后一个 token 再加上总分 R«。前一项是 KL 惩罚：新模型越偏爱参考模型不爱写的 token，罚得越重，防止它钻空子。注意，PPO 把这个惩罚放进了奖励里。", "痛点来了，看右边红框的 Critic。第一，它和 Actor 一样大，显存和计算几乎翻倍。第二，奖励只在最后给一次，Critic 要学会给每个 token 估分，非常难学准。估不准，优势就不准。于是有人问：能不能干脆不要 Critic？"], "n": "GRPO 的回答是：能。办法是让同一道题的几个回答互相比较。", "b": ["PPO", "GRPO"]}, {"s": ["从这一页开始是重点：GRPO，组相对策略优化。先看整体思路，左边是一道题。", "第一步：同一个模型，对同一道题采样 G 次，这里 G 等于 4，得到四个不同的回答。", "第二步：验证器给每个回答打分。第一个和第二个答对了，得 1；第三个和第四个答错了，得 0。", "第三步：把四个分数求平均，得到组平均零点五。这个平均分就是基线，它代替了 Critic 估出来的 V。", "第四步：高于平均的回答，概率推高；低于平均的，概率压低。关键替换就是下面这句话：基线从 Critic 估出来的 V，变成了同组回答的平均分。不用训练任何额外模型。"], "n": "下一页把这个想法写成公式。", "b": ["大模型里的 PPO", "组相对优势"]}, {"s": ["这一页写出组相对优势的公式。右边上方是刚才那四个分数在数轴上的位置，下方是我们之前的两个优势公式，方便对比。", "第十八式：一道题 q 采 G 个回答，各自打分。»q 映射到 o 下标 1 到 o 下标 G，得分 r 下标 1 到 r 下标 G«。q 就是题目，o 是回答，这是 DeepSeekMath 论文的记号。", "第十九式：组内平均分。»μ 等于 G 分之一，对 j 从 1 到 G 求和 r 下标 j«。它就是新的基线 b。看右边，μ 在零点五的位置。", "第二十式：组内标准差。»σ 等于根号下，G 分之一，对 j 求和，括号 r 下标 j 减 μ 的平方«。它衡量分数分散得多开。除以它是为了统一尺度，不管奖励是零一还是零到一百，优势的大小都差不多。", "第二十一式，GRPO 的核心：»A hat 下标 i 等于，r 下标 i 减 μ，再除以 σ«。也就是减去均值、除以标准差。和第九式比，b 换成了组均值，再多除了一个 σ。右边可以看到，答对的优势是正一，答错的是负一。", "第二十二式：»A hat 下标 i 逗号 t 等于 A hat 下标 i«，同一个回答里的每个 token 共享同一个优势。和 PPO 的第十三式相比，GRPO 不再逐个 token 估优势，整段对了，里面每个 token 都算好。"], "n": "公式有了，下一页用具体数字完整算一遍。", "b": ["GRPO", "带数字算一遍"]}, {"s": ["这一页用具体数字算一遍。题目是：三盒笔每盒十二支，五包本子每包四本，一共多少件，也就是三乘十二加五乘四，正确答案五十六。", "先看四个回答。第一个列式求和，直接得五十六，对。第二个分步累加，先算三十六再加二十，也得五十六，对。第三个把乘当成了加，三加十二加五加四得二十四，错。第四个前面都对，最后一步把加算成了减，得十六，错。所以得分是一、一、零、零。", "算组均值：»μ 等于一加零加一加零，除以四，等于零点五«。", "算组标准差：每个得分减去零点五，要么正零点五，要么负零点五，平方都是零点二五，平均还是零点二五，开根号得零点五。»σ 等于根号零点二五，等于零点五«。", "算优势：答对的，»一减零点五，除以零点五，等于正一«；答错的，»零减零点五，除以零点五，等于负一«。", "更新方向：正一的两个回答，概率要提高；负一的两个，概率要降低。", "换个情况：如果四个里只有一个对，均值是零点二五，标准差约零点四三三。答对的优势是零点七五除以零点四三三，约等于正一点七三；答错的约等于负零点五八。难题上偶尔做对一次，会被重重奖励。", "再换个情况：如果四个全对或者全错，所有得分都等于均值，标准差为零，优势全是零。实现时分母会加一个很小的数，防止除以零。这道题不提供任何学习信号，相当于白算了。记住这一点，后面讲改进时会用到。"], "n": "有了优势，怎么真正去更新模型？下一页先看一个简化版本。", "b": ["组相对优势", "优势怎么变成“更新”？先看简化版"]}, {"s": ["这一页看优势怎么变成对模型的更新。先用一个简化版目标。", "第一步：回答一的 log 概率，等于它每个 token 的 log 概率相加，这就是第二式。这里把回答简化成六个 token，每个下面写着它的 log 概率。", "加起来：负零点二，负零点三五，负零点四，负零点三，负零点二五，负零点五，合计 »log π 括号 o 下标 1 竖线 q，等于负二«。", "第二步：四个回答都这样算出 log 概率。左边表格最后一列，是优势乘以 log 概率。注意第三个回答的优势是负一，负一乘以负三点一等于正三点一。", "第三步，简化版目标：»J 简，等于 G 分之一，对 i 求和，A hat 下标 i 乘以 log π 下标 θ 括号 o 下标 i 竖线 q«。这就是第七、第八式的组相对版本。在第一次更新时新旧模型相同，概率比都是一，完整 GRPO 目标的梯度和它一样。", "代入数字：四分之一乘以，负二减二点四加三点一加三点五，等于四分之一乘以二点二，等于零点五五。", "要让 J 变大：优势为正的一号和二号回答，log 概率要往零靠近，也就是概率变大；优势为负的三号和四号，log 概率要变得更负，也就是概率变小。梯度上升会自动这样改参数。这一页就是 GRPO 学习的本质。"], "n": "简化版明白了，下一页看论文里的完整公式，它只是在这个基础上加了两样东西。", "b": ["带数字算一遍", "完整的 GRPO 目标函数"]}, {"s": ["这一页拆完整的 GRPO 目标函数。右边是三个要用到的旧公式：PPO 裁剪、组相对优势、PPO 的 KL。", "第二十三式，完整版：»J 下标 GRPO 括号 θ，等于期望，G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和，大括号里，min 括号 ρ 下标 i 逗号 t 乘 A hat 下标 i 逗号 t，以及 clip 括号 ρ 下标 i 逗号 t 逗号 1 减 ε 逗号 1 加 ε 乘 A hat 下标 i 逗号 t，再减去 β 乘以 π 下标 θ 和 π 下标 ref 之间的 KL 散度«。看着吓人，其实只有三块，下面一块一块拆。", "第一块，第二十四式：概率比。»ρ 下标 i 逗号 t 等于，π 下标 θ 括号 o 下标 i 逗号 t 竖线 q 逗号 o 下标 i 逗号小于 t，除以 π 下标 θ old 的同一项«。它和 PPO 的第十四式完全一样，只是换了记号。因为仍然要一批数据更新多次，所以仍然需要刹车。", "第二块，第二十五式：两层平均。»G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和«。先在一个回答内部按 token 平均，再在组内平均。里面用的优势就是第二十一式。", "第三块，第二十六式：KL 惩罚。»π 下标 ref 除以 π 下标 θ，减去 log 括号 π 下标 ref 除以 π 下标 θ，再减一«。和 PPO 不同，GRPO 不把它加进奖励，而是直接在目标函数里减掉，这样优势就保持了干净的组内比较。", "总结一下：和 PPO 比，GRPO 只改了两个零件。优势从哪里来：从 Critic 换成了组内比较。KL 放在哪里：从奖励挪到了目标函数。裁剪和概率比原样保留。"], "n": "第三块 KL 的形状很有意思，下一页单独看一下。", "b": ["优势怎么变成“更新”？先看简化版", "KL 散度"]}, {"s": ["这一页专门讲 KL 项。", "为什么要拴住模型？只追分数，模型可能学会钻验证器的空子，或者说话越来越怪。参考模型是训练前的自己，KL 惩罚量的就是现在的模型离原来的自己有多远。", "第二十七式：令 x 等于参考模型概率除以当前模型概率，第二十六式就变成 »f 括号 x 等于 x 减 ln x 减 1，大于等于零«。看右边的曲线：在 x 等于一，也就是新旧模型看法一致时，它等于零；往两边走都会变大，而且永远不会是负数。", "数字检查一，小偏离：当前模型概率零点五，参考模型零点四，x 等于零点八，»f 等于零点八减 ln 零点八减一，约等于零点零二«，几乎不罚。", "数字检查二，大偏离：当前模型概率零点八，参考模型只有零点二，x 等于零点二五，»f 约等于零点六四«，罚得重得多。", "β 控制绳子的松紧，DeepSeekMath 里取零点零四。β 太大，模型学不动；太小，容易跑偏。也有一些后来的工作在纯验证器打分的推理训练里，干脆去掉了这一项。"], "n": "所有零件都讲完了，下一页把它们串成一轮完整的训练。", "b": ["完整的 GRPO 目标函数", "一轮 GRPO 训练"]}, {"s": ["这一页把一轮 GRPO 训练从头到尾走一遍。", "第一步：从题库里抽一批题目。", "第二步：对每道题，让当前的旧模型写 G 个回答。", "第三步：给每个回答打分，可以用验证程序，也可以用奖励模型。", "第四步：组内标准化，用第二十一式算出每个回答的优势。", "第五步：用第二十三式做梯度上升，更新几步之后，把旧模型换成新模型，然后回到第一步，重复成千上万轮。", "最后把开头的 RLVR 连起来：如果第三步用程序判对错，比如数学答案比对、代码跑单元测试，那就是 RLVR 加 GRPO。DeepSeek-R1 就是这样训练推理能力的。整个循环里只有一个模型在训练，没有 Critic。"], "n": "下一页用一张表，把 PPO 和 GRPO 并排对比。", "b": ["KL 散度", "PPO vs GRPO"]}, {"s": ["这一页用一张表对比 PPO 和 GRPO，一行一行看。", "优势从哪来：PPO 靠 Critic 估的价值，再用 GAE 计算；GRPO 用同组回答的均值和标准差。", "要训练几个模型：PPO 是 Actor 加 Critic 两个，GRPO 只有 Actor 一个。", "优势的粒度：PPO 每个 token 一个优势；GRPO 一整段回答一个优势，所有 token 共享。", "KL 放在哪：PPO 加进每个 token 的奖励；GRPO 直接从目标函数里减掉。", "代价：PPO 显存和计算大，Critic 难训；GRPO 每道题要采 G 个回答，采样量变大。", "最适合的场景：PPO 适合奖励密集、需要逐步评估的任务；GRPO 最适合答案可以验证、奖励只在最后的任务，比如数学和代码，也就是 RLVR。"], "n": "GRPO 复盘完了。下面回到工单：Agentic RL 和 GRPO 在范式上差在哪？", "b": ["一轮 GRPO 训练", "范式之差"]}, {"s": ["回到工单：它和 GRPO 在范式上到底差在哪？", "上面是单轮：纯 LLM 一次写完回复，道歉加贴政策，但没有真正办成。", "下面是 Agent。第一轮，模型调用 get_order 查订单 A1024，这是动作 a 一；系统返回已签收、八十九元，这是观察 e 一。", "第二轮调用 get_policy 查破损政策，返回签收七天内可以全额退。", "第三轮调用 refund 退八十九元，返回成功和退款单号；最后一轮给用户回复。整串叫一条轨迹，结束后按环境最终状态和回复打分。", "三个变化：条件从题目变成历史；一次采样从回答变成轨迹；轨迹里有些 token 是工具返回的。不变的是策略梯度、组相对优势和裁剪。GRPO 优化 token 级文本，Agentic RL 优化 action 级操作。"], "n": "先把四个核心概念说清楚。", "b": ["PPO vs GRPO", "State、Action、Obs"]}, {"s": ["这一页把四个核心概念用工单讲清楚。", "State，状态：到这一步为止的全部上下文，加上当前能调用的工具，以及环境里那些表的状态。工单里就是工单原文、已经查到的订单信息和五个可用工具。", "Action，动作：选哪个工具、填什么参数，或者给用户写回复。比如 refund，订单号 A1024，金额八十九。", "Observation，观察：工具返回的结果，比如订单状态已签收、金额八十九。", "Trajectory，轨迹：从初始状态开始，动作和观察交替，直到结束。查单、查政策、退款、回复。", "做四道判断题。state 就是 prompt 吗？不是，它每一步都在累加。observation 是模型生成的吗？不是，它来自环境，训练时要屏蔽。给用户的回复算 action 吗？算。轨迹的分只看最后一句话吗？不是，要看整条轨迹做了什么。"], "n": "概念有了，下一页把一条轨迹的概率写出来。", "b": ["范式之差", "轨迹的概率"]}, {"s": ["这一页写出轨迹的概率，并说明为什么环境不会妨碍我们求梯度。右边上方画了一条轨迹里谁写了什么。", "第二十八式：历史。»h 下标 t 等于括号 q，a 一，e 一，一直到 a 下标 t 减一，e 下标 t 减一«。第 t 轮开始前发生的所有事情。比如第三轮之前，模型已经看到了订单信息和退款政策。", "第二十九式：轨迹的概率。»P 下标 θ 括号 τ，等于对 t 连乘 π 下标 θ 括号 a 下标 t 竖线 h 下标 t，再乘以对 t 连乘 P 下标 env 括号 e 下标 t 竖线 h 下标 t 逗号 a 下标 t«。模型和环境轮流出场。沙箱里同样的查询返回同样的结果，环境部分等于一。", "第三十式：取 log，连乘变连加，模型的贡献和环境的贡献各成一个和。", "第三十一式：对 θ 求梯度。»梯度 log P 下标 θ 括号 τ，等于对 t 求和，梯度 log π 下标 θ 括号 a 下标 t 竖线 h 下标 t«。环境项不含 θ，直接消失。我们不需要对订单系统、退款接口求导。"], "n": "范式讲完。下面第二站：整条训练链路长什么样。", "b": ["State、Action、Obs", "一张工单在训练链路里走过的六步"]}, {"s": ["第二站：链路。这一页是全景：一张工单在训练链路里走过的六步。", "第一步，任务数据：每条样本是一张工单，加上它的初始状态和目标状态。", "第二步，环境初始化：从快照复制出一个沙箱，用 reset 和随机种子把它设成初始状态。", "第三步，轨迹采样：每张工单跑 G 条轨迹。", "第四步，打分：比对最终状态，检查规则，再评审回复。", "第五步，算 loss 并更新：GRPO 加掩码，同时保证训推一致。", "第六步，评估：留出集和线上指标。", "外面还有三层循环：训练循环、业务循环，以及把失败案例回流成新任务的自进化循环。"], "n": "在细看每一步之前，先把训练里常说的几个角色对齐。", "b": ["轨迹的概率", "Rollout、Group、Ba"]}, {"s": ["这一页把训练里常说的几个术语对齐。", "Rollout：让模型在环境里完整跑一遍，得到一条轨迹。", "Group：同一个任务的 G 条 rollout，用来算组相对优势。有的教材把 G 记成 K。", "Batch 和 mini-batch：一次采样多少组；更新时再切成小份，一个 batch 更新好几步。", "三个版本的模型：参考模型是训练前的副本，冻结，用来算 KL；old 是采样那一刻的模型；θ 是正在更新的模型。参考模型可以每隔一段时间换成较新的版本。", "On-policy 和 off-policy：用来更新的数据是不是当前模型自己采的。从第二个 mini-batch 开始，数据就已经有点 off-policy 了，所以需要概率比和裁剪。"], "n": "链路能不能稳定训练，取决于三个不变量。", "b": ["一张工单在训练链路里走过的六步", "训练能不能稳"]}, {"s": ["这一页是整条链路的核心：三个不变量。", "链路搭好以后，训练能不能稳定，归结为三条：探索空间下限、学习信号下限、分布偏移上限。", "第一条，探索下限。»p hat 下标 q 等于 G 分之一乘以，得分大于等于 η 的轨迹个数«，要求它在零和一之间。如果一张工单的四条轨迹全失败，模型根本没见过做对是什么样。例子里四条有两条过了零点八，p hat 等于零点五，健康。", "第二条，信号下限。»σ 下标 q 等于这 G 个得分的标准差，要大于等于 δ«。它就是第二十一式的分母。σ 接近零时，优势要么全是零，要么把打分噪声放大。比如四条都在零点九五左右，差零点零一就会变成正负一的优势。", "第三条，偏移上限。»ρ 等于当前模型概率除以行为策略的概率，不能离一太远；同时数据落后的步数不能超过 K«。数据越旧，重要性权重越大，训练越容易崩。", "对应要盯的指标：组内成功率和策略熵看探索；组内标准差和全对全错组的占比看信号；训推 log 概率差、概率比和参数滞后步数看偏移。"], "n": "下面进入第三站：环境。", "b": ["Rollout、Group、Ba", "环境是生产系统的可控投影"]}, {"s": ["第三站：环境。这一页讲沙箱、复位和三层隔离。", "训练环境要和线上几乎一致，工具、参数、表结构都要对得上，否则模型在一个错的世界里学。但又不能真在线上退款，所以要有沙箱。", "第 T 式：一个训练任务。»T 等于括号 q，s 零，s 星«：工单、初始状态、目标状态。有了目标状态，验证器才能比对环境最后变成了什么样。", "第 Env 式：»e 下标 t 和 s 下标 t 加一，等于 Env 括号 s 下标 t 逗号 a 下标 t«。环境执行动作，既返回观察，也改写状态。比如 refund 之后退款表多了一行。", "第 Reset 式：»s 零上标 i 等于 Reset 括号 快照、任务、种子 i«。每条轨迹开跑前从快照拷一个新沙箱，跑完即丢，并记录种子以便复现。右边是三层隔离：生产层不动，快照层只读，每条轨迹一个沙箱。"], "n": "环境里最危险的是会改数据的工具。下一页讲工具网关。", "b": ["训练能不能稳", "工具网关"]}, {"s": ["这一页讲工具网关。", "先看组件链路：任务库，状态构造器，沙箱，Agent Runtime，工具网关，轨迹落盘，验证器，训练器。工具网关统一执行并记录每一次调用。", "高风险工具，比如会动钱的 refund：沙箱里走 dry-run，只记录、返回模拟结果；加幂等键，同一订单同一金额只认一次；工具描述里写清调用前提，网关再做硬校验。", "异常模拟：慢、空、拒、限流，还有网络中断和函数报错。沙箱要按比例注入这些情况，模型才学得会重试、换路，并如实告诉用户。"], "n": "环境搭好，第四站：采样。", "b": ["环境是生产系统的可控投影", "先给数据分类"]}, {"s": ["第四站：采样。核心观点是：先给数据分类，再谈调度。", "第 Pre 式：»m 下标 q 等于 G 个得分的平均，σ 下标 q 等于它们的标准差«。正式训练前，用当前模型把每张工单先跑一遍。例子工单的均值零点五五五，标准差零点四，属于主训练区。", "第一类，已掌握：均值高、方差低，少量保留防遗忘。", "第二类，主训练区：均值居中、方差大，信号最强，是主力数据。", "第三类，太难：均值和方差都接近零，先做课程学习，练更简单的同类工单。", "第四类，缺工具：怎么采都做不对，而且失败点都在同一步，那要先补工具或修环境，别硬训。", "最后是异步调度的坑：短工单淹没 batch，长工单超时被丢，模型越练越偏向简单题；一组要么一起进训练器，要么一起丢。做法是按类别配额、限制最大滞后、按组调度。"], "n": "采到了轨迹，第五站：怎么打分。", "b": ["工具网关", "奖励 = 多维加权 × 硬上限"]}, {"s": ["第五站：验证，也就是打分。", "第 Rw1 式：»s 下标 k 括号 τ 属于零到一，k 取结果、合规、证据、回复«。先分维度打分。结果比对最终状态，合规和证据用规则判，回复用一个 LLM 评审。", "第 Rw 式：»R 括号 τ 等于，对 k 求和 w 下标 k 乘以 s 下标 k，再乘以对 c 连乘 κ 下标 c«。加权和负责做得好不好，硬上限负责有没有踩红线。踩了红线，其他维度再好也拿不到高分。", "看表：τ1 全对，零点九六；τ2 回复生硬，零点九；τ3 没查政策就退款，加权得零点七二，乘红线系数零点五，剩零点三六；τ4 重复退款，直接乘零，得零。这四个分数会在训练章里算优势。", "最后：RL 仍然要标注，但标的是任务级的规则，比 SFT 逐条写示范快得多。规则能判的先用规则。分数异常时先查是环境搭错了，还是规则定错了。"], "n": "有了分数，第六站：训练。", "b": ["先给数据分类", "目标、梯度、优势"]}, {"s": ["第六站：训练。这一页把目标、梯度、优势换成轨迹版本，推导照旧。右边是同一张工单的四条轨迹，分数来自验证章。", "第三十三式：目标。»J 括号 θ 等于，在 q 服从任务集、τ 服从 P 下标 θ 时，R 括号 τ 的期望«。和第三式形状一样，奖励换成验证章的 R 括号 τ。", "第三十四式：策略梯度。»梯度 J 等于期望，R 括号 τ 乘以对 t 求和，梯度 log π 下标 θ 括号 a 下标 t 竖线 h 下标 t«。得分高的轨迹，每一轮操作都被推高。", "第三十五式：组相对优势。»A hat 下标 i 等于，R 括号 τ 下标 i 减 μ，再除以 σ«。四个分数零点九六、零点九、零点三六、零，均值零点五五五，标准差约零点四，优势约正一点零二、正零点八七、负零点四九、负一点四。"], "n": "但轨迹里混着工具返回的 token，它们不该参与训练。下一页讲掩码。", "b": ["奖励 = 多维加权 × 硬上限", "只训练模型自己写的 token"]}, {"s": ["这一页讲多轮训练里最重要的一个工程细节：损失掩码。右边是第一条轨迹每段 token 的掩码。", "第三十六式：»m 下标 i 逗号 j，模型生成的 token 取一，工具返回的取零«。get_order、refund 这些调用和最后的回复是一，返回的订单 JSON 和政策原文是零。", "第三十七式：多轮 GRPO 目标。»J 下标 agent 等于 G 分之一对 i 求和，除以模型 token 的个数，再对 j 求和 m 下标 i 逗号 j 乘以 min，括号 ρ 乘 A hat，以及 clip 版本«。GRPO 的骨架不变，每个 token 多乘一个掩码，平均时也只数模型写的 token。", "不加掩码会怎样？模型会被要求提高写出那段订单 JSON 的概率，可那是数据库返回的。长轨迹里环境 token 往往比模型 token 还多，这些错误的梯度会淹没有用的信号。"], "n": "最后一个算法问题来自工程：采样和训练用的不是同一套引擎。", "b": ["目标、梯度、优势", "训推不一致"]}, {"s": ["这一页讲训推不一致，以及截断重要性采样 TIS。", "先看问题：采样用 vLLM 这类推理引擎，训练用 FSDP 这类训练引擎。参数一样，算出的概率却不完全一样，轨迹越长误差越大。", "第三十八式：修正系数。»w 下标 i 逗号 j 等于，训练端概率除以推理端概率«。思路和第十四式的重要性采样一样。例子：金额那个 token 八十九，训练端零点六，推理端零点三，权重等于二。", "第三十九式：截断。»梯度 J 约等于，平均掉的 m 乘以 min 括号 w 逗号 C，再乘以每个 token 的梯度«。权重最多取 C。右边那个罕见 token 的权重是八，截到二，不会让它把梯度放大八倍。注意它和 PPO 的 clip 不同：TIS 只设上限，修正的是两套引擎的差异。"], "n": "下一页用一张表把单轮和多轮并排对比。", "b": ["只训练模型自己写的 token", "单轮 RLVR vs Agent"]}, {"s": ["这一页用一张表对比单轮 RLVR 和 Agentic RL。", "一次采样：单轮得到一个回答，智能体得到一整条轨迹。", "模型的条件：单轮只看题目，智能体看整个历史。", "奖励：都是最后判一次对错，智能体还可以加过程奖励。", "哪些 token 算损失：单轮全部算，智能体只算模型写的，工具返回的用掩码屏蔽。", "优势：都是组内比较，公式不变。", "主要难点：智能体的轨迹长、采样慢、环境要并发和沙箱、训推不一致、上下文越来越长，这就是 Memory 和 Infra 要解决的问题。"], "n": "最后把整个训练循环串起来。", "b": ["训推不一致", "一轮 Agentic RL 训练"]}, {"s": ["这一页把一轮 Agentic RL 训练从头走一遍。", "第一步：取一批任务，以及可用的工具。", "第二步：多轮 rollout，模型和工具来回交互，每个任务跑 G 条轨迹。", "第三步：验证器给每条轨迹打分，比对最终状态、检查规则、评审回复。", "第四步：同一任务的 G 条轨迹做组内标准化，得到优势。", "第五步：用掩码、裁剪和 TIS 更新模型，然后回到第一步。", "工程上还要补三样：环境要能大规模并发；推理和训练分开部署，常常异步 rollout，所以需要 TIS 这类修正；轨迹越来越长，需要上下文管理和记忆。代表工作是 Search-R1、FlashRL 和 TIS，以及智能体强化学习综述。"], "n": "链路搭好，训练也会翻车。第七站：调优。先看 GRPO 本身的几个坑。", "b": ["单轮 RLVR vs Agent", "GRPO 的几个坑"]}, {"s": ["这一页是进阶内容，第一次学可以先跳过。它讲 GRPO 的四个坑，以及 DAPO 和 Dr. GRPO 这两个后续工作是怎么改的。", "坑一：全对或全错的组没有信号。前面算过，标准差为零时优势全为零，这批采样白花了。改进是 DAPO 的动态采样：把这些组过滤掉，补采到批次填满。", "坑二：长度偏差。第二十五式里除以回答长度，一个错的回答越长，摊到每个 token 的惩罚越小，模型可能学会错的时候就写长一点。改进：Dr. GRPO 去掉这个长度归一化；DAPO 改成在整个批次的所有 token 上一起平均。", "坑三：裁剪上限压制探索。一个原本概率很低的好 token，每次只能涨一点点，模型越来越保守。改进是 DAPO 的 clip-higher：上下界分开设，上界放宽。", "坑四：除以标准差让题目权重失衡。几乎全对或几乎全错的题，标准差很小，除完后优势被放大。改进：Dr. GRPO 去掉除以标准差，只保留减均值。"], "n": "再把常见症状整理成一张排查表。", "b": ["一轮 Agentic RL 训练", "训练翻车排查表"]}, {"s": ["这一页把常见翻车整理成一张排查表，每一行都能对上三个不变量之一。", "奖励一直不涨：工单太难，组内全零，是探索下限的问题。看组内成功率；修法是课程学习、动态采样、增大 G 或补工具。", "奖励涨了但线上没变好：钻了验证器的空子。抽查高分轨迹；修法是加红线、改成状态比对、留出评测集。", "轨迹越来越长：长度归一化把错误轨迹的惩罚摊薄了。修法是 token 级平均、去掉长度归一化、限制轮数。", "行为越来越单一：熵塌缩，裁剪上限太紧。看策略熵；修法是 clip-higher、调低学习率。", "突然崩、KL 飙升：训推不一致或数据太旧，是偏移上限的问题。修法是 TIS、限制滞后、降低学习率。", "优势噪声大：组内分数挤在一起，是信号下限的问题。修法是剔除标准差过小的组，细化评分维度。"], "n": "最后一站：记忆、Infra 和自进化。", "b": ["GRPO 的几个坑", "让链路跑得久、跑得快、越跑越好"]}, {"s": ["最后一站：记忆、Infra 和自进化。", "Memory：历史每轮都在变长，会超出上下文窗口。做法是截掉早期工具原文、压缩成摘要、写入外部记忆再检索。注意训练时要用和采样时同一份压缩后的上下文。", "Infra：多轮采样是瓶颈。推理和训练分开部署，异步采样，按组调度，限制滞后，用 TIS 修正，工具调用做并发和缓存。", "自进化：评估里失败的工单自动归因。缺工具就补工具，规则漏判就改规则，太难就生成简单变体放进课程，下一轮训练自动用上。", "回到开头的三个问题：范式是从 token 级文本到 action 级操作；链路是六步；调优是守住三个不变量。"], "n": "最后，把整条算法演进链串起来。", "b": ["训练翻车排查表", "一条演进链"]}, {"s": ["最后一页，把整条演进链串起来。每一代只换了一个零件。", "第一代 REINFORCE：»R 乘以 log π 的梯度«，好回答往上推。问题是信号糊、方差大。", "第二代，加基线：»括号 R 减 b，乘以 log π 的梯度«，只推比预期好的。问题是 b 怎么定。", "第三代 Actor-Critic：b 等于 V，训练一个 Critic 来估。问题是一步可能迈太大。", "第四代 PPO：加上裁剪，把概率比夹在一减 ε 到一加 ε 之间。问题是 Critic 又大又难训。", "第五代 GRPO：b 等于组均值，同一道题的 G 个回答互相比，扔掉 Critic，KL 移进目标函数。", "再往前一步是 Agentic RL：回答换成多轮轨迹，环境那一项求梯度时自动消失，工程上要加掩码和 TIS。", "记住四句话。第一，一切都是优势乘以 log 概率的梯度，区别只在优势怎么算。第二，PPO 的贡献是刹车，GRPO 完整保留了它。第三，GRPO 的贡献是用同组回答当基线，省掉 Critic，特别适合答案可以验证的 RLVR 任务。第四，Agentic RL 把回答换成轨迹，推导照旧，只是要屏蔽工具返回的 token，并修正训推不一致。谢谢。"], "n": "", "b": ["让链路跑得久、跑得快、越跑越好", "符号速查表 Notation"]}, {"s": ["这是附录：全部符号的速查表，包括最后一章 Agentic RL 的新符号。每一行写着这个符号的英文术语、中文意思，以及它在贯穿全程的笔盒题里取什么值。看到不认识的符号，按 G 跳到这一页查。"], "n": "", "b": ["一条演进链", ""]}];
 </script>
 <script>
 {
