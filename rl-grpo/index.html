@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从强化学习到 GRPO：一步步讲清楚</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mut:light-dark(#5a6170,#9ba3b3);
+--rule:light-dark(#dde2ea,#2a313c);--acc:light-dark(#c1121f,#ff6b6b);--pr:light-dark(#0b4f8a,#79b6ff);
+--ok:light-dark(#1a7f4b,#5fd08f);--okt:light-dark(#1a7f4b14,#5fd08f22);
+--acct:light-dark(#c1121f12,#ff6b6b1f);--prt:light-dark(#0b4f8a10,#79b6ff1a);--card:light-dark(#fbfcfd,#151a21)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.5 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0 0 52px 0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;cursor:pointer}
+.slide{position:absolute;inset:0;padding:28px 44px 20px;display:none;flex-direction:column}
+.slide.act{display:flex}
+.hd{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.sec{font-size:15px;font-weight:600;color:var(--pr);white-space:nowrap}
+.E .sec{color:var(--acc)}
+h1{font-size:52px;line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:30px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:24px;min-height:0;margin-top:12px}
+.body.full{grid-template-columns:minmax(0,1fr)}
+.deriv{overflow-y:auto;padding-right:6px;scrollbar-width:thin}
+.ln{position:relative;padding:3px 70px 5px 14px;border-radius:8px;margin:2px 0;transition:background .25s}
+.ln .via{font-size:15px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ln .via b{font-weight:500;color:var(--mut)}
+.ln .tag{position:absolute;right:10px;top:22px;font-size:18px;color:var(--pr);font-weight:600;white-space:nowrap}
+.ln.cur{background:var(--acct)}
+.ln.cur .tag{color:var(--acc)}
+.ln.box{border:1.5px solid var(--acc)}
+.chip{font-size:13px;padding:0 7px;border-radius:12px;background:var(--prt);color:var(--pr);font-weight:600;white-space:nowrap}
+.ln.cur .chip{background:var(--acc);color:#fff}
+.note{font-size:17px;color:var(--mut);padding:4px 14px}
+.note strong{color:var(--ink);font-weight:600}
+.say{font-size:19px;padding:8px 14px;margin:6px 0;border-radius:8px;background:var(--prt)}
+.E .say{background:var(--acct)}
+.say.ok{background:var(--okt)}
+.rail{border-left:1px solid var(--rule);padding-left:16px;overflow-y:auto;scrollbar-width:thin}
+.rail .rh{font-size:14px;color:var(--mut);margin-bottom:8px}
+.card{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:6px 10px 7px;margin-bottom:8px;opacity:.45;transition:all .25s;font-size:14px}
+.card.seen{opacity:1}
+.card.use{opacity:1;border-color:var(--acc);box-shadow:0 0 0 2px var(--acct);background:var(--acct)}
+.card .no{color:var(--pr);font-weight:600}
+.card.use .no{color:var(--acc)}
+.card .src{float:right;color:var(--mut);font-size:12px}
+.card .ct{margin-top:3px;font-size:15px;overflow-x:auto;overflow-y:hidden}
+.ann{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s,opacity .3s,margin .3s;border-left:2px solid var(--acc);padding-left:12px;margin-left:4px}
+.ln.cur .ann,body.allann .ann{max-height:1400px;opacity:1;margin:4px 0 6px 4px}
+body.allann .ln:not(.cur) .ann{border-left-color:var(--rule)}
+.ann .how{font-size:15.5px;line-height:1.5;margin:0 0 4px}
+.ann .how b,.ann .sh{font-weight:700;color:var(--acc);font-size:13.5px}
+.ann .why b{color:var(--pr)}
+.ann .sy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;font-size:15px;line-height:1.4}
+.ann .sy div{display:flex;gap:8px;align-items:baseline}
+.ann .sy .t{flex:none;color:var(--pr);min-width:44px}
+.ann .sy .d{color:var(--mut)}
+.ann .sy div.key{background:var(--hlc);border-radius:4px;padding:0 4px}
+.ann .sy div.key .t{color:var(--acc);font-weight:700}.ann .sy div.key .d{color:var(--ink)}
+.ann .ex{background:var(--okt);border-radius:6px;padding:4px 8px}.ann .ex b{color:var(--ok)!important}
+.ann .sy{grid-template-columns:minmax(0,1fr)!important}
+/* figures */
+.fig2 text,svg.pic text{font:14px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--mut)}
+.fig2 .lbl,svg.pic .lbl{font-size:15px;fill:var(--ink)}
+svg.pic .big{font-size:20px;font-weight:700;fill:var(--ink)}
+svg.pic .acc{fill:var(--acc)}svg.pic .pr{fill:var(--pr)}svg.pic .ok{fill:var(--ok)}
+.draw{stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.3s ease-out}
+.draw.on{stroke-dashoffset:0}
+.grow{transform-box:fill-box;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.grow.hid{transform:scaleY(0)}
+.growx{transform-box:fill-box;transform-origin:0% 50%;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.growx.hid{transform:scaleX(0)}
+.mv{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.mv.on{transform:translate(var(--tx),var(--ty))}
+.fade{transition:opacity .5s}.fade.on{opacity:.15}
+.hot{transition:stroke .4s,fill .4s,stroke-width .4s}
+.hot.on{stroke:var(--acc)!important;stroke-width:3!important;fill:var(--acct)!important}
+.slide.act .bit{animation:pop .45s var(--d) both}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.railfig{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-bottom:12px;background:var(--card);font-size:14px}
+.railfig>svg{display:block;width:100%;height:auto}
+.railfig .cap{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.45}
+.railfig .ttl{font-size:13px;font-weight:700;color:var(--pr);margin-bottom:4px}
+.bars{margin:6px 0}
+.bar{display:grid;grid-template-columns:200px minmax(0,1fr) 60px;align-items:center;gap:10px;font-size:16px;margin:5px 0}
+.railfig .bar{grid-template-columns:72px minmax(0,1fr) 44px;font-size:13.5px;gap:6px;margin:4px 0}
+.bar .tr{height:16px;background:var(--rule);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--pr)}
+.bar.good .tr i{background:var(--ok)}
+.bars .tr i{width:0!important;transition:width 1s cubic-bezier(.3,.7,.2,1)}
+.bars:not(.hid) .tr i{width:var(--w)!important}
+.bars.on .tr i{width:var(--w2,var(--w))!important}
+.bars .v2{display:none}.bars.on .v1{display:none}.bars.on .v2{display:inline}
+/* tables */
+.tbl{border-collapse:collapse;width:100%;font-size:16.5px}
+.tbl th{font-weight:600;color:var(--mut);font-size:14px;text-align:left;padding:5px 10px;border-bottom:1.5px solid var(--rule);background:var(--card)}
+.tbl td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.tbl td.n{font-variant-numeric:tabular-nums;text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tbl th.n{text-align:right}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--acc);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0}
+.stat{border:1px solid var(--rule);border-radius:10px;padding:7px 14px;background:var(--card)}
+.stat .k{font-size:13px;color:var(--mut);font-weight:600}
+.stat .v{font-size:26px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
+.stat .c{font-size:14px;color:var(--mut)}
+.q{border-left:4px solid var(--pr);background:var(--prt);padding:6px 14px;border-radius:0 8px 8px 0;font-size:18px;margin-top:4px}
+.toks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.tok{border:1px solid var(--rule);background:var(--card);border-radius:6px;padding:3px 10px;text-align:center;font-size:16px;line-height:1.3}
+.tok small{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--mut);font-size:13px}
+.plus{color:var(--mut)}
+.tbl.gl{font-size:14px}.tbl.gl td{padding:3px 8px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.blk{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--card);position:relative}
+.blk .no{font-size:14px;color:var(--pr);font-weight:700}
+.blk.e{border-color:var(--acc);background:var(--acct)}
+.blk.e .no{color:var(--acc)}
+.blk h3{margin:2px 0 6px;font-size:20px;font-weight:700}
+.blk p{margin:0;font-size:15.5px;color:var(--mut);line-height:1.5}
+.cards4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:10px}
+.cards4 .blk h3{font-size:19px}
+.cards4 .fix{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule);font-size:15.5px;color:var(--ink)}
+.cards4 .fix b{color:var(--ok)}
+.sub{font-size:22px;color:var(--mut);margin-top:16px}
+.keys{margin-top:auto;font-size:16px;color:var(--mut);border-top:1px solid var(--rule);padding-top:12px;line-height:1.8}
+.keys kbd{border:1px solid var(--rule);border-radius:5px;padding:0 7px;background:var(--card);font-family:inherit;font-size:14px;color:var(--ink)}
+.row{display:flex;gap:22px;align-items:flex-start}
+.row>.deriv{flex:1}
+/* presenter */
+#pv{display:none}
+body.presenter #view{right:var(--pvw,38%)}
+body.presenter #pv{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:52px;width:var(--pvw,38%);border-left:1px solid var(--rule);background:var(--card);z-index:5}
+#pvdrag{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:7;display:flex;align-items:center;justify-content:center}
+#pvdrag::after{content:"";width:4px;height:56px;border-radius:3px;background:var(--rule);transition:background .2s}
+#pvdrag:hover::after,body.pvdragging #pvdrag::after{background:var(--acc)}
+body.pvdragging{cursor:col-resize;user-select:none}
+body.pvdragging #view{pointer-events:none}
+svg [data-only]{opacity:0;transition:opacity .35s}svg [data-only].on{opacity:1}
+:root{--hlc:light-dark(#ffe17a,#6b5200)}
+mark.hi{color:inherit;background:linear-gradient(transparent 50%,var(--hlc) 50%) no-repeat 0 0/0% 100%;transition:background-size .7s ease-out .2s;padding:0 1px;border-radius:2px}
+mark.hi.on{background-size:100% 100%}
+#scr mark{color:inherit;background:var(--hlc);border-radius:3px;padding:0 2px}
+#scr .st:not(.now) mark{background:color-mix(in srgb,var(--hlc) 55%,transparent)}
+#pvh{padding:12px 18px 10px;border-bottom:1px solid var(--rule);font-size:15px;color:var(--mut)}
+#pvh b{display:block;color:var(--ink);font-size:18px;font-weight:700;margin-top:2px}
+#scr{flex:1;overflow-y:auto;padding:10px 14px 40vh;scroll-behavior:smooth}
+#scr .st{padding:9px 12px;border-radius:8px;margin:5px 0;font-size:17px;line-height:1.7;opacity:.5;transition:opacity .2s,background .2s}
+#scr .st .kk{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
+#scr .st.now{opacity:1;background:var(--acct);box-shadow:inset 3px 0 0 var(--acc)}
+#scr .st.now .kk{color:var(--acc)}
+#scr .st.done{opacity:.72}
+.read{display:block;margin:6px 0;padding:4px 10px;border-left:3px solid var(--pr);background:var(--prt);color:var(--pr);border-radius:0 6px 6px 0}
+.read::before{content:"读法：";font-weight:700}
+#scr .tr{margin:12px 0 0;padding:9px 12px;border:1.5px dashed var(--acc);border-radius:8px;font-size:16.5px}
+#scr .tr::before{content:"过渡 → 下一页";display:block;font-size:12.5px;font-weight:700;color:var(--acc)}
+#pvmsg{font-size:13.5px;color:var(--acc);padding:0 16px}
+body.audience #hud,body.audience #pv,body.audience #notes,body.audience #toc{display:none!important}
+body.audience #view{inset:0}
+#toc{display:none;position:fixed;left:12px;bottom:60px;width:min(500px,92vw);max-height:72vh;overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px;z-index:9;box-shadow:0 10px 30px #0003;font-size:15px}
+#toc.show{display:block}
+#toc button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:6px;padding:3px 8px}
+#toc button:hover{background:var(--prt)}
+#toc .tch{font-weight:700;color:var(--pr);margin-top:4px;display:flex;gap:8px;align-items:center}
+#toc .tch .tk{font-size:12px;min-width:20px;height:20px;border:1px solid var(--rule);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);font-weight:500}
+#toc .tsl{padding-left:36px;color:var(--mut);font-size:14px}
+#toc .tch.now{color:var(--acc)}#toc .tsl.now{color:var(--acc);font-weight:700;background:var(--acct)}
+#prog{cursor:pointer}#prog i{cursor:pointer}#prog i.cs{margin-left:3px}
+[data-jump]{cursor:pointer}[data-jump]:hover{outline:2px solid var(--pr);outline-offset:2px}
+.bridge{display:flex;justify-content:space-between;gap:16px;font-size:13.5px;color:var(--mut);border-top:1px solid var(--rule);padding-top:6px;margin-top:8px}
+.bridge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bridge b{font-weight:700;color:var(--pr)}.E .bridge b{color:var(--acc)}
+.hid{visibility:hidden;opacity:0}
+[data-s]{transition:opacity .3s}
+.grow[data-s],.growx[data-s]{transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .3s}
+mjx-container[display="true"]{margin:2px 0 !important}
+mjx-container{color:inherit}
+#hud{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;border-top:1px solid var(--rule);font-size:15px;background:var(--bg)}
+#hud button{font:inherit;min-width:44px;height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+#hud button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#prog{flex:1;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;display:flex}
+#prog i{display:block;height:100%}
+#ctr{white-space:nowrap;color:var(--mut)}
+#notes{position:fixed;left:0;right:0;bottom:52px;max-height:32vh;overflow:auto;padding:12px 18px;background:var(--card);border-top:1px solid var(--rule);font-size:17px;display:none}
+#notes.show{display:block}
+aside.notes{display:none}
+@media(max-width:700px){#hud .opt{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="view"><div id="stage">
+
+<!-- 0 标题 -->
+<section class="slide" id="start" data-chap="开场" data-plan="40">
+  <div class="body full" style="align-content:center">
+    <div style="display:flex;flex-direction:column;justify-content:center;height:100%">
+      <div class="sec" style="font-size:18px">强化学习入门 · 写给零基础的你</div>
+      <h1 style="margin-top:14px">从强化学习到 GRPO<br>一步步把公式讲清楚</h1>
+      <div class="sub">REINFORCE → 基线 → Actor-Critic → PPO → <b style="color:var(--acc)">GRPO</b></div>
+      <div class="keys">
+        <kbd>→</kbd> / 点击：下一步　<kbd>←</kbd>：上一步　<kbd>P</kbd>：打开逐步讲解稿（每次点击对应一段讲解）<br>
+        <kbd>A</kbd>：展开所有公式注解　<kbd>G</kbd>：章节目录　<kbd>1</kbd>–<kbd>7</kbd>：跳到第几章（第 7 章是符号速查表）
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 路线图 -->
+<section class="slide" data-plan="50">
+  <div class="hd"><span class="sec">开场</span><h2>路线图：每一步都在解决上一步留下的问题</h2></div>
+  <div class="body full"><div>
+    <div class="chain">
+      <div class="blk" data-s="1" data-jump="basics"><div class="no">① 基础</div><h3>强化学习是什么</h3><p>智能体、动作、奖励；放到大模型上，每个 token 就是一个动作。</p></div>
+      <div class="blk" data-s="2" data-jump="pg"><div class="no">② 策略梯度</div><h3>好回答往上推</h3><p>REINFORCE 公式；减去基线；用 Critic 估价值。</p></div>
+      <div class="blk" data-s="3" data-jump="ppo"><div class="no">③ PPO</div><h3>别一步迈太大</h3><p>概率比 + 裁剪（clip）；RLHF 里要同时跑 4 个模型。</p></div>
+      <div class="blk e" data-s="4" data-jump="grpo"><div class="no">④ GRPO · 重点</div><h3>同组回答互相比</h3><p>扔掉 Critic，用组平均当基线；带数字完整算一遍。</p></div>
+      <div class="blk" data-s="5" data-jump="sum"><div class="no">⑤ 总结</div><h3>一条演进链</h3><p>每一代改了哪一个零件。</p></div>
+    </div>
+    <div class="say" data-s="5" style="margin-top:22px">贯穿全程的一句话：<b>强化学习 = 让模型多做“得分高于预期”的事，少做“得分低于预期”的事。</b>所有算法的区别，主要在于“预期”怎么算、一步走多远。</div>
+    <div class="note" data-s="5">提示：点击上面任意一块，可以直接跳到那一章。</div>
+  </div></div>
+</section>
+
+<!-- 2 RL 基础 -->
+<section class="slide" id="basics" data-chap="强化学习基础" data-plan="70">
+  <div class="hd"><span class="sec">强化学习基础 · 1 / 3</span><h2>强化学习：在试错中学习</h2></div>
+  <div class="body full"><div class="row">
+    <div class="deriv">
+      <div class="say" data-s="1"><b>智能体（Agent）</b>：做决定的一方。比如学下棋的程序，或者正在写答案的大模型。</div>
+      <div class="say" data-s="2"><b>动作 \(a_t\)</b>：在第 \(t\) 步做的选择。它由<b>策略</b> \(\pi\) 决定：看到当前状态，给每个动作一个概率。</div>
+      <div class="say" data-s="3"><b>环境</b>回给两样东西：新的<b>状态</b> \(s_{t+1}\) 和一个<b>奖励</b> \(r_t\)（一个数字，越大越好）。</div>
+      <div class="say ok" data-s="4"><b>目标</b>：调整策略，让<b>累计奖励</b>尽量大。没有人告诉它“标准答案”，它只能靠奖励信号自己摸索。</div>
+      <div class="note" data-s="4">放到贯穿全程的<strong>笔盒题</strong>里：智能体 = 大模型；动作 = 写下一个 token；环境 = 题目 + 判题程序；奖励 = 最后答案是不是 28（对 1，错 0）。</div>
+    </div>
+    <svg class="pic" viewBox="0 0 480 320" width="480" height="320">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker></defs>
+      <g data-s="1"><rect x="20" y="115" width="150" height="90" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="95" y="155" text-anchor="middle" class="big">智能体</text><text x="95" y="182" text-anchor="middle">策略 π</text></g>
+      <g data-s="2"><rect x="310" y="115" width="150" height="90" rx="12" fill="var(--card)" stroke="var(--mut)" stroke-width="2"/><text x="385" y="155" text-anchor="middle" class="big">环境</text><text x="385" y="182" text-anchor="middle">世界 / 打分器</text></g>
+      <path class="draw" data-on="2" pathLength="1000" d="M170 130 C230 40 250 40 308 130" fill="none" stroke="var(--acc)" stroke-width="3" marker-end="url(#ah)"/>
+      <text data-s="2" x="240" y="48" text-anchor="middle" class="lbl acc">动作 aₜ</text>
+      <path class="draw" data-on="3" pathLength="1000" d="M310 190 C250 285 230 285 172 190" fill="none" stroke="var(--pr)" stroke-width="3" marker-end="url(#ahb)"/>
+      <text data-s="3" x="240" y="300" text-anchor="middle" class="lbl pr">新状态 sₜ₊₁ ，奖励 rₜ</text>
+      <text data-s="4" x="240" y="168" text-anchor="middle" class="lbl ok">循环往复</text>
+    </svg>
+  </div></div>
+</section>
+
+<!-- 3 LLM 映射 -->
+<section class="slide" data-plan="70">
+  <div class="hd"><span class="sec">强化学习基础 · 2 / 3</span><h2>放到大模型上：每写一个 token，就是做一个动作</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="q">题目 \(x\)：小明有 3 盒笔，每盒 12 支，送出 8 支后还剩几支？</div>
+    <div class="toks bit" style="--d:.1s">
+      <span class="tok">3×12</span><span class="tok">=36</span><span class="tok">，36−8</span><span class="tok">=28</span><span class="tok">，答案</span><span class="tok" style="border-color:var(--acc);color:var(--acc)">？下一个 token</span>
+    </div>
+    <table class="tbl" style="margin-top:8px">
+      <tr><th style="width:190px">强化学习里的概念</th><th>在大模型里是什么</th><th style="width:260px">符号</th></tr>
+      <tr data-s="1"><td><b>状态</b></td><td>题目 + 已经写出来的所有 token</td><td>\(s_t=(x,\,y_{\lt t})\)</td></tr>
+      <tr data-s="2"><td><b>动作</b></td><td>下一个要写的 token（从几万个词里挑一个）</td><td>\(a_t=y_t\)</td></tr>
+      <tr data-s="3"><td><b>策略</b></td><td>大模型本身：给每个候选 token 一个概率；\(\theta\) 是模型参数</td><td>\(\pi_\theta(y_t\mid x,y_{\lt t})\)</td></tr>
+      <tr data-s="4"><td><b>奖励</b></td><td>整段回答写完后打一个分。RLVR：程序判对错，对 = 1，错 = 0</td><td>\(R(x,y)\in\{0,1\}\)</td></tr>
+    </table>
+    <div class="say" data-s="4">注意：奖励通常<b>只在最后给一次</b>，中间每个 token 写得好不好，没人直接告诉模型。这个特点后面会反复出现。</div>
+  </div></div>
+</section>
+
+<!-- 4 目标 -->
+<section class="slide" data-plan="80">
+  <div class="hd"><span class="sec">强化学习基础 · 3 / 3</span><h2>目标：让“期望奖励”尽量大</h2></div>
+  <div class="body" data-rail="">
+    <div class="railfig"><div class="ttl">小例子：3 个 token 的回答</div>
+      <table class="tbl" style="font-size:14px"><tr><th>token</th><th class="n">概率</th><th class="n">log 概率</th></tr>
+      <tr><td>3×12</td><td class="n">0.9</td><td class="n" data-s="2">−0.11</td></tr>
+      <tr><td>=36</td><td class="n">0.8</td><td class="n" data-s="2">−0.22</td></tr>
+      <tr><td>…=28</td><td class="n">0.5</td><td class="n" data-s="2">−0.69</td></tr></table>
+      <div class="cap" data-s="1">相乘：0.9 × 0.8 × 0.5 = <b>0.36</b></div>
+      <div class="cap" data-s="2">相加：−0.11 − 0.22 − 0.69 = <b>−1.02</b>，而 e<sup>−1.02</sup> ≈ 0.36，两种算法一致。</div>
+      <div class="cap" data-s="3">如果这个回答答对（R = 1），它对期望奖励的贡献就是 0.36 × 1。</div>
+    </div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="1" data-ex="笔盒题的回答 A 简化成 3 个 token：“3×12”“=36”“…=28”，模型选中它们的概率是 0.9、0.8、0.5，所以 \(\pi_\theta(y\mid x)=0.9\times0.8\times0.5=0.36\)。" data-via="整段回答的概率 = 每一步概率连乘" data-why="模型是一个 token 一个 token 往外写的，所以一整段回答出现的概率，就是每一步选中那个 token 的概率乘起来。" data-how="链式法则：\(P(y_1,y_2,y_3)=P(y_1)\,P(y_2\mid y_1)\,P(y_3\mid y_1,y_2)\)。这里每一项都由模型 \(\pi_\theta\) 给出。" data-sym="!\pi_\theta::策略，也就是大模型本身：输入条件，输出每个 token 的概率;; !\prod_{t=1}^{T}::连乘：把 \(t=1,2,\dots,T\) 的每一项乘起来;; \theta::模型的全部参数（几十亿个数字），训练改的就是它;; x::题目（prompt）;; y::模型写出的一整段回答 \(y=(y_1,\dots,y_T)\);; \mid::竖线读作“在……条件下”，右边是已知条件;; y_t::回答里的第 \(t\) 个 token;; y_{\lt t}::第 \(t\) 个之前已经写出的所有 token;; t::token 的位置编号;; T::回答的总长度（token 个数）">\[ \pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big) \]</div>
+      <div class="ln" data-s="2" data-eq="2" data-ex="同一个回答：\(\log0.9+\log0.8+\log0.5=-0.11-0.22-0.69=-1.02\)，而 \(e^{-1.02}\approx0.36\)，和 (1) 一致。" data-uses="1" data-via="两边取 log：连乘变连加" data-why="很多个小于 1 的数连乘会小到电脑存不下；取 log 后变成加法，数值稳定，求导也方便。后面所有公式都用 log 概率。" data-how="\(\log(ab)=\log a+\log b\)。概率在 0 到 1 之间，所以 log 概率都是负数，越接近 0 表示概率越大。" data-sym="!\log::自然对数（以 \(e\) 为底）；把乘法变成加法;; !\sum_{t=1}^{T}::连加：把 \(t=1\) 到 \(T\) 的每一项加起来;; \log\pi_\theta(y\mid x)::整段回答的 log 概率;; \log\pi_\theta(y_t\mid x,y_{\lt t})::单个 token 的 log 概率，是负数，越接近 0 概率越大;; y_t::第 \(t\) 个 token;; T::回答长度">\[ \log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta\big(y_t\mid x,\,y_{\lt t}\big) \]</div>
+      <div class="ln box" data-s="3" data-eq="3" data-ex="假设题库里只有笔盒题，模型可能写出 3 个回答：A 答对（概率 0.3），B、C 答错（概率 0.4、0.3）。\(J=0.3\times1+0.4\times0+0.3\times0=0.3\)，也就是平均有 30% 的机会答对。" data-via="我们要最大化的目标" data-why="这就是整套强化学习要优化的东西：随机抽一道题，让模型自己写一个回答，平均能拿多少分。" data-how="\(\mathbb E\) 是“平均”。先从题库 \(\mathcal D\) 抽题 \(x\)，再按模型的概率 \(\pi_\theta\) 抽一个回答 \(y\)，算奖励，然后对所有可能情况取平均。改变 \(\theta\) 就改变了每个回答被抽中的概率，从而改变平均分。" data-sym="!J(\theta)::目标函数：在参数 \(\theta\) 下模型的平均得分，越大越好;; !\mathbb E::期望，即按概率加权的平均值;; x\sim\mathcal D::从题库 \(\mathcal D\) 里随机抽一道题 \(x\);; y\sim\pi_\theta(\cdot\mid x)::让模型针对 \(x\) 按自己的概率写出一个回答 \(y\);; \sim::读作“服从 / 从……中抽样”;; \cdot::占位符，代表“任意一个回答”;; \mathcal D::题库（训练数据分布）;; R(x,y)::奖励：回答 \(y\) 在题目 \(x\) 上的得分">\[ J(\theta)=\mathbb E_{x\sim\mathcal D,\;y\sim\pi_\theta(\cdot\mid x)}\big[R(x,y)\big] \]</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 策略梯度 -->
+<section class="slide" id="pg" data-chap="策略梯度" data-plan="90">
+  <div class="hd"><span class="sec">策略梯度 · 1 / 3</span><h2>策略梯度：把好回答的概率往上推</h2></div>
+  <div class="body" data-rail="3">
+    <div class="railfig"><div class="ttl">更新前后：3 个回答的概率</div>
+      <div class="bars" data-on="4">
+        <div class="bar good"><span>A 答对 R=1</span><span class="tr"><i style="--w:30%;--w2:52%"></i></span><span><span class="v1">0.30</span><span class="v2">0.52</span></span></div>
+        <div class="bar"><span>B 答错 R=0</span><span class="tr"><i style="--w:40%;--w2:28%"></i></span><span><span class="v1">0.40</span><span class="v2">0.28</span></span></div>
+        <div class="bar"><span>C 答错 R=0</span><span class="tr"><i style="--w:30%;--w2:20%"></i></span><span><span class="v1">0.30</span><span class="v2">0.20</span></span></div>
+      </div>
+      <div class="cap">第 4 步后：只有 R=1 的 A 被推高；概率总和是 1，其他回答自然变小。</div>
+    </div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="4" data-ex="B、C 的 \(R=0\)，这两项乘完是 0，只剩 A：\(\nabla_\theta J=\nabla_\theta\pi_\theta(A\mid x)\times1\)。想提高平均分，就要提高答对的 A 的概率。" data-uses="3" data-via="固定一道题 \(x\)，对 \(\theta\) 求梯度" data-why="梯度告诉我们：参数往哪个方向改，平均分涨得最快。" data-how="期望就是“概率 × 得分”对所有回答求和。得分 \(R\) 不依赖 \(\theta\)，只有概率 \(\pi_\theta\) 依赖 \(\theta\)。" data-sym="!\nabla_\theta::梯度：对 \(\theta\) 的每个分量求导，指向让函数增长最快的方向;; !\sum_{y}::对所有可能的回答求和（实际有天文数字那么多）;; J::目标函数（平均得分）;; \pi_\theta(y\mid x)::回答 \(y\) 被写出来的概率;; R(y)::回答 \(y\) 的得分（题目 \(x\) 固定，所以省略不写）;; x::固定的一道题">\[ \nabla_\theta J=\nabla_\theta\sum_{y}\pi_\theta(y\mid x)\,R(y)=\sum_{y}\nabla_\theta\pi_\theta(y\mid x)\,R(y) \]</div>
+      <div class="ln" data-s="2" data-eq="5" data-ex="A 那一项变成 \(0.3\times\nabla_\theta\log\pi_\theta(A\mid x)\times1\)：权重 0.3 是 A 现在被写出来的概率。" data-uses="4" data-via="log 求导技巧：\(\nabla\pi=\pi\,\nabla\log\pi\)" data-why="把式子凑回“概率 × 某个东西”的形状，这样就能用采样来估计，不用真的去枚举所有回答。" data-how="因为 \(\nabla\log\pi=\dfrac{\nabla\pi}{\pi}\)，两边乘 \(\pi\) 就得到 \(\nabla\pi=\pi\,\nabla\log\pi\)。代入 (4) 即可。" data-sym="!\nabla_\theta\log\pi_\theta(y\mid x)::“得分函数”：参数往这个方向改，回答 \(y\) 的概率会变大;; \pi_\theta(y\mid x)::回答 \(y\) 的概率，在这里充当求和的权重;; R(y)::回答的得分;; \sum_y::对所有回答求和;; \nabla_\theta J::目标对参数的梯度">\[ \nabla_\theta J=\sum_{y}\pi_\theta(y\mid x)\;\nabla_\theta\log\pi_\theta(y\mid x)\;R(y) \]</div>
+      <div class="ln box" data-s="3" data-eq="6" data-ex="让模型写一个回答：30% 的情况写出 A，得到 \(1\times\nabla\log\pi_\theta(A)\)；70% 的情况写出 B 或 C，得到 0。平均下来和 (5) 一样。" data-uses="5" data-via="“概率 × …”求和，就是期望" data-why="这就是 REINFORCE（策略梯度）公式。一句话：沿着“让这个回答更可能出现”的方向走，步子大小由它的得分决定。" data-how="\(\sum_y\pi_\theta(y\mid x)\,f(y)=\mathbb E_{y\sim\pi_\theta}[f(y)]\)，这里 \(f(y)=R(y)\,\nabla_\theta\log\pi_\theta(y\mid x)\)。" data-sym="!\mathbb E_{y\sim\pi_\theta}::让模型自己写回答 \(y\)，再取平均;; !R(y)\,\nabla_\theta\log\pi_\theta::得分 × 推高方向：得分决定推多少，梯度决定往哪推;; \nabla_\theta J::目标对参数的梯度;; R(y)::得分;; \pi_\theta(y\mid x)::回答的概率">\[ \nabla_\theta J=\mathbb E_{y\sim\pi_\theta}\Big[\,R(y)\;\nabla_\theta\log\pi_\theta(y\mid x)\Big] \]</div>
+      <div class="ln" data-s="4" data-eq="7" data-ex="采 \(N=4\) 个：A、B、A、C。\(\nabla J\approx\frac14\big(\nabla\log\pi(A)+0+\nabla\log\pi(A)+0\big)=\frac12\nabla\log\pi(A)\)：只推高 A。" data-uses="6" data-via="实际做法：采 \(N\) 个回答，取平均" data-why="期望没法精确算（回答有天文数字那么多），就让模型写 \(N\) 个回答，用平均值来近似。" data-how="R=0 的回答这一项为 0，对梯度没有贡献；R=1 的回答，它的 log 概率被往上推。" data-sym="!\approx::约等于：用有限个样本近似期望;; !\frac1N\sum_{i=1}^{N}::对 \(N\) 个样本求平均;; N::采样的回答个数;; i::样本编号，从 1 到 \(N\);; y_i::第 \(i\) 个采样出来的回答;; R(y_i)::第 \(i\) 个回答的得分;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高第 \(i\) 个回答概率的方向">\[ \nabla_\theta J\approx\frac1N\sum_{i=1}^{N}R(y_i)\,\nabla_\theta\log\pi_\theta(y_i\mid x) \]</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 基线 -->
+<section class="slide" data-plan="90">
+  <div class="hd"><span class="sec">策略梯度 · 2 / 3</span><h2>问题：分数全是正的怎么办？→ 减去一个基线</h2></div>
+  <div class="body" data-rail="7">
+    <div class="railfig"><div class="ttl">笔盒题 3 个回答（0–10 分）：B 8、C 9、A 10</div>
+      <svg class="pic" viewBox="0 0 290 170">
+        <line x1="10" y1="120" x2="140" y2="120" stroke="var(--mut)"/>
+        <text x="75" y="160" text-anchor="middle">原始奖励 R</text>
+        <rect class="grow" x="20" y="56" width="26" height="64" fill="var(--pr)"/><rect class="grow" x="60" y="48" width="26" height="72" fill="var(--pr)"/><rect class="grow" x="100" y="40" width="26" height="80" fill="var(--pr)"/>
+        <text x="33" y="138" text-anchor="middle">8</text><text x="73" y="138" text-anchor="middle">9</text><text x="113" y="138" text-anchor="middle">10</text>
+        <g data-s="4">
+          <line x1="150" y1="85" x2="285" y2="85" stroke="var(--mut)"/>
+          <text x="218" y="160" text-anchor="middle">减去 b = 9 之后</text>
+          <rect class="grow" x="160" y="85" width="26" height="30" fill="var(--acc)" style="transform-origin:50% 0%"/>
+          <rect x="200" y="84" width="26" height="2" fill="var(--mut)"/>
+          <rect class="grow" x="240" y="55" width="26" height="30" fill="var(--ok)"/>
+          <text x="173" y="132" text-anchor="middle" class="acc">−1</text><text x="213" y="78" text-anchor="middle">0</text><text x="253" y="48" text-anchor="middle" class="ok">+1</text>
+        </g>
+      </svg>
+      <div class="cap">左：3 个都被往上推，只是力度不同。右（第 4 步）：低于平均的被压低，高于平均的被推高，方向一目了然。</div>
+    </div>
+    <div class="deriv">
+      <div class="say" data-s="1">按 (7)，只要 \(R\gt 0\)，回答就会被往上推。如果三个回答得 8、9、10 分，<b>三个全都被推高</b>，只是 10 分的推得多一点。信号很“糊”，要采很多样本才能分清谁好谁坏，这就是<b>方差大</b>。</div>
+      <div class="ln" data-s="2" data-eq="8" data-ex="换成 0–10 分的奖励模型给笔盒题打分：A（全对）10 分，C（思路对、算错一步）9 分，B（顺序错）8 分。取 \(b=9\)，三项的系数变成 \(+1,\ 0,\ -1\)。" data-sym="!b::基线（baseline）：一个“预期得分”，不能依赖于具体回答;; !R(y_i)-b::比预期好多少：正数推高，负数压低;; N::样本数;; y_i::第 \(i\) 个回答;; \nabla_\theta\log\pi_\theta(y_i\mid x)::推高 \(y_i\) 概率的方向" data-uses="7" data-via="把 \(R\) 换成 \(R-b\)" data-why="减掉一个“预期分数” \(b\) 后，比预期好的回答 \(R-b\gt 0\) 被推高，比预期差的 \(R-b\lt 0\) 被压低。方向更明确，学得更快更稳。" data-how="只要 \(b\) 不依赖于具体回答 \(y\)，减掉它<b>不会改变梯度的期望</b>：因为 \(\mathbb E_{y\sim\pi_\theta}[\nabla_\theta\log\pi_\theta(y)]=\sum_y\nabla_\theta\pi_\theta(y)=\nabla_\theta 1=0\)。所以这是“免费”的降噪。" data-sym="b::基线（baseline），可以理解为“预期得分”">\[ \nabla_\theta J\approx\frac1N\sum_{i=1}^{N}\big(R(y_i)-b\big)\,\nabla_\theta\log\pi_\theta(y_i\mid x) \]</div>
+      <div class="ln box" data-s="3" data-eq="9" data-ex="\(A_A=10-9=+1\)，\(A_C=9-9=0\)，\(A_B=8-9=-1\)：A 推高，C 不动，B 压低。" data-uses="8" data-via="给 \(R-b\) 起个名字：优势" data-why="“优势”是整个课程最重要的概念：这个回答比预期好多少。后面 PPO 和 GRPO 的区别，本质上就是 \(b\) 怎么算。" data-how="\(A\gt 0\)：比预期好，推高；\(A\lt 0\)：比预期差，压低；\(A=0\)：和预期一样，不动。" data-sym="!A_i::优势（advantage）：第 \(i\) 个回答比预期好多少;; R(y_i)::第 \(i\) 个回答的实际得分;; b::基线（预期得分）;; i::回答编号">\[ A_i=R(y_i)-b \]</div>
+      <div class="note" data-s="4">数字检查：取 \(b=\) 平均分 9，优势变成 \(-1,\;0,\;+1\)。<strong>只有 10 分的被推高，8 分的被压低。</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Actor-Critic -->
+<section class="slide" data-plan="100">
+  <div class="hd"><span class="sec">策略梯度 · 3 / 3</span><h2>基线怎么选？用一个模型来估：Actor-Critic</h2></div>
+  <div class="body" data-rail="9">
+    <div class="railfig"><div class="ttl">两个模型分工</div>
+      <svg class="pic" viewBox="0 0 290 150">
+        <rect x="10" y="20" width="120" height="70" rx="10" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/>
+        <text x="70" y="50" text-anchor="middle" class="lbl">Actor 演员</text><text x="70" y="74" text-anchor="middle">策略 π：写答案</text>
+        <g data-s="1"><rect x="160" y="20" width="120" height="70" rx="10" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>
+        <text x="220" y="50" text-anchor="middle" class="lbl">Critic 评论家</text><text x="220" y="74" text-anchor="middle">价值 V：估分</text>
+        <path d="M160 70 L134 70" stroke="var(--acc)" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="145" y="120" text-anchor="middle">Critic 告诉 Actor：这一步比预期好还是差</text></g>
+      </svg>
+      <div class="cap">Critic 通常和 Actor 一样大（比如都是 7B），这一点到 GRPO 会变成关键。</div>
+    </div>
+    <div class="deriv">
+      <div class="say" data-s="1"><b>思路</b>：基线 \(b\) 最好就是“在当前局面下的预期得分”。这个预期分让另一个模型 <b>Critic</b> 来学着估。</div>
+      <div class="ln" data-s="2" data-eq="10" data-ex="\(s_t\) = 笔盒题 + 已写的“3×12=36，”。照这样写下去，最后答对的概率大约 90%，所以 \(V(s_t)\approx0.9\)（\(\gamma=1\)，奖励只有最后的 0 或 1）。" data-via="价值函数：从这一步往后，预计能拿多少分" data-why="它就是每一步的“预期分”，正好拿来当基线。" data-how="对大模型来说，\(s_t\) 是“题目 + 前 \(t\) 个 token”，\(V(s_t)\) 就是“照这样写下去，最后答对的概率大概多少”。" data-sym="!V^\pi(s_t)::状态价值：在状态 \(s_t\) 照策略 \(\pi\) 继续下去，预计总共能拿多少分;; !\gamma::折扣因子（0 到 1），越远的奖励打折越多；大模型里通常取 1;; s_t::第 \(t\) 步的状态（题目 + 已写的 token）;; r_{t+k}::从现在起第 \(k\) 步之后拿到的奖励;; k::往后看的步数;; \gamma^{k}::\(k\) 步之后奖励的折扣系数;; \sum_{k\ge 0}::从 \(k=0\) 一直加到结束;; \mathbb E_\pi::按策略 \(\pi\) 的行为取平均;; \pi::策略">\[ V^\pi(s_t)=\mathbb E_\pi\Big[\sum_{k\ge 0}\gamma^{k}\,r_{t+k}\Big] \]</div>
+      <div class="ln" data-s="3" data-eq="11" data-ex="在 \(s_t\) 下一个 token 写“36−8”：之后答对的概率约 0.95，\(Q=0.95\)，\(A_t=0.95-0.9=+0.05\)；写“36+8”：必错，\(Q=0\)，\(A_t=-0.9\)。" data-uses="9,10" data-via="每一步的优势 = 选了这个动作的价值 − 平均价值" data-why="把 (9) 从“整段回答”细化到“每一个 token”：这个 token 选得比平均好多少。" data-how="\(Q(s_t,a_t)\) 是“在 \(s_t\) 选了动作 \(a_t\) 之后”的预期总分，\(V(s_t)\) 是“在 \(s_t\) 按策略随便选”的预期总分，二者之差就是这个动作的优势。" data-sym="!A_t::第 \(t\) 步（第 \(t\) 个 token）的优势;; !Q(s_t,a_t)::动作价值：在 \(s_t\) 先选动作 \(a_t\)，之后照策略走，预计总分;; V(s_t)::状态价值：在 \(s_t\) 照策略走的预计总分（平均水平）;; a_t::第 \(t\) 步选的动作（写的 token）;; s_t::第 \(t\) 步的状态">\[ A_t=Q(s_t,a_t)-V(s_t) \]</div>
+      <div class="ln" data-s="4" data-eq="12" data-ex="写完“36−8”后：中间这一步没有奖励，\(r_t=0\)；\(\gamma=1\)；新状态价值 0.95。\(\delta_t=0+0.95-0.9=+0.05\)。" data-uses="10,11" data-via="\(Q\) 不好算，用“走一步看看”来近似" data-why="TD 误差：实际走一步后得到的估计，减去走之前的估计。估计变好了，说明这一步选得好。" data-how="\(Q(s_t,a_t)\approx r_t+\gamma V(s_{t+1})\)：当下拿到的奖励 + 下一个状态的预期分。" data-sym="!\delta_t::TD 误差：走一步之后的估计 − 走之前的估计;; r_t::第 \(t\) 步实际拿到的奖励;; \gamma::折扣因子;; V(s_{t+1})::下一个状态的预计总分;; V(s_t)::当前状态的预计总分;; s_{t+1}::做完动作后的新状态">\[ \delta_t=r_t+\gamma\,V(s_{t+1})-V(s_t) \]</div>
+      <div class="ln box" data-s="5" data-eq="13" data-ex="设后面两步的 \(\delta\) 是 \(+0.05,\ +0.03\)，再往后都是 0；\(\gamma=1,\ \lambda=0.95\)：\(\hat A_t=0.05+0.95\times0.03\approx0.078\)。" data-uses="12" data-via="GAE：把多步的 \(\delta\) 加权平均" data-why="PPO 实际用的就是这个优势估计。它完全依赖 Critic 给出的 \(V\)；Critic 估不准，优势就不准。" data-how="只看一步，偏差大；看到底，方差大。\(\lambda\) 在两者之间折中：越远的 \(\delta\) 权重越小。" data-sym="!\hat A_t::第 \(t\) 步优势的估计值（帽子 ^ 表示“估计”）;; !\lambda::GAE 参数（0 到 1）：越大越看重远处，方差越大、偏差越小;; \gamma::折扣因子;; (\gamma\lambda)^{l}::第 \(l\) 步之后的 \(\delta\) 的权重，逐步衰减;; l::往后数的步数;; \delta_{t+l}::第 \(t+l\) 步的 TD 误差，见 (12);; \sum_{l\ge 0}::从 \(l=0\) 加到结束">\[ \hat A_t=\sum_{l\ge 0}(\gamma\lambda)^{l}\,\delta_{t+l} \]</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 PPO 问题 -->
+<section class="slide" id="ppo" data-chap="PPO" data-plan="90">
+  <div class="hd"><span class="sec">PPO · 1 / 3</span><h2>新问题：一步迈太大，模型就崩</h2></div>
+  <div class="body" data-rail="6">
+    <div class="railfig"><div class="ttl">步子太大会掉下悬崖</div>
+      <svg class="pic" viewBox="0 0 290 170">
+        <path d="M10 140 C60 140 90 40 150 35 C175 33 185 40 192 60 L198 150 L280 150" fill="none" stroke="var(--mut)" stroke-width="2.5"/>
+        <text x="20" y="162">参数 θ →</text><text x="150" y="25" text-anchor="middle">得分</text>
+        <circle cx="70" cy="110" r="7" fill="var(--pr)"/>
+        <g class="mv" data-on="1" style="--tx:40px;--ty:-55px"><circle cx="70" cy="110" r="7" fill="var(--ok)" data-s="1"/></g>
+        <g data-s="4"><path d="M118 52 Q170 0 230 140" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/><circle cx="234" cy="148" r="7" fill="var(--acc)"/><text x="250" y="125" class="acc">崩</text></g>
+      </svg>
+      <div class="cap">小步走：稳稳往上爬。一步跨太远：直接掉下悬崖，之前学的全毁了。</div>
+    </div>
+    <div class="deriv">
+      <div class="say" data-s="1">采样（让大模型写回答）非常贵。我们希望<b>采一批数据，就多更新几次</b>。但更新几次后，模型已经变了：数据是旧模型 \(\pi_{\theta_{\text{old}}}\) 写的，而我们在更新新模型 \(\pi_\theta\)。</div>
+      <div class="ln" data-s="2" data-eq="14" data-ex="笔盒题最后的 token “28”：旧模型给它的概率是 0.5，更新一次后新模型给 0.6，所以 \(r_t=0.6/0.5=1.2\)。" data-via="衡量新旧模型差多少：概率比" data-why="用这个比值修正“数据来自旧模型”的偏差（重要性采样），同时它也是“模型变了多少”的直接度量。" data-how="比值 = 1：新旧模型对这个 token 的看法一样。比值 = 1.5：新模型选它的概率是旧模型的 1.5 倍。比值 = 0.5：只剩一半。" data-sym="!r_t(\theta)::概率比（ratio）：新模型 / 旧模型 选这个动作的概率。注意：它和奖励 \(r_t\) 撞名了，PPO 论文就是这样写的;; !\pi_{\theta_{\text{old}}}::采样那一刻的旧模型，参数冻结不动;; \pi_\theta::正在更新的新模型;; \theta_{\text{old}}::旧模型参数;; a_t::第 \(t\) 步的动作（token）;; s_t::第 \(t\) 步的状态">\[ r_t(\theta)=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)} \]</div>
+      <div class="ln" data-s="3" data-eq="15" data-ex="“28”所在的回答是对的，设 \(\hat A_t=+1\)：这一项是 \(1.2\times1=1.2\)。没有刹车的话，优化器会继续把 0.6 往上推。" data-uses="14,13" data-via="用概率比 × 优势，作为新的优化目标" data-why="在 \(\theta=\theta_{\text{old}}\) 处，它的梯度和策略梯度 (6) 一样；好处是可以对同一批数据反复优化。" data-how="\(\hat A_t\gt 0\) 时，想让 \(r_t\) 变大；\(\hat A_t\lt 0\) 时，想让 \(r_t\) 变小。" data-sym="!L^{\text{CPI}}::保守策略迭代（Conservative Policy Iteration）的目标函数;; \mathbb E_t::对所有采样到的时间步 \(t\) 取平均;; r_t(\theta)::概率比，见 (14);; \hat A_t::优势估计，见 (13)">\[ L^{\text{CPI}}(\theta)=\mathbb E_t\big[\,r_t(\theta)\,\hat A_t\,\big] \]</div>
+      <div class="say" data-s="4"><b>隐患</b>：(15) 没有任何刹车。只要 \(\hat A_t\gt 0\)，优化器就会把 \(r_t\) 推到 2、5、10……新模型离旧模型越来越远，而优势 \(\hat A_t\) 是用旧模型估的，早就不准了。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 PPO clip -->
+<section class="slide" data-plan="110">
+  <div class="hd"><span class="sec">PPO · 2 / 3</span><h2>PPO 的办法：裁剪（clip），给更新装上刹车</h2></div>
+  <div class="body" data-rail="14,15">
+    <div class="railfig"><div class="ttl">目标随概率比 r 的变化（ε = 0.2）</div>
+      <svg class="pic" viewBox="0 0 290 150">
+        <text x="70" y="14" text-anchor="middle" class="ok">A &gt; 0（好动作）</text><text x="220" y="14" text-anchor="middle" class="acc">A &lt; 0（坏动作）</text>
+        <line x1="10" y1="120" x2="132" y2="120" stroke="var(--rule)"/><line x1="160" y1="120" x2="282" y2="120" stroke="var(--rule)"/>
+        <line x1="70" y1="24" x2="70" y2="124" stroke="var(--rule)" stroke-dasharray="3 3"/><line x1="220" y1="24" x2="220" y2="124" stroke="var(--rule)" stroke-dasharray="3 3"/>
+        <text x="70" y="138" text-anchor="middle">r=1</text><text x="220" y="138" text-anchor="middle">r=1</text>
+        <path class="draw" data-on="2" pathLength="1000" d="M10 110 L82 38 L130 38" fill="none" stroke="var(--ok)" stroke-width="3"/>
+        <text data-s="2" x="106" y="32" text-anchor="middle" class="ok">平了</text>
+        <path class="draw" data-on="3" pathLength="1000" d="M160 57 L208 57 L280 110" fill="none" stroke="var(--acc)" stroke-width="3"/>
+        <text data-s="3" x="180" y="50" text-anchor="middle" class="acc">平了</text>
+      </svg>
+      <div class="cap">好动作：r 超过 1.2 后不再加分。坏动作：r 低于 0.8 后不再加分。“已经改够了，就别再改了”。</div>
+    </div>
+    <div class="deriv">
+      <div class="ln box" data-s="1" data-eq="16" data-ex="继续推到新概率 0.75，\(r=1.5\)：\(\min(1.5\times1,\ \operatorname{clip}(1.5,0.8,1.2)\times1)=\min(1.5,1.2)=1.2\)，和 \(r=1.2\) 时一样多，再推也不加分，于是停下。" data-uses="15" data-via="在 (15) 上加一个裁剪，再取较小值" data-why="这就是 PPO 的核心公式。它让每次更新都待在旧模型附近的“安全区” \([1-\epsilon,\,1+\epsilon]\) 里。" data-how="\(\operatorname{clip}(r,1-\epsilon,1+\epsilon)\)：把 \(r\) 夹在这个区间内，小于下界就取下界，大于上界就取上界。\(\min\) 取两者中更“悲观”的那个，保证不会因为改过头而得到额外好处。" data-sym="!\operatorname{clip}(r,a,b)::截断：\(r\lt a\) 取 \(a\)，\(r\gt b\) 取 \(b\)，否则保持 \(r\);; !\min::取两项中较小的那个（更悲观）;; !\epsilon::裁剪范围，常取 0.2;; L^{\text{CLIP}}::PPO 的裁剪目标函数;; 1-\epsilon,\ 1+\epsilon::安全区的下界和上界（0.8 和 1.2）;; r_t::概率比，见 (14);; \hat A_t::优势估计，见 (13);; \mathbb E_t::对时间步取平均">\[ L^{\text{CLIP}}(\theta)=\mathbb E_t\Big[\min\big(r_t\hat A_t,\;\operatorname{clip}(r_t,1-\epsilon,1+\epsilon)\,\hat A_t\big)\Big] \]</div>
+      <div class="say ok" data-s="2"><b>好动作</b>（\(\hat A\gt 0\)）：\(r\) 从 1 往上涨时目标跟着涨；涨到 \(1+\epsilon=1.2\) 以后，裁剪那一项固定为 \(1.2\hat A\)，\(\min\) 取它，目标<b>变平</b>，梯度为 0，不再继续推。</div>
+      <div class="say" data-s="3"><b>坏动作</b>（\(\hat A\lt 0\)）：\(r\) 往下降时目标变好；降到 \(1-\epsilon=0.8\) 以后，目标<b>变平</b>，不再继续压。</div>
+      <div class="note" data-s="4">笔盒题数字检查：答对的回答里 token “28”，\(\hat A=+1\)，新概率从 0.5 涨到 0.75，\(r=1.5\)。\(r\hat A=1.5\)，裁剪后 \(1.2\times1=1.2\)，取 \(\min=1.2\)。<strong>再把 r 推高也拿不到更多分</strong>，于是优化器不会继续推。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 RLHF PPO 4 models -->
+<section class="slide" data-plan="90">
+  <div class="hd"><span class="sec">PPO · 3 / 3</span><h2>大模型里的 PPO：训练时要同时跑 4 个模型</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 170" width="1180" height="170">
+      <g data-s="1"><rect x="10" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="145" y="48" text-anchor="middle" class="big">策略模型 Actor</text><text x="145" y="80" text-anchor="middle">π<tspan baseline-shift="sub" font-size="11">θ</tspan>：真正在学的模型</text><text x="145" y="106" text-anchor="middle">负责写回答</text><text x="145" y="134" text-anchor="middle" class="ok">● 训练</text></g>
+      <g data-s="2"><rect x="305" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--mut)" stroke-width="2"/><text x="440" y="48" text-anchor="middle" class="big">参考模型 Reference</text><text x="440" y="80" text-anchor="middle">π<tspan baseline-shift="sub" font-size="11">ref</tspan>：训练前的模型副本</text><text x="440" y="106" text-anchor="middle">防止跑偏（KL 约束）</text><text x="440" y="134" text-anchor="middle">○ 冻结</text></g>
+      <g data-s="3"><rect x="600" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--mut)" stroke-width="2"/><text x="735" y="48" text-anchor="middle" class="big">奖励模型 Reward</text><text x="735" y="80" text-anchor="middle">给整段回答打分 R</text><text x="735" y="106" text-anchor="middle">（RLVR 里换成验证程序）</text><text x="735" y="134" text-anchor="middle">○ 冻结</text></g>
+      <g data-s="4"><rect class="hot" data-on="6" x="895" y="10" width="270" height="140" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1030" y="48" text-anchor="middle" class="big">价值模型 Critic</text><text x="1030" y="80" text-anchor="middle">V：估每个 token 的预期分</text><text x="1030" y="106" text-anchor="middle">用来算优势 (13)</text><text x="1030" y="134" text-anchor="middle" class="ok">● 训练</text></g>
+    </svg>
+    <div class="ln" data-s="5" data-eq="17" data-ex="token “28”：\(\pi_\theta=0.6,\ \pi_{\text{ref}}=0.5,\ \beta=0.04\)，KL 惩罚 \(-0.04\times\log1.2\approx-0.007\)；它又是最后一个 token，所以再加上答对的 \(R=1\)，合计 \(r_t\approx0.993\)。" data-sym="!\beta::KL 惩罚的力度，越大越不许模型跑偏;; !\log\frac{\pi_\theta}{\pi_{\text{ref}}}::新模型比参考模型更偏爱这个 token 的程度（log 比值）;; r_t::这里是第 \(t\) 个 token 的奖励（不是概率比）;; \pi_\theta::正在训练的模型;; \pi_{\text{ref}}::参考模型：训练前的副本，冻结;; R(x,y)::奖励模型或验证器给整段回答的总分;; \underbrace{\cdot}_{\text{…}}::下括号，只是标注说明;; y_t::第 \(t\) 个 token;; x::题目;; y_{\lt t}::前面已写的 token" data-via="每个 token 的奖励 = KL 惩罚，最后一个 token 再加上总分" data-why="只追分数，模型可能学会“钻空子”，说出奇怪的话骗高分。KL 惩罚让它别离原始模型太远。" data-how="\(\log\dfrac{\pi_\theta}{\pi_{\text{ref}}}\) 越大，说明新模型越偏爱参考模型不爱写的 token，惩罚越重。PPO 把这个惩罚<b>放进奖励里</b>，GRPO 会把它挪出去。" data-sym="\beta::KL 惩罚的力度;; \pi_{\text{ref}}::参考模型;; R(x,y)::奖励模型/验证器给的总分">\[ r_t=-\beta\,\log\frac{\pi_\theta(y_t\mid x,y_{\lt t})}{\pi_{\text{ref}}(y_t\mid x,y_{\lt t})}\;+\;\underbrace{R(x,y)}_{\text{只在最后一个 token}} \]</div>
+    <div class="say" data-s="6" style="background:var(--acct)"><b>痛点</b>：① Critic 和 Actor 一样大，显存和计算量几乎翻倍；② 奖励只在最后给一次，Critic 要学会给<b>每个 token</b> 估分，很难学准，估不准优势就不准。→ <b>能不能不要 Critic？</b></div>
+  </div></div>
+</section>
+
+<!-- 11 GRPO idea -->
+<section class="slide E" id="grpo" data-chap="GRPO（重点）" data-plan="100">
+  <div class="hd"><span class="sec">GRPO · 1 / 7</span><h2>GRPO 的想法：不要 Critic，让同一道题的几个回答互相比</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 330" width="1180" height="330">
+      <rect x="10" y="125" width="200" height="80" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="160" text-anchor="middle" class="big">题目 q</text><text x="110" y="186" text-anchor="middle">3 盒笔 …还剩几支？</text>
+      <g data-s="1">
+        <path d="M210 165 L320 45" stroke="var(--mut)" fill="none"/><path d="M210 165 L320 125" stroke="var(--mut)" fill="none"/><path d="M210 165 L320 205" stroke="var(--mut)" fill="none"/><path d="M210 165 L320 285" stroke="var(--mut)" fill="none"/>
+        <rect x="320" y="20" width="270" height="50" rx="8" fill="var(--card)" stroke="var(--rule)"/><text x="335" y="51" class="lbl">o₁：36−8 = 28</text>
+        <rect x="320" y="100" width="270" height="50" rx="8" fill="var(--card)" stroke="var(--rule)"/><text x="335" y="131" class="lbl">o₂：3×(12−8) = 12</text>
+        <rect x="320" y="180" width="270" height="50" rx="8" fill="var(--card)" stroke="var(--rule)"/><text x="335" y="211" class="lbl">o₃：12×3−8 = 28</text>
+        <rect x="320" y="260" width="270" height="50" rx="8" fill="var(--card)" stroke="var(--rule)"/><text x="335" y="291" class="lbl">o₄：3+12−8 = 7</text>
+        <text x="455" y="12" text-anchor="middle">同一个模型采样 G = 4 次</text>
+      </g>
+      <g data-s="2">
+        <circle cx="660" cy="45" r="24" fill="var(--okt)" stroke="var(--ok)" stroke-width="2"/><text x="660" y="51" text-anchor="middle" class="lbl ok">1</text>
+        <circle cx="660" cy="125" r="24" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="660" y="131" text-anchor="middle" class="lbl acc">0</text>
+        <circle cx="660" cy="205" r="24" fill="var(--okt)" stroke="var(--ok)" stroke-width="2"/><text x="660" y="211" text-anchor="middle" class="lbl ok">1</text>
+        <circle cx="660" cy="285" r="24" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="660" y="291" text-anchor="middle" class="lbl acc">0</text>
+        <text x="660" y="12" text-anchor="middle">验证器打分 rᵢ</text>
+      </g>
+      <g data-s="3">
+        <path d="M684 45 L790 165 M684 125 L790 165 M684 205 L790 165 M684 285 L790 165" stroke="var(--mut)" fill="none" stroke-dasharray="4 3"/>
+        <rect x="790" y="125" width="170" height="80" rx="12" fill="var(--prt)" stroke="var(--pr)" stroke-width="2"/><text x="875" y="160" text-anchor="middle" class="big">组平均 μ</text><text x="875" y="188" text-anchor="middle">= 0.5（基线）</text>
+      </g>
+      <g data-s="4">
+        <text x="990" y="51" class="lbl ok">▲ 高于平均：推高</text><text x="990" y="131" class="lbl acc">▼ 低于平均：压低</text>
+        <text x="990" y="211" class="lbl ok">▲ 高于平均：推高</text><text x="990" y="291" class="lbl acc">▼ 低于平均：压低</text>
+      </g>
+    </svg>
+    <div class="say" data-s="4">关键替换：基线 \(b\) 从“Critic 估出来的 \(V\)”变成“<b>同组回答的平均分</b>”。不用训练任何额外模型，也不用给每个 token 估价值。</div>
+  </div></div>
+</section>
+
+<!-- 12 GRPO advantage formula -->
+<section class="slide E" data-plan="110">
+  <div class="hd"><span class="sec">GRPO · 2 / 7</span><h2>组相对优势：把“绝对分数”变成“组内相对位置”</h2></div>
+  <div class="body" data-rail="9,13">
+    <div class="railfig"><div class="ttl">4 个分数在数轴上的位置</div>
+      <svg class="pic" viewBox="0 0 290 120">
+        <line x1="20" y1="70" x2="270" y2="70" stroke="var(--mut)"/>
+        <text x="40" y="96" text-anchor="middle">0</text><text x="250" y="96" text-anchor="middle">1</text>
+        <circle cx="40" cy="62" r="7" fill="var(--acc)"/><circle cx="40" cy="46" r="7" fill="var(--acc)"/>
+        <circle cx="250" cy="62" r="7" fill="var(--ok)"/><circle cx="250" cy="46" r="7" fill="var(--ok)"/>
+        <g data-s="2"><line x1="145" y1="22" x2="145" y2="80" stroke="var(--pr)" stroke-width="2.5"/><text x="145" y="16" text-anchor="middle" class="pr">μ = 0.5</text></g>
+        <g data-s="3"><path d="M145 106 L250 106" stroke="var(--pr)" stroke-width="2" marker-end="url(#ahb)"/><text x="198" y="118" text-anchor="middle" class="pr">σ = 0.5</text></g>
+        <g data-s="4"><text x="250" y="30" text-anchor="middle" class="ok">Â=+1</text><text x="40" y="30" text-anchor="middle" class="acc">Â=−1</text></g>
+      </svg>
+      <div class="cap">μ 是“这道题上模型的平均水平”；Â 量的是“比平均水平高出几个 σ”。</div>
+    </div>
+    <div class="deriv">
+      <div class="ln" data-s="1" data-eq="18" data-ex="\(q\) = 笔盒题，\(G=4\)：\(o_1\)“36−8=28”、\(o_2\)“3×(12−8)=12”、\(o_3\)“12×3−8=28”、\(o_4\)“3+12−8=7”，得分 \(\mathbf r=(1,0,1,0)\)。" data-via="一道题 \(q\) 采 \(G\) 个回答，各自打分" data-how="\(q\) 就是前面的题目 \(x\)，\(o_i\) 是第 \(i\) 个回答（前面写作 \(y\)）。这是 DeepSeekMath 论文里的记号。" data-sym="!q::题目（question），即前面的 \(x\);; !o_i::第 \(i\) 个回答（output），即前面的 \(y\);; G::组大小：每道题采几个回答，常见 4 到 64;; \{o_1,\dots,o_G\}::一组 \(G\) 个回答;; \mathbf r::这组回答的得分集合（粗体表示一组数）;; r_i::第 \(i\) 个回答的得分（这里是奖励，不是概率比）;; \longrightarrow::表示“采样得到”">\[ q\;\longrightarrow\;\{o_1,\dots,o_G\},\qquad \mathbf r=\{r_1,\dots,r_G\} \]</div>
+      <div class="ln" data-s="2" data-eq="19" data-ex="\(\mu=(1+0+1+0)/4=0.5\)：这道题上，模型现在大约一半能做对。" data-uses="18" data-via="组内平均分" data-why="它就是新的基线 \(b\)：这道题上，模型现在的平均水平。" data-how="把 \(G\) 个得分加起来除以 \(G\)。" data-sym="!\mu::组均值：这道题上 \(G\) 个回答的平均得分，充当基线;; G::组大小;; r_j::第 \(j\) 个回答的得分;; j::求和用的编号，从 1 到 \(G\);; \sum_{j=1}^{G}::把 \(G\) 个得分加起来">\[ \mu=\frac1G\sum_{j=1}^{G}r_j \]</div>
+      <div class="ln" data-s="3" data-eq="20" data-ex="每个得分离均值都是 0.5，平方 0.25，平均 0.25，开根号 \(\sigma=0.5\)。" data-uses="18,19" data-via="组内标准差：分数分散得多开" data-why="用来统一尺度。不管奖励是 0/1 还是 0 到 100 分，除以 \(\sigma\) 后优势的大小都差不多。" data-how="每个得分减去均值、平方、求平均、再开根号。" data-sym="!\sigma::组标准差：得分分散得多开;; r_j-\mu::第 \(j\) 个得分离均值多远;; (\cdot)^2::平方，去掉正负号;; \sqrt{\cdot}::开平方根，把单位变回得分的单位;; G::组大小">\[ \sigma=\sqrt{\frac1G\sum_{j=1}^{G}\big(r_j-\mu\big)^2} \]</div>
+      <div class="ln box" data-s="4" data-eq="21" data-ex="\(o_1,o_3\)：\((1-0.5)/0.5=+1\)；\(o_2,o_4\)：\((0-0.5)/0.5=-1\)。" data-uses="9,19,20" data-via="标准化：减均值、除以标准差" data-why="GRPO 的核心公式。和 (9) 对比：\(b\) 换成了组均值 \(\mu\)，再多除一个 \(\sigma\)。完全不需要 Critic。" data-how="实际实现里分母会加一个很小的数，写成 \(\sigma+\varepsilon\)，防止 \(\sigma=0\) 时除以零。" data-sym="!\hat A_i::第 \(i\) 个回答的组相对优势：比组平均高出几个标准差;; r_i::第 \(i\) 个回答的得分;; \mu::组均值，见 (19);; \sigma::组标准差，见 (20);; i::回答编号">\[ \hat A_i=\frac{r_i-\mu}{\sigma} \]</div>
+      <div class="ln" data-s="5" data-eq="22" data-ex="\(o_1\) 有 6 个 token（“3×12”“=36”“，36−8”“=28”“，答案”“28”），每个 token 的 \(\hat A_{1,t}\) 都是 +1；\(o_2\) 的每个 token 都是 −1。" data-uses="21,13" data-via="同一个回答里，每个 token 共享同一个优势" data-why="和 PPO 的 (13) 对比：PPO 给每个 token 单独估优势；GRPO 简单粗暴，整段回答对了，里面每个 token 都算“好”。" data-how="奖励只在最后给一次，没有 Critic 就没法区分哪个 token 更关键，所以干脆平均分配。" data-sym="!\hat A_{i,t}::回答 \(i\) 的第 \(t\) 个 token 的优势;; \hat A_i::回答 \(i\) 的整体优势，见 (21);; |o_i|::回答 \(i\) 的长度（token 个数）;; t::token 位置，从 1 到 \(|o_i|\)">\[ \hat A_{i,t}=\hat A_i\qquad\text{对 }t=1,\dots,|o_i| \]</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 worked example -->
+<section class="slide E" data-plan="130">
+  <div class="hd"><span class="sec">GRPO · 3 / 7</span><h2>带数字算一遍：G = 4 个回答的组相对优势</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="q">题目：小明有 3 盒笔，每盒 12 支，送出 8 支后还剩几支？（正确答案 28）</div>
+    <div class="stats">
+      <div class="stat" data-s="2"><div class="k">μ · 组均值</div><div class="v">0.50</div><div class="c">(1 + 0 + 1 + 0) / 4</div></div>
+      <div class="stat" data-s="3"><div class="k">σ · 组标准差</div><div class="v">0.50</div><div class="c">√[ (0.5² + 0.5² + 0.5² + 0.5²) / 4 ] = √0.25</div></div>
+      <div class="stat" data-s="4"><div class="k">Âᵢ 公式</div><div class="v">(rᵢ − μ) / σ</div><div class="c">绝对分数 → 组内相对位置</div></div>
+    </div>
+    <table class="tbl">
+      <tr><th>回答</th><th>解题过程</th><th class="n">答案</th><th class="n">rᵢ</th><th class="n">rᵢ − μ</th><th class="n">Âᵢ</th><th style="text-align:right">更新方向</th></tr>
+      <tr data-s="1"><td>o₁</td><td>3×12=36，36−8=28</td><td class="n">28</td><td class="n">1</td><td class="n" data-s="4">+0.5</td><td class="n pos" data-s="4">+1.00</td><td style="text-align:right" class="pos" data-s="5">▲ 提高 π(o₁ | q)</td></tr>
+      <tr data-s="1"><td>o₂</td><td>先算 12−8=4，再 3×4=12（顺序错）</td><td class="n">12</td><td class="n">0</td><td class="n" data-s="4">−0.5</td><td class="n neg" data-s="4">−1.00</td><td style="text-align:right" class="neg" data-s="5">▼ 降低 π(o₂ | q)</td></tr>
+      <tr data-s="1"><td>o₃</td><td>12×3=36，36−8=28</td><td class="n">28</td><td class="n">1</td><td class="n" data-s="4">+0.5</td><td class="n pos" data-s="4">+1.00</td><td style="text-align:right" class="pos" data-s="5">▲ 提高 π(o₃ | q)</td></tr>
+      <tr data-s="1"><td>o₄</td><td>3+12=15，15−8=7（把乘当成加）</td><td class="n">7</td><td class="n">0</td><td class="n" data-s="4">−0.5</td><td class="n neg" data-s="4">−1.00</td><td style="text-align:right" class="neg" data-s="5">▼ 降低 π(o₄ | q)</td></tr>
+    </table>
+    <div class="g2" style="margin-top:8px">
+      <div class="say ok" data-s="6" style="font-size:16.5px"><b>如果 4 个里只有 1 个对</b>：r = (1,0,0,0)，μ = 0.25，σ ≈ 0.433。答对的 Â = 0.75/0.433 ≈ <b>+1.73</b>，答错的 Â ≈ <b>−0.58</b>。难题上偶尔做对，会被<b>重重奖励</b>。</div>
+      <div class="say" data-s="7" style="font-size:16.5px;background:var(--acct)"><b>如果 4 个全对（或全错）</b>：所有 rᵢ = μ，σ = 0，Â 全是 0（分母加了小 ε，不会除零）。这道题<b>不提供任何学习信号</b>，太简单或太难的题都白算了。</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 14 log prob & simplified J -->
+<section class="slide E" data-plan="120">
+  <div class="hd"><span class="sec">GRPO · 4 / 7</span><h2>优势怎么变成“更新”？先看简化版目标</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="note" data-s="1" style="padding-left:0">① 回答 o₁ 的 log 概率 = 每个 token 的 log 概率相加（公式 (2)）。把 o₁ 简化成 6 个 token：</div>
+    <div class="toks" data-s="1">
+      <span class="tok">3×12<small>−0.20</small></span><span class="plus">+</span><span class="tok">=36<small>−0.35</small></span><span class="plus">+</span><span class="tok">，36−8<small>−0.60</small></span><span class="plus">+</span><span class="tok">=28<small>−0.45</small></span><span class="plus">+</span><span class="tok">，答案<small>−0.15</small></span><span class="plus">+</span><span class="tok">28<small>−0.25</small></span>
+      <span class="tok" data-s="2" style="border-color:var(--pr);color:var(--pr)">log π(o₁ | q) = <b>−2.00</b></span>
+    </div>
+    <div class="g2" style="margin-top:6px">
+      <div data-s="3">
+        <div class="note" style="padding-left:0">② 4 个回答都这样算出 log 概率（示意数字）：</div>
+        <table class="tbl"><tr><th>回答</th><th class="n">Âᵢ</th><th class="n">log π(oᵢ | q)</th><th class="n">Âᵢ × log π</th></tr>
+        <tr><td>o₁ ✓</td><td class="n pos">+1</td><td class="n">−2.00</td><td class="n">−2.00</td></tr>
+        <tr><td>o₂ ✗</td><td class="n neg">−1</td><td class="n">−3.10</td><td class="n">+3.10</td></tr>
+        <tr><td>o₃ ✓</td><td class="n pos">+1</td><td class="n">−2.40</td><td class="n">−2.40</td></tr>
+        <tr><td>o₄ ✗</td><td class="n neg">−1</td><td class="n">−3.50</td><td class="n">+3.50</td></tr></table>
+      </div>
+      <div>
+        <div class="ln" data-s="4" data-eq="S" data-ex="笔盒题 4 个回答：\(\tfrac14\big[(+1)(-2.00)+(-1)(-3.10)+(+1)(-2.40)+(-1)(-3.50)\big]=0.55\)。" data-via="③ 简化版目标：优势 × log 概率，组内平均" data-why="这就是 (7)(8) 的组相对版本。在第一次更新时 \(\pi_\theta=\pi_{\theta_{\text{old}}}\)，概率比都是 1，完整的 GRPO 目标的梯度和它一样。" data-how="用梯度上升让 \(J\) 变大。" data-sym="!J_{\text{简}}(\theta)::简化版目标：不含裁剪和 KL;; !\hat A_i\,\log\pi_\theta(o_i\mid q)::优势 × 回答的 log 概率;; G::组大小，这里是 4;; \hat A_i::组相对优势，见 (21);; \log\pi_\theta(o_i\mid q)::第 \(i\) 个回答的 log 概率，见 (2);; o_i::第 \(i\) 个回答;; q::题目;; \theta::模型参数">\[ J_{\text{简}}(\theta)=\frac1G\sum_{i=1}^{G}\hat A_i\,\log\pi_\theta(o_i\mid q) \]</div>
+        <div class="say" data-s="5">代入：\(J=\tfrac14(-2.00+3.10-2.40+3.50)=\tfrac14\times2.20=\mathbf{0.55}\)</div>
+        <div class="say ok" data-s="6">要让 \(J\) 变大：\(\hat A\gt 0\) 的 o₁、o₃，log π 要<b>往 0 靠近</b>（概率变大）；\(\hat A\lt 0\) 的 o₂、o₄，log π 要<b>变得更负</b>（概率变小）。梯度上升就会自动这样改参数。</div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 15 full objective -->
+<section class="slide E" data-plan="140">
+  <div class="hd"><span class="sec">GRPO · 5 / 7</span><h2>完整的 GRPO 目标函数，逐项拆开</h2></div>
+  <div class="body" data-rail="16,21,17">
+    <div class="deriv">
+      <div class="ln box" data-s="1" data-eq="23" data-ex="看 \(o_1\) 的最后一个 token “28”：\(\rho=1.2,\ \hat A=+1\)，裁剪项 \(\min(1.2,1.2)=1.2\)；KL 项 \(0.04\times0.016\approx0.0006\)（见 (26)）。这个 token 贡献 \(1.2-0.0006\)，再和其他 token、其他回答一起取平均。" data-uses="16,21" data-via="完整版（DeepSeekMath, 2024）" data-why="看着吓人，其实只有三块：PPO 的裁剪目标、GRPO 的组相对优势、一个 KL 惩罚。下面一块一块拆。" data-how="外层 \(\mathbb E\)：对题目 \(q\) 和旧模型采出来的 \(G\) 个回答取平均。" data-sym="!J_{\text{GRPO}}(\theta)::GRPO 的目标函数，用梯度上升让它变大;; !\rho_{i,t}::回答 \(i\) 第 \(t\) 个 token 的新旧概率比，见 (24);; !\hat A_{i,t}::组相对优势，见 (21)(22);; !\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::新模型与参考模型的 KL 散度，见 (26);; \mathbb E::对题目 \(q\) 和旧模型采出的 \(G\) 个回答取平均;; G::组大小;; i::回答编号;; |o_i|::回答 \(i\) 的 token 数;; t::token 位置;; \min,\ \operatorname{clip}::和 PPO (16) 完全相同的裁剪;; \epsilon::裁剪范围;; \beta::KL 惩罚力度;; \pi_{\text{ref}}::参考模型;; \Vert::KL 里分隔两个分布的记号">\[ \begin{aligned}J_{\text{GRPO}}(\theta)=\mathbb E\Bigg[\frac1G\sum_{i=1}^{G}\frac1{|o_i|}\sum_{t=1}^{|o_i|}\Big\{&\min\Big(\rho_{i,t}\hat A_{i,t},\;\operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,\hat A_{i,t}\Big)\\&-\beta\,\mathbb D_{\text{KL}}\big[\pi_\theta\,\Vert\,\pi_{\text{ref}}\big]\Big\}\Bigg]\end{aligned} \]</div>
+      <div class="ln" data-s="2" data-eq="24" data-ex="token “28”：\(\rho_{1,6}=0.6/0.5=1.2\)，和 PPO 那页的数字一样。" data-uses="14" data-via="第一块：概率比，和 PPO 的 (14) 完全一样" data-why="仍然要“采一批数据更新几次”，所以仍然需要概率比和裁剪来踩刹车。" data-how="只是记号换了：状态写成“题目 \(q\) + 前面的 token \(o_{i,\lt t}\)”，动作写成 \(o_{i,t}\)。" data-sym="!\rho_{i,t}::新旧概率比（希腊字母 rho），作用同 PPO 的 \(r_t\);; !\pi_{\theta_{\text{old}}}::采样时的旧模型;; \pi_\theta::正在更新的模型;; o_{i,t}::回答 \(i\) 的第 \(t\) 个 token;; q::题目;; o_{i,\lt t}::回答 \(i\) 中第 \(t\) 个之前的 token">\[ \rho_{i,t}=\frac{\pi_\theta(o_{i,t}\mid q,\,o_{i,\lt t})}{\pi_{\theta_{\text{old}}}(o_{i,t}\mid q,\,o_{i,\lt t})} \]</div>
+      <div class="ln" data-s="3" data-eq="25" data-ex="\(o_1\) 的 6 个 token 各算一项，加起来除以 6；4 个回答都这样做，再加起来除以 4。" data-uses="21" data-via="第二块：两层平均，先在回答内按 token 平均，再在组内平均" data-why="\(\frac1{|o_i|}\) 让长回答和短回答的权重一样，\(\frac1G\) 让组大小不影响结果。（后来有人发现 \(\frac1{|o_i|}\) 会带来长度偏差，见“GRPO 的几个坑”那一页。）" data-how="优势 \(\hat A_{i,t}\) 来自 (22)：整段回答共享一个值。" data-sym="!\frac1G\sum_{i=1}^{G}::组内平均：对 \(G\) 个回答取平均;; !\frac1{|o_i|}\sum_{t=1}^{|o_i|}::回答内平均：对回答 \(i\) 的所有 token 取平均;; |o_i|::回答 \(i\) 的长度;; G::组大小;; (\cdots)::省略号，代表括号里的裁剪项和 KL 项">\[ \frac1G\sum_{i=1}^{G}\;\frac1{|o_i|}\sum_{t=1}^{|o_i|}\big(\cdots\big) \]</div>
+      <div class="ln" data-s="4" data-eq="26" data-ex="token “28”：\(\pi_{\text{ref}}=0.5,\ \pi_\theta=0.6\)，比值 \(0.5/0.6\approx0.833\)，\(\mathbb D_{\text{KL}}=0.833-\log0.833-1\approx0.833+0.182-1\approx0.016\)。" data-uses="17" data-via="第三块：KL 惩罚，从奖励里挪到了目标函数里" data-why="和 PPO 的 (17) 对比：PPO 把 KL 加进每个 token 的奖励，会搅进优势的计算；GRPO 直接在目标里减掉它，优势保持“干净”的组内比较。" data-how="用的是一种无偏、恒非负的 KL 估计（下一页详细讲）。\(\pi\) 都是对当前 token \(o_{i,t}\) 的概率。" data-sym="!\mathbb D_{\text{KL}}[\pi_\theta\Vert\pi_{\text{ref}}]::KL 散度：衡量两个模型的概率差多远，越大越不像;; !\frac{\pi_{\text{ref}}}{\pi_\theta}::参考模型与当前模型对这个 token 的概率比;; \pi_{\text{ref}}(o_{i,t}\mid\cdot)::参考模型给这个 token 的概率;; \pi_\theta(o_{i,t}\mid\cdot)::当前模型给这个 token 的概率;; \cdot::这里是省略写法，代表 \(q,\,o_{i,\lt t}\);; \log::自然对数;; -1::让“两个模型一样”时结果正好为 0">\[ \mathbb D_{\text{KL}}\big[\pi_\theta\Vert\pi_{\text{ref}}\big]=\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-\log\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)}-1 \]</div>
+      <div class="say" data-s="5">和 PPO 比，GRPO 只改了两个零件：<b>优势从哪来</b>（Critic → 组内比较）、<b>KL 放在哪</b>（奖励 → 目标函数）。裁剪和概率比原样保留。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 KL -->
+<section class="slide E" data-plan="100">
+  <div class="hd"><span class="sec">GRPO · 6 / 7</span><h2>KL 项：用一根绳子拴住模型，别跑太远</h2></div>
+  <div class="body" data-rail="26">
+    <div class="railfig"><div class="ttl">f(x) = x − ln x − 1，x = π_ref / π_θ</div>
+      <svg class="pic" viewBox="0 0 290 165">
+        <line x1="30" y1="140" x2="282" y2="140" stroke="var(--rule)"/><line x1="30" y1="20" x2="30" y2="140" stroke="var(--rule)"/>
+        <text x="101" y="157" text-anchor="middle">x = 1</text><line x1="101.4" y1="134" x2="101.4" y2="146" stroke="var(--mut)"/>
+        <path class="draw" data-on="2" pathLength="1000" d="M30.0 70.6 L34.5 85.5 L38.9 96.8 L43.4 105.7 L47.9 112.9 L52.3 118.7 L56.8 123.4 L61.3 127.3 L65.7 130.5 L70.2 133.1 L74.6 135.1 L79.1 136.8 L83.6 138.0 L88.0 138.9 L92.5 139.5 L97.0 139.9 L101.4 140.0 L105.9 139.9 L110.4 139.6 L114.8 139.1 L119.3 138.5 L123.8 137.7 L128.2 136.8 L132.7 135.7 L137.1 134.6 L141.6 133.3 L146.1 131.9 L150.5 130.4 L155.0 128.9 L159.5 127.2 L163.9 125.5 L168.4 123.7 L172.9 121.8 L177.3 119.9 L181.8 117.9 L186.2 115.8 L190.7 113.7 L195.2 111.5 L199.6 109.3 L204.1 107.0 L208.6 104.7 L213.0 102.4 L217.5 100.0 L222.0 97.5 L226.4 95.0 L230.9 92.5 L235.4 90.0 L239.8 87.4 L244.3 84.8 L248.8 82.1 L253.2 79.4 L257.7 76.7 L262.1 74.0 L266.6 71.2 L271.1 68.4 L275.5 65.6 L280.0 62.7" fill="none" stroke="var(--pr)" stroke-width="3"/>
+        <g data-s="3"><circle cx="83.6" cy="138" r="6" fill="var(--ok)"/><text x="88" y="124" class="ok">0.02</text></g>
+        <g data-s="4"><circle cx="34.5" cy="85.5" r="6" fill="var(--acc)"/><text x="42" y="80" class="acc">0.64</text></g>
+      </svg>
+      <div class="cap">在 x = 1（新旧模型看法一致）时等于 0，往两边都变大，而且永远 ≥ 0。</div>
+    </div>
+    <div class="deriv">
+      <div class="say" data-s="1"><b>为什么要拴住？</b>只追分数，模型可能学会钻验证器的空子，或者说话变得很怪。参考模型 \(\pi_{\text{ref}}\) 是“训练前的自己”，KL 惩罚量的是：现在的模型离原来的自己有多远。</div>
+      <div class="ln" data-s="2" data-eq="27" data-ex="token “28”：\(x\approx0.833\)，\(f(x)\approx0.016\)，离 \(x=1\) 很近，几乎不罚。" data-uses="26" data-via="把 (26) 写成一个关于比值 \(x\) 的函数" data-why="看清它的形状，就明白它为什么好用：恒非负，在“没变”时为 0。" data-how="令 \(x=\pi_{\text{ref}}/\pi_\theta\)，(26) 就是 \(x-\ln x-1\)。因为 \(\ln x\le x-1\)，所以它总是 \(\ge 0\)。" data-sym="!f(x)::KL 估计写成比值 \(x\) 的函数;; !x::参考模型 / 当前模型 的概率比。注意：这里的 \(x\) 不是题目;; \ln::自然对数，和 \(\log\) 相同;; \ge 0::恒大于等于 0：永远是惩罚，不会变成奖励;; \pi_{\text{ref}},\ \pi_\theta::参考模型和当前模型">\[ f(x)=x-\ln x-1\;\ge 0,\qquad x=\frac{\pi_{\text{ref}}(o_{i,t}\mid\cdot)}{\pi_\theta(o_{i,t}\mid\cdot)} \]</div>
+      <div class="note" data-s="3">小偏离：\(\pi_\theta=0.5,\ \pi_{\text{ref}}=0.4\)，\(x=0.8\)，\(f=0.8-\ln0.8-1\approx\mathbf{0.02}\)，几乎不罚。</div>
+      <div class="note" data-s="4">大偏离：\(\pi_\theta=0.8,\ \pi_{\text{ref}}=0.2\)，\(x=0.25\)，\(f=0.25-\ln0.25-1\approx\mathbf{0.64}\)，罚得重得多。</div>
+      <div class="say" data-s="5">\(\beta\) 控制绳子松紧：DeepSeekMath 里取 0.04。\(\beta\) 太大学不动，太小容易跑偏。有些后来的工作（比如只用验证器打分的数学推理训练）干脆把 KL 项去掉。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 loop -->
+<section class="slide E" data-plan="90">
+  <div class="hd"><span class="sec">GRPO · 7 / 7</span><h2>一轮 GRPO 训练完整走一遍</h2></div>
+  <div class="body full"><div class="deriv">
+    <svg class="pic" viewBox="0 0 1180 300" width="1180" height="300">
+      <g data-s="1"><rect x="10" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="110" y="78" text-anchor="middle" class="big">① 取题</text><text x="110" y="108" text-anchor="middle">从题库抽一批</text><text x="110" y="132" text-anchor="middle">题目 q</text></g>
+      <g data-s="2"><path d="M212 105 L240 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="245" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="350" y="78" text-anchor="middle" class="big">② 采样</text><text x="350" y="108" text-anchor="middle">每题让 π<tspan baseline-shift="sub" font-size="11">old</tspan> 写</text><text x="350" y="132" text-anchor="middle">G 个回答</text></g>
+      <g data-s="3"><path d="M457 105 L485 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect class="hot" data-on="6" x="490" y="40" width="210" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="595" y="78" text-anchor="middle" class="big">③ 打分</text><text x="595" y="108" text-anchor="middle">验证器 / 奖励模型</text><text x="595" y="132" text-anchor="middle">→ rᵢ</text></g>
+      <g data-s="4"><path d="M702 105 L730 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="735" y="40" width="210" height="130" rx="12" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/><text x="840" y="78" text-anchor="middle" class="big">④ 组内标准化</text><text x="840" y="108" text-anchor="middle">Âᵢ = (rᵢ − μ) / σ</text><text x="840" y="132" text-anchor="middle">公式 (21)</text></g>
+      <g data-s="5"><path d="M947 105 L965 105" stroke="var(--mut)" stroke-width="2" marker-end="url(#ahb)"/><rect x="970" y="40" width="200" height="130" rx="12" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="1070" y="78" text-anchor="middle" class="big">⑤ 更新</text><text x="1070" y="108" text-anchor="middle">用 (23) 梯度上升</text><text x="1070" y="132" text-anchor="middle">几步后 π<tspan baseline-shift="sub" font-size="11">old</tspan> ← π<tspan baseline-shift="sub" font-size="11">θ</tspan></text>
+        <path class="draw" data-on="5" pathLength="1000" d="M1070 172 C1070 270 110 270 110 176" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="1000" marker-end="url(#ah)"/><text x="590" y="262" text-anchor="middle" class="lbl acc">回到 ①，重复成千上万轮</text></g>
+    </svg>
+    <div class="say" data-s="6">和开头的 <b>RLVR</b> 连起来：第 ③ 步如果用程序判对错（数学答案比对、代码跑单元测试），就是 RLVR + GRPO。DeepSeek-R1 就是这样训练推理能力的。整个循环里<b>只有一个模型在训练</b>：没有 Critic。</div>
+  </div></div>
+</section>
+
+<!-- 18 compare -->
+<section class="slide E" data-plan="90">
+  <div class="hd"><span class="sec">GRPO · 对比</span><h2>PPO vs GRPO：一张表看清差别</h2></div>
+  <div class="body full"><div class="deriv">
+    <table class="tbl" style="font-size:18px">
+      <tr><th style="width:200px">维度</th><th>PPO</th><th>GRPO</th></tr>
+      <tr data-s="1"><td><b>基线 / 优势从哪来</b></td><td>Critic 估的价值 \(V\)，再用 GAE 算 (13)</td><td class="pos">同组 \(G\) 个回答的均值和标准差 (21)</td></tr>
+      <tr data-s="2"><td><b>要训练的模型</b></td><td>Actor + Critic 两个</td><td class="pos">只有 Actor 一个</td></tr>
+      <tr data-s="3"><td><b>优势的粒度</b></td><td>每个 token 一个优势</td><td>整段回答一个优势，所有 token 共享</td></tr>
+      <tr data-s="4"><td><b>KL 放在哪</b></td><td>加进每个 token 的奖励 (17)</td><td>直接从目标里减掉 (23)(26)</td></tr>
+      <tr data-s="5"><td><b>代价</b></td><td>显存、计算量大；Critic 难训</td><td>每题要采 \(G\) 个回答，采样量变大</td></tr>
+      <tr data-s="6"><td><b>最适合</b></td><td>奖励密集、需要逐步评估的任务</td><td class="pos">答案可验证、奖励只在最后的任务：数学、代码（RLVR）</td></tr>
+    </table>
+  </div></div>
+</section>
+
+<!-- 19 pitfalls -->
+<section class="slide E" data-plan="90">
+  <div class="hd"><span class="sec">GRPO · 进阶（可跳过）</span><h2>GRPO 的几个坑，以及后来的改进</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="cards4">
+      <div class="blk" data-s="1"><div class="no">坑 1</div><h3>全对 / 全错的组没有信号</h3><p>GRPO 第 3 页算过：σ = 0 时所有 Â = 0，这批采样白花了。训练越久，“全对”的题越多，有效样本越来越少。</p><div class="fix"><b>改进</b>：DAPO 的“动态采样”：把全对和全错的组过滤掉，补采到批次填满。</div></div>
+      <div class="blk" data-s="2"><div class="no">坑 2</div><h3>长度偏差</h3><p>(25) 里的 1/|oᵢ|：一个错的回答越长，摊到每个 token 的惩罚越小。模型可能学会“错的时候就写长一点”。</p><div class="fix"><b>改进</b>：Dr. GRPO 去掉 1/|oᵢ|；DAPO 改成在整个批次的所有 token 上一起平均。</div></div>
+      <div class="blk" data-s="3"><div class="no">坑 3</div><h3>裁剪上限压制探索</h3><p>一个原本概率很低的好 token，比值上限 1+ε 让它每次只能涨一点，模型越来越“保守”，输出多样性下降。</p><div class="fix"><b>改进</b>：DAPO 的 clip-higher：上下界分开设，上界放宽（ε<sub>high</sub> &gt; ε<sub>low</sub>）。</div></div>
+      <div class="blk" data-s="4"><div class="no">坑 4</div><h3>除以 σ 让题目权重失衡</h3><p>几乎全对或几乎全错的题，σ 很小，除完后优势被放大，这些题的权重被抬得过高。</p><div class="fix"><b>改进</b>：Dr. GRPO 去掉除以 σ，只保留 rᵢ − μ。</div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 20 summary -->
+<section class="slide" id="sum" data-chap="总结" data-plan="80">
+  <div class="hd"><span class="sec">总结</span><h2>一条演进链：每一代只换了一个零件</h2></div>
+  <div class="body full"><div>
+    <div class="chain">
+      <div class="blk" data-s="1"><div class="no">REINFORCE</div><h3>\(R\cdot\nabla\log\pi\)</h3><p>好回答往上推。问题：信号糊，方差大。</p></div>
+      <div class="blk" data-s="2"><div class="no">+ 基线</div><h3>\((R-b)\cdot\nabla\log\pi\)</h3><p>只推“比预期好”的。问题：\(b\) 怎么定？</p></div>
+      <div class="blk" data-s="3"><div class="no">Actor-Critic</div><h3>\(b=V(s)\)</h3><p>训练 Critic 来估。问题：一步可能迈太大。</p></div>
+      <div class="blk" data-s="4"><div class="no">PPO</div><h3>+ clip</h3><p>概率比夹在 [1−ε, 1+ε]。问题：Critic 又大又难训。</p></div>
+      <div class="blk e" data-s="5"><div class="no">GRPO</div><h3>\(b=\) 组均值</h3><p>同题 G 个回答互相比，扔掉 Critic，KL 移进目标。</p></div>
+    </div>
+    <div class="say" data-s="6" style="margin-top:22px;font-size:20px">记住三句话：<br>① 一切都是“<b>优势 × log 概率的梯度</b>”，区别只在优势怎么算。<br>② PPO 的贡献是<b>刹车</b>（clip），GRPO 完整保留了它。<br>③ GRPO 的贡献是<b>用同组回答当基线</b>，省掉 Critic，特别适合答案可验证的 RLVR 任务。</div>
+  </div></div>
+</section>
+
+<!-- 21 glossary -->
+<section class="slide" id="gloss" data-chap="符号速查表" data-plan="30">
+  <div class="hd"><span class="sec">附录</span><h2>符号速查表：每个符号 + 它在笔盒题里的值</h2></div>
+  <div class="body full"><div class="deriv"><div class="g2"><table class="tbl gl"><tr><th style="width:118px">符号</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(x,\ q\)</td><td>题目（PPO 部分写 \(x\)，GRPO 部分写 \(q\)）</td><td>3 盒笔每盒 12 支，送出 8 支还剩几支</td></tr><tr><td>\(y,\ o_i\)</td><td>一整段回答；\(o_i\) 是组里第 \(i\) 个</td><td>\(o_1\)：3×12=36，36−8=28</td></tr><tr><td>\(y_t,\ o_{i,t}\)</td><td>回答里的第 \(t\) 个 token</td><td>最后一个 token “28”</td></tr><tr><td>\(T,\ |o_i|\)</td><td>回答长度（token 数）</td><td>\(|o_1|=6\)</td></tr><tr><td>\(\theta\)</td><td>模型参数，训练要改的东西</td><td>几十亿个数字</td></tr><tr><td>\(\pi_\theta\)</td><td>策略 = 大模型，给每个 token 概率</td><td>π(“28”) = 0.6</td></tr><tr><td>\(\pi_{\theta_{\text{old}}}\)</td><td>采样时的旧模型（冻结）</td><td>π_old(“28”) = 0.5</td></tr><tr><td>\(\pi_{\text{ref}}\)</td><td>参考模型：训练前的副本（冻结）</td><td>π_ref(“28”) = 0.5</td></tr><tr><td>\(R,\ r_i\)</td><td>奖励 / 得分</td><td>对 = 1，错 = 0</td></tr><tr><td>\(J(\theta)\)</td><td>目标：平均得分</td><td>0.3（30% 答对）</td></tr><tr><td>\(\mathbb E\)</td><td>期望，按概率加权平均</td><td>—</td></tr><tr><td>\(\nabla_\theta\)</td><td>梯度：往哪改参数分数涨得最快</td><td>—</td></tr><tr><td>\(b\)</td><td>基线：预期得分</td><td>0–10 分时取 9</td></tr><tr><td>\(A,\ \hat A\)</td><td>优势：比预期好多少（^ 表示估计）</td><td>A 的优势 +1</td></tr></table><table class="tbl gl"><tr><th style="width:118px">符号</th><th>含义</th><th>在笔盒题里</th></tr><tr><td>\(V(s)\)</td><td>状态价值：从这儿往后预计得分</td><td>写到“36，”时 0.9</td></tr><tr><td>\(Q(s,a)\)</td><td>选了动作 \(a\) 后的预计得分</td><td>接着写“36−8”：0.95</td></tr><tr><td>\(\gamma\)</td><td>折扣因子</td><td>大模型里取 1</td></tr><tr><td>\(\delta_t\)</td><td>TD 误差：走一步后估计的变化</td><td>0.95 − 0.9 = +0.05</td></tr><tr><td>\(\lambda\)</td><td>GAE 参数</td><td>0.95</td></tr><tr><td>\(r_t(\theta),\ \rho_{i,t}\)</td><td>新旧模型概率比</td><td>0.6 / 0.5 = 1.2</td></tr><tr><td>\(\epsilon\)</td><td>裁剪范围</td><td>0.2 → 安全区 [0.8, 1.2]</td></tr><tr><td>\(\operatorname{clip},\ \min\)</td><td>截断到区间；取较小值</td><td>clip(1.5) = 1.2</td></tr><tr><td>\(\beta\)</td><td>KL 惩罚力度</td><td>0.04</td></tr><tr><td>\(\mathbb D_{\text{KL}}\)</td><td>两个模型差多远（≥ 0）</td><td>“28”上约 0.016</td></tr><tr><td>\(G\)</td><td>组大小：每题采几个回答</td><td>4</td></tr><tr><td>\(\mu\)</td><td>组均值（GRPO 的基线）</td><td>0.5</td></tr><tr><td>\(\sigma\)</td><td>组标准差</td><td>0.5</td></tr><tr><td>\(\hat A_i\)</td><td>组相对优势 \((r_i-\mu)/\sigma\)</td><td>对 +1，错 −1</td></tr></table></div></div></div>
+</section>
+
+</div></div>
+<div id="notes"></div>
+<nav id="toc" aria-label="章节"></nav>
+<aside id="pv" aria-label="讲解稿"><div id="pvh"></div><div id="scr"></div><div id="pvmsg"></div></aside>
+<div id="hud">
+  <button id="bp" aria-label="上一步">←</button><button id="bn" aria-label="下一步">→</button>
+  <span id="ctr"></span><div id="prog"></div>
+  <button id="bg" aria-label="章节目录">目录 (G)</button>
+  <button id="bpv" aria-label="讲解稿">讲解稿 (P)</button>
+  <button id="baw" class="opt" aria-label="观众窗口">观众窗口</button>
+  <button id="ba" class="opt" aria-label="展开全部注解">全部注解 (A)</button>
+  <button id="bt" class="opt" aria-label="提示">提示 (N)</button>
+</div>
+<script>
+const R0=String.raw;
+window.EQS={
+ '3':['目标：期望奖励','基础',R0`J(\theta)=\mathbb E\,[R(x,y)]`],
+ '6':['策略梯度 REINFORCE','策略梯度',R0`\nabla J=\mathbb E[R\,\nabla\log\pi_\theta]`],
+ '7':['采样近似','策略梯度',R0`\nabla J\approx\tfrac1N\sum_i R(y_i)\nabla\log\pi_\theta(y_i)`],
+ '9':['优势 = 得分 − 基线','策略梯度',R0`A_i=R(y_i)-b`],
+ '13':['GAE 优势（PPO 用）','Actor-Critic',R0`\hat A_t=\sum_l(\gamma\lambda)^l\delta_{t+l}`],
+ '14':['概率比','PPO',R0`r_t=\dfrac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)}`],
+ '15':['无约束目标','PPO',R0`L^{\text{CPI}}=\mathbb E_t[r_t\hat A_t]`],
+ '16':['PPO 裁剪目标','PPO',R0`\mathbb E_t\big[\min(r_t\hat A_t,\operatorname{clip}(r_t,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_t)\big]`],
+ '17':['KL 进奖励（PPO）','PPO',R0`r_t=-\beta\log\tfrac{\pi_\theta}{\pi_{\text{ref}}}+R`],
+ '21':['组相对优势','GRPO',R0`\hat A_i=\dfrac{r_i-\mu}{\sigma}`],
+ '26':['KL 估计','GRPO',R0`\tfrac{\pi_{\text{ref}}}{\pi_\theta}-\log\tfrac{\pi_{\text{ref}}}{\pi_\theta}-1`]
+};
+window.EQ_NEW=['21','26'];
+window.HILITE={
+ 1:['得分高于预期'],
+ 6:['方差大'],
+ 9:['安全区'],
+ 10:['能不能不要 Critic？'],
+ 11:['同组回答的平均分'],
+ 13:['重重奖励','不提供任何学习信号'],
+ 15:['只改了两个零件'],
+ 20:['优势 × log 概率的梯度']
+};
+window.SHILITE={
+ 4:['平均能得多少分'],
+ 6:['优势'],
+ 9:['刹车'],
+ 11:['组平均'],
+ 12:['减去均值','除以标准差'],
+ 13:['一点七三'],
+ 15:['两个零件']
+};
+window.SCRIPT=[
+ {s:["欢迎。这份幻灯片带你从零开始，一步步走到 GRPO。每按一次右方向键，屏幕上就多出一样东西，这里的讲解也跟着走到对应的段落。遇到公式时，会先告诉你怎么读，再告诉你它的意思。"],n:"先看一眼整条路线。",b:["","路线图"]},
+ {s:["这一页是路线图。整个故事分五站，每一站都在修补上一站留下的问题。","第一站：强化学习的基本概念，以及它怎么套到大模型上。","第二站：策略梯度。这是所有方法的共同起点：把好回答的概率往上推。","第三站：PPO。它解决的问题是，一步不能迈太大。","第四站是今天的重点：GRPO。我们会用具体数字把它完整算一遍。","最后一站做总结。请记住屏幕下方这句话：强化学习就是让模型多做得分高于预期的事，少做得分低于预期的事。后面所有算法的区别，都在于预期怎么算、一步走多远。"],n:"我们从最基础的概念开始：强化学习到底在学什么？",b:["","强化学习基础"]},
+ {s:["这一页讲强化学习的基本循环。先别管公式，看右边的图。","第一个角色是智能体，就是做决定的那一方。它的决策规则叫策略，用希腊字母 π 表示。","智能体做出一个动作，交给环境。比如下棋时落一颗子。","环境回给智能体两样东西：新的状态，和一个奖励。奖励就是一个数字，越大越好。","然后这个循环一直重复。智能体的目标是让累计奖励尽量大。注意，没有人告诉它标准答案，它只能靠奖励自己摸索。就像训练小狗：做对了给零食，它就慢慢学会了。"],n:"那么这个循环怎么套到大模型上？",b:["强化学习的基本循环","大模型里的对应"]},
+ {s:["这一页把强化学习的概念翻译成大模型的语言。上面是一道应用题，下面是模型正在写的回答，每个小方块是一个 token，红框是下一个要写的 token。","状态：就是题目加上已经写出来的所有 token。»s 下标 t 等于 x 逗号 y 下标小于 t«，意思是第 t 步时，模型能看到题目 x 和前面已经写的内容。","动作：就是下一个 token。模型每写一个 token，就做了一次动作。","策略：就是大模型本身。»π 下标 θ，括号 y 下标 t，竖线 x 逗号 y 下标小于 t«，读作：在看到题目和前文的条件下，模型选择 y_t 这个 token 的概率。θ 是模型的全部参数。","奖励：整段回答写完后打一个分。如果用程序判对错，答对得 1，答错得 0，这就是 RLVR。请特别注意：奖励只在最后给一次，中间每个 token 写得好不好，没有人直接告诉模型。这个特点后面会反复出现。"],n:"有了这些概念，下一页写出我们到底要最大化什么。",b:["强化学习的循环","目标函数"]},
+ {s:["这一页写出目标函数。右边有一个三 token 的小例子，帮你验证公式。","公式一：整段回答的概率，等于每一步概率连乘。»π 下标 θ 括号 y 竖线 x，等于从 t 等于 1 到 T 的连乘，π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。看右边：三个 token 的概率是零点九、零点八、零点五，乘起来是零点三六。","公式二：两边取对数，连乘变成连加。»log π 下标 θ 括号 y 竖线 x，等于对 t 求和，log π 下标 θ 括号 y 下标 t 竖线 x 逗号 y 下标小于 t«。右边的 log 概率加起来是负一点零二，e 的负一点零二次方约等于零点三六，和连乘的结果一致。取 log 的好处是数值稳定、求导方便。","公式三：这就是我们要最大化的目标。»J 括号 θ，等于在 x 服从题库 D、y 服从 π 下标 θ 的条件下，R 括号 x 逗号 y 的期望«。白话：随便抽一道题，让模型写一个回答，平均能得多少分。改参数 θ，就改变了各个回答被写出来的概率，平均分也随之变化。"],n:"问题来了：θ 往哪个方向改，平均分涨得最快？这就需要求梯度。",b:["状态、动作、策略、奖励","策略梯度"]},
+ {s:["这一页推导策略梯度。别怕，一共只有四行，每一行只做一件事。","第四式：固定一道题，把期望写成求和，再对 θ 求梯度。»对 θ 求梯度的 J，等于对所有回答 y 求和，π 下标 θ 的梯度乘以 R 括号 y«。得分 R 不依赖 θ，所以梯度只作用在概率上。","第五式：用一个小技巧，»π 的梯度等于 π 乘以 log π 的梯度«。为什么？因为 log π 的梯度等于 π 的梯度除以 π，两边乘 π 就得到了。代进去后，式子又变回了概率乘以某个东西。","第六式：概率乘以某个东西再求和，就是期望。»梯度 J 等于，在 y 服从 π 下标 θ 时，R 括号 y 乘以 log π 下标 θ 的梯度的期望«。这就是著名的 REINFORCE 公式。一句话：沿着让这个回答更可能出现的方向走，步子大小由它的得分决定。","第七式：期望算不出来，就采样 N 个回答取平均。看右边的条形图：答对的 A 得分为 1，被推高；B 和 C 得分为 0，这一项为零，不推。但因为所有概率加起来是 1，A 变大了，B 和 C 就自然变小了。"],n:"但如果得分全是正数，这个公式会有一个问题。",b:["目标 J","减去基线"]},
+ {s:["这一页解决一个实际问题：分数全是正的怎么办。","先看上面这段话和右边的左半张图。如果三个回答分别得八分、九分、十分，按第七式，三个都会被往上推，只是十分的推得多一点。信号很糊，要采很多样本才能分出好坏，这就叫方差大。","第八式：把 R 换成 R 减 b。»梯度 J 约等于 N 分之一，对 i 求和，括号 R 括号 y 下标 i 减 b，乘以 log π 的梯度«。比预期好的被推高，比预期差的被压低。而且有个好消息：只要 b 不依赖具体回答，减掉它不会改变梯度的期望，因为 log π 梯度的期望恰好是零。所以这是免费的降噪。","第九式：给 R 减 b 起个名字，叫优势。»A 下标 i 等于 R 括号 y 下标 i 减 b«。优势是整门课最重要的概念：这个回答比预期好多少。PPO 和 GRPO 的区别，本质上就是 b 怎么算。","数字检查：看右边图的右半边。取 b 等于平均分九，优势变成负一、零、正一。只有十分的被推高，八分的被压低，方向一目了然。"],n:"那么 b 到底该取多少？最理想的是“当前局面的预期得分”。下一页让另一个模型来估它。",b:["REINFORCE","Actor-Critic"]},
+ {s:["这一页讲 Actor-Critic，也就是 PPO 的基础结构。","思路：基线最好是在当前局面下的预期得分。我们训练另一个模型来估它，叫 Critic，评论家。写答案的模型叫 Actor，演员。看右边的图。","第十式：价值函数。»V 上标 π 括号 s 下标 t，等于从 k 等于零开始，γ 的 k 次方乘以 r 下标 t 加 k 求和的期望«。白话：从这一步开始照着策略写下去，预计总共能拿多少分。在大模型里，就是写到这里，最后答对的概率大概有多少。","第十一式：每一步的优势。»A 下标 t 等于 Q 括号 s 下标 t 逗号 a 下标 t，减 V 括号 s 下标 t«。Q 是选了这个动作之后的预期分，V 是平均预期分，二者之差就是这个 token 选得比平均好多少。","第十二式：Q 不好算，就走一步看看。»δ 下标 t 等于 r 下标 t 加 γ 乘 V 括号 s 下标 t 加 1，减 V 括号 s 下标 t«。走之前估一个分，走一步后再估一个分，估计变好了，说明这一步选得好。","第十三式：GAE，把多步的 δ 加权平均。»A hat 下标 t 等于对 l 求和，γλ 的 l 次方乘以 δ 下标 t 加 l«。这就是 PPO 实际使用的优势。请记住：它完全依赖 Critic 给出的 V，而 Critic 通常和 Actor 一样大。"],n:"有了优势，下一个问题是：每次更新应该走多远？",b:["基线","PPO：一步不能迈太大"]},
+ {s:["这一页进入 PPO。先看问题是什么。","让大模型写回答非常贵，所以我们希望采一批数据就多更新几次。看右边的图，绿点在小步往上爬。但更新几次后，模型已经变了：数据是旧模型写的，我们却在更新新模型。","第十四式：用概率比衡量新旧模型差多少。»r 下标 t 括号 θ，等于 π 下标 θ 括号 a 下标 t 竖线 s 下标 t，除以 π 下标 θ old 括号 a 下标 t 竖线 s 下标 t«。比值等于一，说明没变；等于一点五，说明新模型选这个 token 的概率是旧模型的一点五倍。","第十五式：用概率比乘以优势作为目标。»L 上标 CPI 等于 r 下标 t 乘以 A hat 下标 t 的期望«。在新旧模型相同的那一点，它的梯度和策略梯度一样，好处是同一批数据可以反复优化。","但它有个隐患：没有刹车。只要优势大于零，优化器就会把比值推到二、五、十。看右边的红色虚线，一步跨太远，直接掉下悬崖。而且优势是用旧模型估的，模型变太多后早就不准了。"],n:"PPO 的解决办法是给它装一个刹车，叫裁剪。",b:["优势 A","clip 裁剪"]},
+ {s:["这一页是 PPO 的核心公式。","第十六式：»L 上标 CLIP 等于期望，取 min，前一项是 r 下标 t 乘 A hat 下标 t，后一项是 clip 括号 r 下标 t 逗号 1 减 ε 逗号 1 加 ε，再乘 A hat 下标 t«。clip 的意思是把比值夹在一减 ε 到一加 ε 之间，ε 通常取零点二。min 取两者中更悲观的那个。它让每次更新都待在旧模型附近的安全区里。","分两种情况看。好动作，优势大于零：看右边绿线，比值从一往上涨时目标跟着涨，涨到一点二以后，目标变平了。变平意味着梯度为零，优化器就不再推它了。","坏动作，优势小于零：看右边红线，比值往下降时目标变好，降到零点八以后也变平了，不再继续压。","数字检查：优势等于正一，比值等于一点五。比值乘优势是一点五，裁剪后是一点二乘一等于一点二，取 min 得一点二。再把比值推高也拿不到更多分，所以优化器不会继续推。这就是刹车。"],n:"PPO 套到大模型上，会出现一个很现实的问题：模型太多了。",b:["概率比","4 个模型"]},
+ {s:["这一页看大模型里的 PPO 实际要跑哪些模型。","第一个：策略模型 Actor，就是我们真正在训练的大模型，负责写回答。","第二个：参考模型。它是训练前模型的一份副本，冻结不动，用来防止新模型跑偏。","第三个：奖励模型，负责给整段回答打分。在 RLVR 里，它可以换成一段判对错的程序。","第四个：价值模型 Critic，负责给每个 token 估预期分，用来算第十三式的优势。它也要训练。","第十七式：每个 token 的奖励。»r 下标 t 等于负 β 乘以 log，π 下标 θ 除以 π 下标 ref，最后一个 token 再加上总分 R«。前一项是 KL 惩罚：新模型越偏爱参考模型不爱写的 token，罚得越重，防止它钻空子。注意，PPO 把这个惩罚放进了奖励里。","痛点来了，看右边红框的 Critic。第一，它和 Actor 一样大，显存和计算几乎翻倍。第二，奖励只在最后给一次，Critic 要学会给每个 token 估分，非常难学准。估不准，优势就不准。于是有人问：能不能干脆不要 Critic？"],n:"GRPO 的回答是：能。办法是让同一道题的几个回答互相比较。",b:["PPO 裁剪","GRPO"]},
+ {s:["从这一页开始是重点：GRPO，组相对策略优化。先看整体思路，左边是一道题。","第一步：同一个模型，对同一道题采样 G 次，这里 G 等于 4，得到四个不同的回答。","第二步：验证器给每个回答打分。第一个和第三个答对了，得 1；第二个和第四个答错了，得 0。","第三步：把四个分数求平均，得到组平均零点五。这个平均分就是基线，它代替了 Critic 估出来的 V。","第四步：高于平均的回答，概率推高；低于平均的，概率压低。关键替换就是下面这句话：基线从 Critic 估出来的 V，变成了同组回答的平均分。不用训练任何额外模型。"],n:"下一页把这个想法写成公式。",b:["PPO 的 4 个模型","组相对优势公式"]},
+ {s:["这一页写出组相对优势的公式。右边上方是刚才那四个分数在数轴上的位置，下方是我们之前的两个优势公式，方便对比。","第十八式：一道题 q 采 G 个回答，各自打分。»q 映射到 o 下标 1 到 o 下标 G，得分 r 下标 1 到 r 下标 G«。q 就是题目，o 是回答，这是 DeepSeekMath 论文的记号。","第十九式：组内平均分。»μ 等于 G 分之一，对 j 从 1 到 G 求和 r 下标 j«。它就是新的基线 b。看右边，μ 在零点五的位置。","第二十式：组内标准差。»σ 等于根号下，G 分之一，对 j 求和，括号 r 下标 j 减 μ 的平方«。它衡量分数分散得多开。除以它是为了统一尺度，不管奖励是零一还是零到一百，优势的大小都差不多。","第二十一式，GRPO 的核心：»A hat 下标 i 等于，r 下标 i 减 μ，再除以 σ«。也就是减去均值、除以标准差。和第九式比，b 换成了组均值，再多除了一个 σ。右边可以看到，答对的优势是正一，答错的是负一。","第二十二式：»A hat 下标 i 逗号 t 等于 A hat 下标 i«，同一个回答里的每个 token 共享同一个优势。和 PPO 的第十三式相比，GRPO 不再逐个 token 估优势，整段对了，里面每个 token 都算好。"],n:"公式有了，下一页用具体数字完整算一遍。",b:["GRPO 的想法","带数字算一遍"]},
+ {s:["这一页用具体数字算一遍。题目是：三盒笔每盒十二支，送出八支后还剩几支，正确答案二十八。","先看四个回答。第一个先乘后减，得二十八，对。第二个顺序错了，先算十二减八，得十二，错。第三个也对。第四个把乘当成了加，得七，错。所以得分是一、零、一、零。","算组均值：»μ 等于一加零加一加零，除以四，等于零点五«。","算组标准差：每个得分减去零点五，要么正零点五，要么负零点五，平方都是零点二五，平均还是零点二五，开根号得零点五。»σ 等于根号零点二五，等于零点五«。","算优势：答对的，»一减零点五，除以零点五，等于正一«；答错的，»零减零点五，除以零点五，等于负一«。","更新方向：正一的两个回答，概率要提高；负一的两个，概率要降低。","换个情况：如果四个里只有一个对，均值是零点二五，标准差约零点四三三。答对的优势是零点七五除以零点四三三，约等于正一点七三；答错的约等于负零点五八。难题上偶尔做对一次，会被重重奖励。","再换个情况：如果四个全对或者全错，所有得分都等于均值，标准差为零，优势全是零。实现时分母会加一个很小的数，防止除以零。这道题不提供任何学习信号，相当于白算了。记住这一点，后面讲改进时会用到。"],n:"有了优势，怎么真正去更新模型？下一页先看一个简化版本。",b:["组相对优势公式","优势如何变成更新"]},
+ {s:["这一页看优势怎么变成对模型的更新。先用一个简化版目标。","第一步：回答一的 log 概率，等于它每个 token 的 log 概率相加，这就是第二式。这里把回答简化成六个 token，每个下面写着它的 log 概率。","加起来：负零点二，负零点三五，负零点六，负零点四五，负零点一五，负零点二五，合计 »log π 括号 o 下标 1 竖线 q，等于负二«。","第二步：四个回答都这样算出 log 概率。左边表格最后一列，是优势乘以 log 概率。注意负一乘以负三点一等于正三点一。","第三步，简化版目标：»J 简，等于 G 分之一，对 i 求和，A hat 下标 i 乘以 log π 下标 θ 括号 o 下标 i 竖线 q«。这就是第七、第八式的组相对版本。在第一次更新时新旧模型相同，概率比都是一，完整 GRPO 目标的梯度和它一样。","代入数字：四分之一乘以，负二加三点一减二点四加三点五，等于四分之一乘以二点二，等于零点五五。","要让 J 变大：优势为正的一号和三号回答，log 概率要往零靠近，也就是概率变大；优势为负的二号和四号，log 概率要变得更负，也就是概率变小。梯度上升会自动这样改参数。这一页就是 GRPO 学习的本质。"],n:"简化版明白了，下一页看论文里的完整公式，它只是在这个基础上加了两样东西。",b:["带数字的优势","完整目标函数"]},
+ {s:["这一页拆完整的 GRPO 目标函数。右边是三个要用到的旧公式：PPO 裁剪、组相对优势、PPO 的 KL。","第二十三式，完整版：»J 下标 GRPO 括号 θ，等于期望，G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和，大括号里，min 括号 ρ 下标 i 逗号 t 乘 A hat 下标 i 逗号 t，以及 clip 括号 ρ 下标 i 逗号 t 逗号 1 减 ε 逗号 1 加 ε 乘 A hat 下标 i 逗号 t，再减去 β 乘以 π 下标 θ 和 π 下标 ref 之间的 KL 散度«。看着吓人，其实只有三块，下面一块一块拆。","第一块，第二十四式：概率比。»ρ 下标 i 逗号 t 等于，π 下标 θ 括号 o 下标 i 逗号 t 竖线 q 逗号 o 下标 i 逗号小于 t，除以 π 下标 θ old 的同一项«。它和 PPO 的第十四式完全一样，只是换了记号。因为仍然要一批数据更新多次，所以仍然需要刹车。","第二块，第二十五式：两层平均。»G 分之一对 i 求和，o 下标 i 长度分之一对 t 求和«。先在一个回答内部按 token 平均，再在组内平均。里面用的优势就是第二十一式。","第三块，第二十六式：KL 惩罚。»π 下标 ref 除以 π 下标 θ，减去 log 括号 π 下标 ref 除以 π 下标 θ，再减一«。和 PPO 不同，GRPO 不把它加进奖励，而是直接在目标函数里减掉，这样优势就保持了干净的组内比较。","总结一下：和 PPO 比，GRPO 只改了两个零件。优势从哪里来：从 Critic 换成了组内比较。KL 放在哪里：从奖励挪到了目标函数。裁剪和概率比原样保留。"],n:"第三块 KL 的形状很有意思，下一页单独看一下。",b:["简化版目标","KL 项"]},
+ {s:["这一页专门讲 KL 项。","为什么要拴住模型？只追分数，模型可能学会钻验证器的空子，或者说话越来越怪。参考模型是训练前的自己，KL 惩罚量的就是现在的模型离原来的自己有多远。","第二十七式：令 x 等于参考模型概率除以当前模型概率，第二十六式就变成 »f 括号 x 等于 x 减 ln x 减 1，大于等于零«。看右边的曲线：在 x 等于一，也就是新旧模型看法一致时，它等于零；往两边走都会变大，而且永远不会是负数。","数字检查一，小偏离：当前模型概率零点五，参考模型零点四，x 等于零点八，»f 等于零点八减 ln 零点八减一，约等于零点零二«，几乎不罚。","数字检查二，大偏离：当前模型概率零点八，参考模型只有零点二，x 等于零点二五，»f 约等于零点六四«，罚得重得多。","β 控制绳子的松紧，DeepSeekMath 里取零点零四。β 太大，模型学不动；太小，容易跑偏。也有一些后来的工作在纯验证器打分的推理训练里，干脆去掉了这一项。"],n:"所有零件都讲完了，下一页把它们串成一轮完整的训练。",b:["完整目标函数","一轮训练流程"]},
+ {s:["这一页把一轮 GRPO 训练从头到尾走一遍。","第一步：从题库里抽一批题目。","第二步：对每道题，让当前的旧模型写 G 个回答。","第三步：给每个回答打分，可以用验证程序，也可以用奖励模型。","第四步：组内标准化，用第二十一式算出每个回答的优势。","第五步：用第二十三式做梯度上升，更新几步之后，把旧模型换成新模型，然后回到第一步，重复成千上万轮。","最后把开头的 RLVR 连起来：如果第三步用程序判对错，比如数学答案比对、代码跑单元测试，那就是 RLVR 加 GRPO。DeepSeek-R1 就是这样训练推理能力的。整个循环里只有一个模型在训练，没有 Critic。"],n:"下一页用一张表，把 PPO 和 GRPO 并排对比。",b:["KL 项","PPO vs GRPO"]},
+ {s:["这一页用一张表对比 PPO 和 GRPO，一行一行看。","优势从哪来：PPO 靠 Critic 估的价值，再用 GAE 计算；GRPO 用同组回答的均值和标准差。","要训练几个模型：PPO 是 Actor 加 Critic 两个，GRPO 只有 Actor 一个。","优势的粒度：PPO 每个 token 一个优势；GRPO 一整段回答一个优势，所有 token 共享。","KL 放在哪：PPO 加进每个 token 的奖励；GRPO 直接从目标函数里减掉。","代价：PPO 显存和计算大，Critic 难训；GRPO 每道题要采 G 个回答，采样量变大。","最适合的场景：PPO 适合奖励密集、需要逐步评估的任务；GRPO 最适合答案可以验证、奖励只在最后的任务，比如数学和代码，也就是 RLVR。"],n:"GRPO 也不是完美的。最后看看它的几个坑，以及后来的改进。",b:["一轮训练流程","GRPO 的坑"]},
+ {s:["这一页是进阶内容，第一次学可以先跳过。它讲 GRPO 的四个坑，以及 DAPO 和 Dr. GRPO 这两个后续工作是怎么改的。","坑一：全对或全错的组没有信号。前面算过，标准差为零时优势全为零，这批采样白花了。改进是 DAPO 的动态采样：把这些组过滤掉，补采到批次填满。","坑二：长度偏差。第二十五式里除以回答长度，一个错的回答越长，摊到每个 token 的惩罚越小，模型可能学会错的时候就写长一点。改进：Dr. GRPO 去掉这个长度归一化；DAPO 改成在整个批次的所有 token 上一起平均。","坑三：裁剪上限压制探索。一个原本概率很低的好 token，每次只能涨一点点，模型越来越保守。改进是 DAPO 的 clip-higher：上下界分开设，上界放宽。","坑四：除以标准差让题目权重失衡。几乎全对或几乎全错的题，标准差很小，除完后优势被放大。改进：Dr. GRPO 去掉除以标准差，只保留减均值。"],n:"最后，我们把整条演进链串起来。",b:["PPO vs GRPO","总结"]},
+ {s:["最后一页，把整条演进链串起来。每一代只换了一个零件。","第一代 REINFORCE：»R 乘以 log π 的梯度«，好回答往上推。问题是信号糊、方差大。","第二代，加基线：»括号 R 减 b，乘以 log π 的梯度«，只推比预期好的。问题是 b 怎么定。","第三代 Actor-Critic：b 等于 V，训练一个 Critic 来估。问题是一步可能迈太大。","第四代 PPO：加上裁剪，把概率比夹在一减 ε 到一加 ε 之间。问题是 Critic 又大又难训。","第五代 GRPO：b 等于组均值，同一道题的 G 个回答互相比，扔掉 Critic，KL 移进目标函数。","记住三句话。第一，一切都是优势乘以 log 概率的梯度，区别只在优势怎么算。第二，PPO 的贡献是刹车，GRPO 完整保留了它。第三，GRPO 的贡献是用同组回答当基线，省掉 Critic，特别适合答案可以验证的 RLVR 任务。谢谢。"],n:"",b:["GRPO 的坑","符号速查表"]},
+ {s:["这是附录：全部符号的速查表。每一行写着这个符号是什么意思，以及它在贯穿全程的笔盒题里取什么值。看到不认识的符号，按 G 跳到这一页查。"],n:"",b:["总结",""]}
+];
+</script>
+<script>
+{
+const SC=window.SCRIPT||[];
+const EQ=window.EQS||{};
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const LBL=window.EQLABEL||{};const lab=k=>LBL[k]||'('+k+')';
+const NEWK=new Set(window.EQ_NEW||[]);
+const slides=[...document.querySelectorAll('.slide')];
+slides.forEach(x=>{const h=x.querySelector('h1,h2');if(h)h.dataset.tex=h.textContent});
+const TITLES=slides.map(x=>{const h=x.querySelector('h1,h2');return h?h.innerHTML.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim():''});
+const stage=document.getElementById('stage'),view=document.getElementById('view');
+for(const sl of slides){
+  for(const ln of sl.querySelectorAll('.ln')){
+    const uses=(ln.dataset.uses||'').split(',').filter(Boolean);
+    const via=document.createElement('div');via.className='via';
+    via.innerHTML='<b>↓</b>'+(ln.dataset.via?'<span></span>':'')+uses.map(u=>`<span class="chip" data-k="${u}">用到 ${lab(u)}</span>`).join('');
+    if(ln.dataset.via) via.querySelector('span').textContent=ln.dataset.via;
+    ln.prepend(via);
+    if(ln.dataset.how||ln.dataset.sym||ln.dataset.why){
+      const a=document.createElement('div');a.className='ann';
+      let h='';
+      if(ln.dataset.why)h+=`<p class="how why"><b>为什么重要 · </b>${ln.dataset.why}</p>`;
+      if(ln.dataset.how)h+=`<p class="how"><b>怎么来的 · </b>${ln.dataset.how}</p>`;
+      if(ln.dataset.ex)h+=`<p class="how ex"><b>笔盒题例子 · </b>${ln.dataset.ex}</p>`;
+      const sy=(ln.dataset.sym||'').split(';;').map(x=>x.trim()).filter(Boolean);
+      if(sy.length)h+='<div class="sh">符号说明（本行每个符号，标黄的是关键）</div><div class="sy">'+sy.map(x=>{let [t,d]=x.split('::');t=t.trim();const key=t.startsWith('!');if(key)t=t.slice(1);return `<div class="${key?'key':''}"><span class="t">\\(${esc(t)}\\)</span><span class="d">${(d||'').trim()}</span></div>`}).join('')+'</div>';
+      a.innerHTML=h;ln.append(a);
+    }
+    if(ln.dataset.eq){const t=document.createElement('span');t.className='tag';t.textContent=lab(ln.dataset.eq);ln.append(t)}
+  }
+  const body=sl.querySelector('.body[data-rail]');
+  if(body){
+    const keys=body.dataset.rail.split(',').filter(Boolean);
+    const rail=document.createElement('aside');rail.className='rail';
+    rail.innerHTML=(keys.length?'<div class="rh">前面的公式（本页会用到）</div>':'')+keys.map(k=>{const e=EQ[k]||[k,'',''];return `<div class="card" data-k="${k}"><span class="src">${e[1]}</span><span class="no">${lab(k)}</span> ${e[0]}<div class="ct">\\(${e[2]}\\)</div></div>`}).join('');
+    body.append(rail);
+    const rf=body.querySelector('.railfig');if(rf)rail.insertBefore(rf,rail.firstChild);
+  }
+  {const i=slides.indexOf(sl),b=SC[i]&&SC[i].b;if(b&&(b[0]||b[1])){const d=document.createElement('div');d.className='bridge';d.innerHTML=`<span>${b[0]?'← 承接 <b>'+esc(b[0])+'</b>':''}</span><span>${b[1]?'下一步 → <b>'+esc(b[1])+'</b>':''}</span>`;sl.append(d)}}
+  sl.max=Math.max(0,...[...sl.querySelectorAll('[data-s],[data-on]')].map(e=>+(e.dataset.s||e.dataset.on)),...[...sl.querySelectorAll('[data-only]')].flatMap(e=>e.dataset.only.split(',').map(Number)));
+}
+const total=slides.reduce((a,s)=>a+ +s.dataset.plan,0);
+const prog=document.getElementById('prog');
+prog.innerHTML=slides.map((s,i)=>`<i style="width:${s.dataset.plan/total*100}%;background:${s.classList.contains('E')?'var(--acc)':'var(--pr)'};opacity:.25"></i>`).join('');
+let cur=0,step=0;
+const AUD=location.hash==='#audience';if(AUD)document.body.classList.add('audience');
+let bc=null;try{bc=new BroadcastChannel('deck:'+document.title)}catch(e){}
+let aud=null,remote=false,hasPresenter=false;
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('act',i===cur));
+  const sl=slides[cur];
+  const used=new Set(),seen=new Set();
+  for(const e of sl.querySelectorAll('[data-s]')){const s=+e.dataset.s;e.classList.toggle('hid',step<s);e.classList.toggle('cur',s===step&&step>0)}
+  for(const e of sl.querySelectorAll('[data-on]'))e.classList.toggle('on',step>=+e.dataset.on);
+  for(const e of sl.querySelectorAll('[data-only]'))e.classList.toggle('on',e.dataset.only.split(',').map(Number).includes(step));
+  for(const ln of sl.querySelectorAll('.ln')){const s=+(ln.dataset.s||0);const u=(ln.dataset.uses||'').split(',').filter(Boolean);if(s<=step)u.forEach(k=>seen.add(k));if(s===step)u.forEach(k=>used.add(k))}
+  for(const c of sl.querySelectorAll('.card')){const k=c.dataset.k;c.classList.toggle('use',used.has(k));c.classList.toggle('seen',seen.has(k))}
+  const c=sl.querySelector('.ln.cur');
+  setTimeout(()=>{if(c){const d=c.closest('.deriv');if(d){const top=c.offsetTop-d.offsetTop;if(top+c.offsetHeight>d.scrollTop+d.clientHeight||top<d.scrollTop)d.scrollTo({top:Math.max(0,top-d.clientHeight+c.offsetHeight+16),behavior:'smooth'})}}
+  else{const d=sl.querySelector('.deriv');if(d&&step===0)d.scrollTop=0}},380);
+  document.getElementById('ctr').textContent=`${CH[chapOf(cur)].t} · ${cur+1}/${slides.length} · 第 ${step}/${sl.max} 步`;
+  markToc();updMarks();
+  [...prog.children].forEach((b,i)=>b.style.opacity=i<cur?.9:i===cur?.6:.2);
+  const n=sl.querySelector('aside.notes');document.getElementById('notes').textContent=n?n.textContent:((SC[cur]&&SC[cur].s[step])||'').replace(/[»«]/g,'');
+  if(!AUD){try{history.replaceState(null,'','#s'+cur)}catch(e){}}
+  pres();
+  if(!remote)send({t:'deck',cur,step});
+  remote=false;
+}
+function send(m){if(AUD){try{if(window.opener&&!window.opener.closed){window.opener.postMessage(m,'*');return}}catch(e){}try{bc&&bc.postMessage(m)}catch(e){}return}try{bc&&bc.postMessage(m)}catch(e){}try{if(aud&&!aud.closed)aud.postMessage(m,'*')}catch(e){}}
+function fmtS(t){return markS(esc(t).replace(/»(.*?)«/g,'<span class="read">$1</span>'),cur)}
+let pvBuilt=-1;
+function pres(){
+  if(!document.body.classList.contains('presenter'))return;
+  const d=SC[cur]||{s:[],n:''};const sl=slides[cur];
+  document.getElementById('pvh').innerHTML=`${esc(CH[chapOf(cur)].t)} · 第 ${cur+1} / ${slides.length} 页 · 第 ${step} / ${sl.max} 步<b>${esc(sl.querySelector('h1,h2').dataset.tex)}</b>`;
+  try{if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([document.getElementById('pvh')])}catch(e){}
+  const scr=document.getElementById('scr');
+  if(pvBuilt!==cur){
+    scr.innerHTML=d.s.map((t,i)=>{const eqs=[...sl.querySelectorAll('.ln')].filter(l=>+(l.dataset.s||0)===i&&l.dataset.eq).map(l=>'('+l.dataset.eq+')');return `<div class="st" data-i="${i}"><span class="kk">${i===0?'进入本页':'第 '+i+' 次点击'}${eqs.length?' · 出现公式 '+eqs.join(' '):''}</span>${fmtS(t)}</div>`}).join('')+(d.n?`<div class="tr">${fmtS(d.n)}</div>`:'');
+    pvBuilt=cur;scr.scrollTop=0;
+  }
+  scr.querySelectorAll('.st').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('now',i===step);e.classList.toggle('done',i<step)});
+  const now=scr.querySelector('.st.now');if(now)now.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function onMsg(m){if(!m||typeof m!=='object')return;
+  if(m.t==='deck'&&AUD){remote=true;cur=Math.min(m.cur,slides.length-1);step=m.step;render()}
+  else if(m.t==='nav'&&!AUD){m.d>0?next():prev()}
+  else if(m.t==='hello'&&!AUD){send({t:'deck',cur,step})}
+  else if(m.t==='go'&&!AUD){cur=Math.max(0,Math.min(+m.cur,slides.length-1));step=Math.min(+m.step||0,slides[cur].max);render()}}
+if(bc)bc.onmessage=e=>onMsg(e.data);
+addEventListener('message',e=>onMsg(e.data));
+function next(){if(AUD&&hasPresenter){send({t:'nav',d:1});return}if(step<slides[cur].max)step++;else if(cur<slides.length-1){cur++;step=0}render()}
+function prev(){if(AUD&&hasPresenter){send({t:'nav',d:-1});return}if(step>0)step--;else if(cur>0){cur--;step=slides[cur].max}render()}
+function fit(){const W=view.clientWidth,H=view.clientHeight;const s=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*s)/2}px,${(H-720*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+stage.addEventListener('click',e=>{if(e.target.closest('.deriv')&&getSelection().toString())return;next()});
+stage.addEventListener('contextmenu',e=>{e.preventDefault();prev()});
+document.getElementById('bn').onclick=next;document.getElementById('bp').onclick=prev;
+document.getElementById('bpv').onclick=()=>{document.body.classList.toggle('presenter');pvBuilt=-1;fit();pres()};
+document.getElementById('baw').onclick=()=>{
+  const msg=document.getElementById('pvmsg');
+  try{aud=window.open(location.href.split('#')[0]+'#audience','deck-audience');}catch(e){aud=null}
+  if(!aud){msg.textContent='当前查看器不允许打开第二个窗口。请下载 HTML 文件，用 Chrome 打开后再点“观众窗口”。';}
+  else{msg.textContent='观众窗口已打开：拖到投影屏幕上按 F11 全屏，在这里继续翻页即可。';setTimeout(()=>send({t:'deck',cur,step}),600)}
+  document.body.classList.add('presenter');pvBuilt=-1;fit();pres();
+};
+document.getElementById('ba').onclick=()=>document.body.classList.toggle('allann');
+document.getElementById('bt').onclick=()=>document.getElementById('notes').classList.toggle('show');
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(['ArrowRight',' ','PageDown','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
+  else if(e.key==='a'||e.key==='A')document.body.classList.toggle('allann');
+  else if(e.key==='p'||e.key==='P'){document.getElementById('bpv').click()}
+  else if(e.key==='Home'){cur=0;step=0;render()}
+  else if(e.key==='End'){cur=slides.length-1;step=slides[cur].max;render()}
+});
+const CH=[];slides.forEach((s,i)=>{if(s.dataset.chap)CH.push({t:s.dataset.chap,i})});
+if(!CH.length||CH[0].i!==0)CH.unshift({t:(TITLES[0]||'开始'),i:0});
+function chapOf(i){let c=0;CH.forEach((x,k)=>{if(x.i<=i)c=k});return c}
+CH.forEach(c=>{if(c.i>0&&prog.children[c.i])prog.children[c.i].classList.add('cs')});
+const toc=document.getElementById('toc');
+toc.innerHTML=CH.map((c,k)=>{const end=k+1<CH.length?CH[k+1].i:slides.length;
+  return `<button class="tch" data-i="${c.i}"><span class="tk">${k<9?k+1:''}</span>${esc(c.t)}</button>`+
+  slides.slice(c.i,end).map((s,j)=>`<button class="tsl" data-i="${c.i+j}">${c.i+j+1}. ${esc(TITLES[c.i+j]||'')}</button>`).join('')}).join('');
+function markToc(){const ch=chapOf(cur);toc.querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('now',b.classList.contains('tch')?CH[ch].i===i:i===cur)})}
+function closeToc(){toc.classList.remove('show')}
+function toggleToc(){toc.classList.toggle('show');if(toc.classList.contains('show')){const n=toc.querySelector('.tsl.now');n&&n.scrollIntoView({block:'center'})}}
+function go(i,s){i=Math.max(0,Math.min(slides.length-1,i));s=s||0;closeToc();
+  if(AUD&&hasPresenter){send({t:'go',cur:i,step:s});return}
+  cur=i;step=Math.min(s,slides[i].max);render()}
+toc.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){e.stopPropagation();go(+b.dataset.i,0)}});
+prog.addEventListener('click',e=>{const k=[...prog.children].indexOf(e.target);if(k>=0)go(k,0)});
+document.getElementById('bg').onclick=e=>{e.stopPropagation();toggleToc()};
+document.querySelectorAll('[data-jump]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();const k=slides.indexOf(document.getElementById(el.dataset.jump));if(k>=0)go(k,0)}));
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='g'||e.key==='G'){e.preventDefault();toggleToc()}
+  else if(e.key==='Escape')closeToc();
+  else if(/^[1-9]$/.test(e.key)&&CH[+e.key-1]){e.preventDefault();go(CH[+e.key-1].i,0)}});
+document.addEventListener('click',e=>{if(toc.classList.contains('show')&&!e.target.closest('#toc,#bg')){closeToc();e.stopPropagation();e.preventDefault()}},true);
+{const pv=document.getElementById('pv');const hd=document.createElement('div');hd.id='pvdrag';hd.title='拖动调整宽度 · 双击复位';pv.prepend(hd);
+ const setW=w=>{w=Math.max(18,Math.min(70,w));document.body.style.setProperty('--pvw',w+'%');try{localStorage.setItem('deck-pvw',w)}catch(e){}fit()};
+ try{const w=+localStorage.getItem('deck-pvw');if(w)document.body.style.setProperty('--pvw',w+'%')}catch(e){}
+ hd.addEventListener('pointerdown',e=>{e.preventDefault();hd.setPointerCapture(e.pointerId);document.body.classList.add('pvdragging')});
+ hd.addEventListener('pointermove',e=>{if(!document.body.classList.contains('pvdragging'))return;setW((innerWidth-e.clientX)/innerWidth*100)});
+ const end=()=>document.body.classList.remove('pvdragging');hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+ hd.addEventListener('dblclick',()=>setW(38));hd.addEventListener('click',e=>e.stopPropagation());}
+function wrapPhrases(root,phrases){if(!phrases||!phrases.length)return;
+  const skip=el=>el.closest('svg,mjx-container,script,style,.tag,.chip,.via,h1,h2,mark');
+  phrases.forEach(ph=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!skip(n.parentElement)&&n.nodeValue.includes(ph)?1:3});
+    const n=w.nextNode();if(!n)return;const i=n.nodeValue.indexOf(ph);const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+ph.length);const m=document.createElement('mark');m.className='hi';try{r.surroundContents(m)}catch(e){}})}
+slides.forEach((sl,i)=>wrapPhrases(sl,(window.HILITE||{})[i]));
+function updMarks(){const sl=slides[cur];if(!sl)return;sl.querySelectorAll('mark.hi').forEach(m=>{const vis=!m.closest('.hid');if(!vis)m.classList.remove('on');else if(!m.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('on')))})}
+function markS(html,i){const ps=(window.SHILITE||{})[i]||[];if(!ps.length)return html;
+  return html.split(/(<[^>]+>)/).map(seg=>seg[0]==='<'?seg:ps.reduce((s,p)=>{const e=esc(p);return s.split(e).join('<mark>'+e+'</mark>')},seg)).join('')}
+const h=/^#s(\d+)$/.exec(location.hash);if(h)cur=Math.min(+h[1],slides.length-1);
+if(AUD){addEventListener('message',e=>{if(e.data&&e.data.t==='deck')hasPresenter=true});if(bc)bc.addEventListener('message',e=>{if(e.data&&e.data.t==='deck')hasPresenter=true});send({t:'hello'})}
+render();
+}
+</script>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global',displayAlign:'left',displayIndent:'0.4em'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+</body></html>
