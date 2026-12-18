@@ -46,13 +46,15 @@ h2{font-size:30px;line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
 .ans::before{content:"🎤 面试这样答";display:block;font-size:13px;font-weight:700;color:var(--gr);margin-bottom:2px}
 .ana{border:1.5px dashed var(--or);border-radius:10px;padding:6px 14px;margin:8px 0;font-size:17px;line-height:1.5;background:light-dark(#b26a000d,#ffb5471a)}
 .ana::before{content:"🎮 DNF 类比";display:block;font-size:13px;font-weight:700;color:var(--or)}
-.tw{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:20px;height:100%;min-height:0}
+.tw{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;height:100%;min-height:0}
 .topo text{font:13px "Noto Sans SC",sans-serif;fill:var(--mut)}
 .topo .bx{font-size:15px;font-weight:700;fill:var(--ink)}
 .topo .num{font-size:13px;font-weight:700}
 .plain{border-radius:10px;padding:6px 14px;margin:8px 0;font-size:17px;line-height:1.5;background:var(--prt);border:1.5px solid var(--pr)}
 .plain::before{content:"🗣️ 大白话";display:block;font-size:13px;font-weight:700;color:var(--pr)}
 .mini>svg,.flow>svg{display:block;width:100%;height:auto}
+.mini>svg{max-height:500px}.mini.big>svg{max-height:560px}
+.body:has(>.rail .mini){grid-template-columns:minmax(0,1fr) 380px}
 .rmt{border-collapse:collapse;width:100%;font-size:15.5px}
 .rmt td,.rmt th{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}
 .rmt th{color:var(--mut);font-weight:500;font-size:13px}
@@ -441,58 +443,7 @@ aside.notes{display:none}
       <div class="ln bad" data-s="6" data-via="两条红线：明令禁止" data-how="① 裸 publish 直投：API 跳过 outbox 直接发队列，就是 §5 的两种死法。② lease 过期后，必须交给 Sweeper 按规矩回收，绝不手动裸改状态：那个看起来崩了的 Worker 可能还活着，裸改会让两个人同时跑同一个任务。"><div class="lt"><span class="n">✗</span>不准<b>裸 publish 直投</b>；lease 过期交给 Sweeper，<b>绝不裸改</b>。</div></div>
       <div class="ans" data-s="7">请求进来，API 在一个事务里写三行，马上返回。Dispatcher 扫 outbox，投到队列，再打标。Worker 取到任务后，先用条件更新抢租约，抢到才执行；执行完先把终态写进数据库，再 ack。所有进程都可能崩，但状态都在数据库里，任何一步崩了都能恢复。</div>
     </div>
-    <div class="railfig" style="margin:0">
-      <svg class="topo" viewBox="0 0 470 466">
-        <defs>
-          <marker id="tb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker>
-          <marker id="to" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker>
-          <marker id="tg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker>
-          <marker id="tr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
-        </defs>
-        <rect x="34" y="8" width="190" height="42" rx="6" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text class="bx" x="46" y="34">前端</text><text x="96" y="34">POST · cancel · SSE</text>
-        <path d="M129 50 V74" stroke="var(--pr)" stroke-width="2" marker-end="url(#tb)"/>
-        <rect x="34" y="76" width="190" height="48" rx="6" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text class="bx" x="46" y="98">API 进程</text><text x="46" y="116">只登记 · ≤100ms</text>
-        <rect x="34" y="168" width="190" height="48" rx="6" fill="var(--card)" stroke="var(--or)" stroke-width="2"/><text class="bx" x="46" y="190">Dispatcher</text><text x="46" y="208">独立循环 · 退避重试</text>
-        <rect x="34" y="250" width="190" height="62" rx="6" fill="var(--card)" stroke="var(--or)" stroke-width="2"/><text class="bx" x="46" y="270">Queue</text><text x="104" y="270" fill="var(--acc)">at-least-once</text>
-        <rect x="46" y="278" width="166" height="26" rx="3" fill="light-dark(#b26a0014,#ffb54726)"/><text x="54" y="296">job · {"run_id":"run_123"}</text>
-        <rect x="34" y="346" width="190" height="92" rx="6" fill="var(--card)" stroke="var(--gr)" stroke-width="2"/><text class="bx" x="46" y="368">Worker 池</text>
-        <path d="M290 36 v380 a85 14 0 0 0 170 0 v-380" fill="light-dark(#7b3fa00d,#c79bff14)" stroke="#7b3fa0" stroke-width="2"/>
-        <ellipse cx="375" cy="36" rx="85" ry="14" fill="var(--card)" stroke="#7b3fa0" stroke-width="2"/>
-        <text class="bx" x="375" y="41" text-anchor="middle" fill="#7b3fa0">PostgreSQL</text>
-        <text x="300" y="82" class="bx">agent_runs</text><text x="300" y="98">status · lease · attempts</text>
-        <text x="300" y="128" class="bx">run_events</text>
-        <text x="300" y="160" class="bx">agent_steps</text>
-        <text x="300" y="206" class="bx" fill="var(--or)">outbox_jobs</text><text x="300" y="222">pending → dispatched</text>
-        <text x="300" y="262">job_queue（作业模拟）</text>
-        <text x="300" y="292" fill="var(--acc)">dead_letter_jobs</text>
-        <text x="300" y="322">refund_records</text>
-        <text x="375" y="400" text-anchor="middle" fill="#7b3fa0" font-weight="700">进程可以死，表不能丢</text>
-        <g data-s="1"><path d="M224 100 H288" stroke="var(--pr)" stroke-width="2.5" marker-end="url(#tb)"/><text class="num" x="236" y="92" fill="var(--pr)">①</text><text class="num" x="232" y="118" fill="var(--pr)">写三行</text></g>
-        <g data-s="2">
-          <path d="M288 210 H226" stroke="var(--or)" stroke-width="2.5" marker-end="url(#to)"/><text class="num" x="236" y="204" fill="var(--or)">② 扫</text>
-          <path d="M129 216 V248" stroke="var(--or)" stroke-width="2.5" marker-end="url(#to)"/><text class="num" x="136" y="238" fill="var(--or)">③ publish</text>
-          <path d="M224 262 C258 262 258 218 288 218" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#to)"/><text class="num" x="232" y="250" fill="var(--or)">④ 标</text>
-        </g>
-        <g data-s="3">
-          <path d="M150 312 V344" stroke="var(--or)" stroke-width="2.5" marker-end="url(#to)"/><text class="num" x="156" y="334" fill="var(--or)">⑤ dequeue</text>
-          <path d="M224 362 C262 362 262 92 288 88" fill="none" stroke="var(--gr)" stroke-width="2.5" marker-end="url(#tg)"/><text class="num" x="232" y="384" fill="var(--gr)">⑥</text>
-          <text x="46" y="390">⑥ 条件 UPDATE 抢 lease</text>
-        </g>
-        <g data-s="4">
-          <path d="M224 404 C276 404 276 160 288 156" fill="none" stroke="var(--gr)" stroke-width="2" marker-end="url(#tg)"/>
-          <text x="46" y="409">⑦ 执行 Harness Loop</text><text class="num" x="232" y="404" fill="var(--gr)">⑦</text>
-        </g>
-        <g data-s="5">
-          <text x="46" y="428" fill="var(--gr)" font-weight="700">⑧ 先落终态 → 再 ack</text>
-          <path d="M70 346 V314" stroke="var(--gr)" stroke-width="2.5" marker-end="url(#tg)"/><text class="num" x="76" y="334" fill="var(--gr)">⑧ ack</text>
-        </g>
-        <g data-s="6">
-          <path d="M34 112 H16 V290 H32" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#tr)"/>
-          <text class="num" x="4" y="200" fill="var(--acc)" transform="rotate(-90 10 200)">✗ 裸 publish 直投</text>
-          <text class="num" x="34" y="456" fill="var(--acc)">lease 过期 → Sweeper 回收，绝不裸改</text>
-        </g>
-      </svg>
-    </div>
+    <div class="railfig" style="margin:0"><div class="mini big" data-hl="1:a1,api,runs,events,outbox;2:a2,a3,a4,disp,job,outbox;3:a5,a6,worker,runs;4:a7,steps;5:a8,runs;6:red1,red2;7:db"></div><div class="cap">和课件同一张图：红框跟着左边的步骤走。</div></div>
   </div></div>
   <aside class="notes">①写三行 → ②③④派单 → ⑤⑥抢租约 → ⑦执行 → ⑧先写库再 ack → 两条红线。</aside>
 </section>
@@ -1064,45 +1015,81 @@ window.SCRIPT=[
      "练习方法：每天挑两道，不看讲义，用英文讲两分钟，再找人追问。"],
   n:"",b:["Q13 安全","" ]}
 ];
-/* mini topology map: data-hl="step:part,part;step:part" → red overlays shown only at those clicks */
+/* topology map, laid out like the course figure: data-hl="step:part,part;..." → red overlays only at those clicks */
 {
-const B={fe:[8,8,150,30,'前端','var(--pr)'],api:[8,48,150,34,'API 进程','var(--pr)'],disp:[8,104,150,34,'Dispatcher','var(--or)'],queue:[8,154,150,40,'Queue','var(--or)'],worker:[8,214,150,54,'Worker 池','var(--gr)']};
-const RW={runs:[56,'agent_runs',1],events:[76,'run_events',1],steps:[96,'agent_steps',0],calls:[116,'model/tool',0],ckpt:[136,'checkpoints',0],outbox:[162,'outbox_jobs',1],jobq:[182,'job_queue',1],dead:[202,'dead_letter',1],refund:[222,'refund_rec',0]};
-const AR={a1:'M158 66 C170 66 170 52 179 52',a2:'M182 158 C170 158 172 121 161 121',a3:'M83 138 V152',a4:'M158 176 C172 176 170 162 179 162',a5:'M100 194 V212',a6:'M158 226 C176 226 172 56 179 54',a7:'M158 244 C178 244 174 94 179 92',a8:'M40 214 V196'};
-const LB=[[161,62,'①'],[163,142,'②'],[88,149,'③'],[160,190,'④'],[106,208,'⑤'],[160,220,'⑥⑧'],[160,258,'⑦'],[14,209,'⑧ack']];
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PU='#7b3fa0',BL='var(--pr)',OR='var(--or)',GR='var(--gr)',RD='var(--acc)',MU='var(--mut)',INK='var(--ink)',TE='#0f7c86';
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}"${o.a?` text-anchor="${o.a}"`:''} style="font-size:${o.s||11}px;font-weight:${o.w||400};font-family:${o.f||'&quot;Noto Sans SC&quot;,sans-serif'};fill:${o.c||MU}${o.op?';opacity:'+o.op:''}">${esc(t)}</text>`;
 const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+const MONO='ui-monospace,Menlo,Consolas,monospace';
+const B={fe:[16,6,164,44,BL],api:[16,68,164,42,BL],disp:[16,146,164,42,OR],queue:[16,210,164,96,OR],worker:[16,330,164,98,GR]};
+const AR={a1:['M180 82 H194 V64 H206',BL,'tb'],a2:['M206 246 H192 V167 H182',OR,'to'],a3:['M98 188 V208',OR,'to'],a4:['M180 262 H206',OR,'to'],a5:['M120 306 V328',OR,'to'],a8:['M44 330 V308',GR,'tg']};
+/* highlight boxes for table rows: [y0,y1] */
+const RW={runs:[52,82],events:[86,115],steps:[126,143],calls:[143,177],ckpt:[177,194],usage:[194,211],audit:[211,228],outbox:[239,270],jobq:[274,303],dead:[308,338],refund:[342,360]};
+const EXTRA={job:[22,234,152,52],w6:[20,354,156,17],w7:[20,370,156,17],w8:[20,386,156,17],b6:[284,53,38,15],b7:[284,127,26,15]};
+const ALIAS={a6:['w6','b6'],a7:['w7','b7'],a8:['a8','w8']};
+let base='';
+const box=(k,t,sub)=>{const [x,y,w,h,c]=B[k];return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--card)" stroke="${c}" stroke-width="1.6"/>`};
+/* left column */
+base+=box('fe')+T(24,25,'前端',{s:14,w:700,c:INK})+T(174,25,'◂ SSE 推进度',{s:10,w:700,a:'end',c:TE})+T(24,42,'POST /runs · cancel · 看进度',{s:10});
+base+=`<path d="M60 50 V65" stroke="${BL}" stroke-width="1.8" marker-end="url(#tb)"/>`+T(66,62,'POST · cancel',{s:9.5,w:700,c:BL})+T(178,62,'① 写三行',{s:10,w:700,a:'end',c:BL});
+base+=box('api')+T(24,87,'API 进程',{s:14,w:700,c:INK})+T(24,103,'只登记，不执行 · ≤100ms 返回',{s:10});
+base+=T(22,133,'✗ 裸 publish 直投（禁止）',{s:10,w:700,c:RD,op:.7});
+base+=`<path d="M16 96 H7 V250 H13" fill="none" stroke="${RD}" stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#tr)"/>`;
+base+=box('disp')+T(24,165,'Dispatcher 进程',{s:13.5,w:700,c:INK})+T(24,181,'独立循环 · 投递失败退避重试',{s:10});
+base+=box('queue')+T(24,228,'Queue',{s:13.5,w:700,c:INK})+T(174,228,'at-least-once',{s:10,w:700,a:'end',c:RD});
+base+=`<rect x="24" y="236" width="148" height="48" rx="3" fill="light-dark(#b26a0012,#ffb54724)" stroke="${OR}" stroke-width="1"/>`+T(30,252,'job_001 · execute_run',{s:10.5,w:700,c:OR,f:MONO})+T(30,266,'{"run_id":"run_123"}',{s:10,c:OR,f:MONO})+T(30,279,'只放 run_id，上下文回库里读',{s:9.5})+T(24,299,'生产 Redis · 作业用表模拟',{s:10});
+base+=box('worker')+T(24,348,'Worker 池',{s:14,w:700,c:GR})+T(174,348,'worker_a / b',{s:9.5,a:'end'});
+base+=T(24,366,'⑥ 条件 UPDATE 抢 lease',{s:10.5,c:INK})+T(24,382,'⑦ 执行 Harness Loop（ch5）',{s:10.5,c:INK})+T(24,398,'⑧ 先落终态 → 再 ack',{s:10.5,c:INK})+T(24,418,'崩了？lease 过期，别人接管 ↓',{s:10});
+base+=T(16,447,'lease 过期 → Sweeper 回收，绝不裸改',{s:10,w:700,c:RD,op:.7});
+/* PostgreSQL cylinder */
+base+=`<path d="M208 30 v420 a63 12 0 0 0 126 0 v-420" fill="light-dark(#7b3fa00d,#c79bff14)" stroke="${PU}" stroke-width="1.8"/><ellipse cx="271" cy="30" rx="63" ry="12" fill="var(--card)" stroke="${PU}" stroke-width="1.8"/>`+T(271,34,'PostgreSQL · 事实',{s:11,w:700,a:'middle',c:PU});
+const row=(y,name,o={})=>T(216,y,name,{s:o.main?11.5:10.5,w:o.main?700:400,c:o.c||(o.main?INK:MU),op:o.main?0:.7})+(o.ch?T(328,y,o.ch,{s:9,a:'end',op:.7}):'')+(o.sub?T(216,y+13,o.sub,{s:9.5}):'');
+base+=row(66,'agent_runs',{main:1,sub:'status · lease · attempts'})+T(287,65,'⑥⑧写',{s:9.5,w:700,c:GR});
+base+=row(99,'run_events',{main:1,sub:'created → … → completed'});
+base+=`<path d="M214 120 H328" stroke="${PU}" stroke-opacity=".25"/>`;
+base+=row(139,'agent_steps',{ch:'ch5'})+T(287,139,'⑦写',{s:9.5,w:700,c:GR});
+base+=row(156,'model_calls',{ch:'ch5'})+row(173,'tool_calls',{ch:'ch6'})+row(190,'checkpoints',{ch:'ch5'})+row(207,'usage_records',{ch:'ch9'})+row(224,'audit_logs',{ch:'ch4'});
+base+=`<path d="M214 233 H328" stroke="${PU}" stroke-opacity=".45" stroke-width="1.4"/>`;
+base+=row(253,'outbox_jobs',{main:1,c:OR,sub:'pending → dispatched'});
+base+=row(287,'job_queue',{main:1,sub:'仅作业：扮演左边 Queue'});
+base+=row(321,'dead_letter_jobs',{main:1,c:RD,sub:'病历 · 超重试上限等人工'});
+base+=row(355,'refund_records',{ch:'ch6'});
+base+=T(271,398,'进程可以死，',{s:11,w:700,a:'middle',c:PU})+T(271,414,'表不能丢',{s:12.5,w:700,a:'middle',c:PU})+T(271,430,'一切恢复从这里开始',{s:9.5,a:'middle',c:PU});
+/* arrows and their labels */
+for(const [k,[d,c,m]] of Object.entries(AR))base+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" marker-end="url(#${m})"/>`;
+base+=T(183,159,'② 扫',{s:10,w:700,c:OR})+T(183,278,'④ 标',{s:10,w:700,c:OR})+T(104,202,'③ publish',{s:10,w:700,c:OR})+T(126,322,'⑤ dequeue',{s:10,w:700,c:OR})+T(50,322,'⑧ ack',{s:10,w:700,c:GR});
+const DEFS=`<defs>${mk('tb',BL)}${mk('to',OR)}${mk('tg',GR)}${mk('tr',RD)}${mk('th','var(--acc)')}</defs>`;let NI=0;
+const hl=(x,y,w,h,O)=>`<rect${O} x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.6"/>`;
 document.querySelectorAll('.mini[data-hl]').forEach(el=>{
-  const on={};el.dataset.hl.split(';').forEach(seg=>{const [k,ps]=seg.split(':');ps.split(',').forEach(p=>{p=p.trim();(on[p]=on[p]||[]).push(k.trim())})});
-  const O=p=>on[p]?` data-only="${on[p].join(',')}"`:'';
-  let s=`<svg viewBox="0 0 290 296" class="fig2"><defs>${mk('mm','var(--mut)')}${mk('mr','var(--acc)')}</defs>`;
-  s+=`<path d="M178 24 v246 a53 10 0 0 0 106 0 v-246" fill="light-dark(#7b3fa00d,#c79bff14)" stroke="#7b3fa0" stroke-width="1.5"/><ellipse cx="231" cy="24" rx="53" ry="10" fill="var(--card)" stroke="#7b3fa0" stroke-width="1.5"/><text x="231" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#7b3fa0">PostgreSQL</text><text x="231" y="258" text-anchor="middle" font-size="11" fill="#7b3fa0">表不能丢</text>`;
-  for(const [k,[y,l,dark]] of Object.entries(RW))s+=`<text x="186" y="${y}" font-size="11.5" style="fill:${dark?'var(--ink)':'var(--mut)'};opacity:${dark?1:.6}">${l}</text>`;
-  for(const [k,[x,y,w,h,l,c]] of Object.entries(B))s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--card)" stroke="${c}" stroke-width="1.5"/><text class="lbl" x="${x+8}" y="${y+20}" style="font-size:13px">${l}</text>`;
-  s+=`<text x="76" y="174" font-size="10.5" fill="var(--acc)">at-least-once</text><text x="16" y="256" font-size="10.5">⑥抢 ⑦干 ⑧记账→ack</text>`;
-  for(const [k,d] of Object.entries(AR))s+=`<path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".55" stroke-width="1.3" marker-end="url(#mm)"/>`;
-  s+=`<path d="M8 64 H3 V178 H6" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="1.3" stroke-dasharray="4 3"/><text x="8" y="286" font-size="11" fill="var(--acc)" opacity=".45">lease 过期 → Sweeper 回收</text>`;
-  for(const [x,y,t] of LB)s+=`<text x="${x}" y="${y}" font-size="10.5" font-weight="700">${t}</text>`;
-  for(const [k,[x,y,w,h]] of Object.entries(B))if(on[k])s+=`<rect${O(k)} x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="3"/>`;
-  if(on.db)s+=`<path${O('db')} d="M178 24 v246 a53 10 0 0 0 106 0 v-246 a53 10 0 0 0 -106 0" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
-  for(const [k,[y]] of Object.entries(RW))if(on[k])s+=`<rect${O(k)} x="182" y="${y-13}" width="98" height="18" rx="3" fill="var(--acct)" stroke="var(--acc)" stroke-width="2"/>`;
-  for(const [k,d] of Object.entries(AR))if(on[k])s+=`<path${O(k)} d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" marker-end="url(#mr)"/>`;
-  if(on.red1)s+=`<path${O('red1')} d="M8 64 H3 V178 H6" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="5 3"/>`;
-  if(on.red2)s+=`<text${O('red2')} x="8" y="286" font-size="11.5" font-weight="700" fill="var(--acc)">lease 过期 → Sweeper 回收，绝不裸改</text>`;
-  el.innerHTML=s+'</svg>';
+  const on={};const add=(p,k)=>{(on[p]=on[p]||[]).push(k)};
+  el.dataset.hl.split(';').filter(Boolean).forEach(seg=>{const [k,ps]=seg.split(':');ps.split(',').forEach(p=>{p=p.trim();(ALIAS[p]||[p]).forEach(q=>add(q,k.trim()))})});
+  const O=p=>` data-only="${[...new Set(on[p])].join(',')}"`;
+  const u='m'+(NI++)+'_';
+  let s=`<svg viewBox="0 0 340 470" class="fig2">${DEFS}${base}`;
+  for(const k in B)if(on[k]){const [x,y,w,h]=B[k];s+=`<rect${O(k)} x="${x-2}" y="${y-2}" width="${w+4}" height="${h+4}" rx="7" fill="var(--acct)" stroke="var(--acc)" stroke-width="3"/>`}
+  if(on.db)s+=`<path${O('db')} d="M208 30 v420 a63 12 0 0 0 126 0 v-420 a63 12 0 0 0 -126 0" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+  for(const k in RW)if(on[k]){const [a,b]=RW[k];s+=hl(211,a,120,b-a,O(k))}
+  for(const k in EXTRA)if(on[k]){const [x,y,w,h]=EXTRA[k];s+=hl(x,y,w,h,O(k))}
+  for(const k in AR)if(on[k])s+=`<path${O(k)} d="${AR[k][0]}" fill="none" stroke="var(--acc)" stroke-width="3.4" marker-end="url(#th)"/>`;
+  if(on.red1)s+=`<g${O('red1')}><path d="M16 96 H7 V250 H13" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-dasharray="6 3" marker-end="url(#th)"/>${hl(18,121,156,17,'')}${T(22,133,'✗ 裸 publish 直投（禁止）',{s:10,w:700,c:RD})}</g>`;
+  if(on.red2)s+=`<g${O('red2')}>${hl(12,435,186,17,'')}${T(16,447,'lease 过期 → Sweeper 回收，绝不裸改',{s:10,w:700,c:RD})}</g>`;
+  el.innerHTML=(s+'</svg>').replace(/id="(t[borgh])"/g,'id="'+u+'$1"').replace(/url\(#(t[borgh])\)/g,'url(#'+u+'$1)');
 });
 }
 {
 const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
 const C={pr:'var(--pr)',or:'var(--or)',gr:'var(--gr)',acc:'var(--acc)',mut:'var(--mut)',pu:'#7b3fa0'};
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-document.querySelectorAll('.flow[data-items]').forEach(el=>{
+let FI=0;document.querySelectorAll('.flow[data-items]').forEach(el=>{
   const it=el.dataset.items.split('|').map(x=>x.split('::'));
   const on={};(el.dataset.hl||'').split(';').filter(Boolean).forEach(seg=>{const [k,ps]=seg.split(':');ps.split(',').forEach(p=>{p=+p;(on[p]=on[p]||[]).push(k.trim())})});
   const H=38,G=12,W=274,n=it.length,h=8+n*(H+G)+(el.dataset.note?20:0);
-  let s=`<svg viewBox="0 0 290 ${h}" class="fig2"><defs>${mk('fm','var(--mut)')}</defs>`;
+  const fid='fm'+(FI++);
+  let s=`<svg viewBox="0 0 290 ${h}" class="fig2"><defs>${mk(fid,'var(--mut)')}</defs>`;
   it.forEach(([l,sub,c],i)=>{const y=6+i*(H+G),col=C[c]||C.pr;
     s+=`<rect x="8" y="${y}" width="${W}" height="${H}" rx="6" fill="var(--card)" stroke="${col}" stroke-width="1.6"/><text class="lbl" x="16" y="${y+(sub?16:24)}" style="font-size:13px">${esc(l)}</text>`+(sub?`<text x="16" y="${y+31}" font-size="11">${esc(sub)}</text>`:'');
-    if(i<n-1)s+=`<path d="M145 ${y+H} V${y+H+G-1}" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#fm)"/>`;});
+    if(i<n-1)s+=`<path d="M145 ${y+H} V${y+H+G-1}" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#${fid})"/>`;});
   it.forEach((_,i)=>{if(on[i]){const y=6+i*(H+G);s+=`<rect data-only="${on[i].join(',')}" x="7" y="${y-1}" width="${W+2}" height="${H+2}" rx="7" fill="var(--acct)" stroke="var(--acc)" stroke-width="3"/>`}});
   if(el.dataset.note)s+=`<text x="8" y="${h-6}" font-size="11.5" fill="var(--acc)" font-weight="700">${esc(el.dataset.note)}</text>`;
   el.innerHTML=s+'</svg>';
