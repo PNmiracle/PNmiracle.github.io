@@ -871,10 +871,11 @@ aside.notes{display:none}
   <button id="baw" class="opt" aria-label="打开观众窗口">观众窗口</button>
   <button id="ba" class="opt" aria-label="展开全部注释">注释 (A)</button>
   <button id="bt" class="opt" aria-label="提示">提示 (N)</button>
+  <button id="blang" aria-label="Switch to English" title="Switch to English (L)" style="font-weight:700">EN</button>
 </div>
 <script>
 window.HILITE={"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
-window.SHILITE={"rmap":["进程会死，表不能丢"],"L1":["落盘之后才敢往下走一步"],"L2":["等待的是 run，不是 Worker"],"T1":["受控边界"],"T2":["半成功禁自动重试"],"E1":["先落库，再推送"],"E2":["只有写进去的留得住"],"R1":["先找证据，再决定动作"],"R2":["最危险"],"H1":["核心一行不改"],"H2":["兜底在生效，不是没出事"],"V1":["两把尺子"],"V2":["评测体系"],"A1":["模型的输出只是意图，不是许可"],"s1":["进程会死，表不能丢","三问模板"],"s3":["永远卡在 queued"],"s4":["事务里不投递","Dispatcher"],"s5":["at-least-once","做完了，但没来得及说"],"s6":["五层防线","不能用 run_id"],"s7":["租约","checkpoint"],"s8":["数据库记事实，队列做调度"],"t1":["6 个角色","左边的都会死，右边的不会丢"],"t2":["同一个事务"],"t3":["job 只放 run_id"],"t4":["先让账本记住，再去通知别人"],"t5":["进程可以死，表不能丢"],"s10":["先落终态，再 ack","绝不裸改"],"c3q":["at-least-once"],"f1":["一扇门"],"f2":["出边为空"],"f3":["只提请求"],"f4":["一个事务"],"f5":["409"],"s9":["进程会死，表不能丢"]};
+window.SHILITE={"rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "s9": ["进程会死，表不能丢"]};
 window.SCRIPT=[
  {s:["今天不背答案，而是把 Harness 最核心的 6 道面试题，从一个最简单的场景出发，一步一步推出来。贯穿全程的例子是：用户要为订单 ORD-10086 退款 39.9 元。",
      "先记住整门课最重要的一句话：整台机器只有两种东西，会死的进程和不会丢的表。后面每道题都从这句话推出来。",
@@ -1268,9 +1269,10 @@ function wrapPhrases(root,phrases){if(!phrases||!phrases.length)return;
     const n=w.nextNode();if(!n)return;const i=n.nodeValue.indexOf(ph);const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+ph.length);const m=document.createElement('mark');m.className='hi';try{r.surroundContents(m)}catch(e){}})}
 slides.forEach(sl=>wrapPhrases(sl,(window.HILITE||{})[sl.id]));
 function updMarks(){slides[cur].querySelectorAll('mark.hi').forEach(m=>{const vis=!m.closest('.hid');if(!vis)m.classList.remove('on');else if(!m.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('on')))})}
-const h=/^#s(\d+)$/.exec(location.hash);if(h)cur=Math.min(+h[1],slides.length-1);
+const h=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash);if(h){cur=Math.min(+h[1],slides.length-1);step=Math.min(+(h[2]||0),slides[cur].max)}
 if(AUD)send({t:'hello'});
 render();
 }
 </script>
+<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='l'||e.key==='L')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
 </body></html>
