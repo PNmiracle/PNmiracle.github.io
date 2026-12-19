@@ -1269,10 +1269,10 @@ function wrapPhrases(root,phrases){if(!phrases||!phrases.length)return;
     const n=w.nextNode();if(!n)return;const i=n.nodeValue.indexOf(ph);const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+ph.length);const m=document.createElement('mark');m.className='hi';try{r.surroundContents(m)}catch(e){}})}
 slides.forEach(sl=>wrapPhrases(sl,(window.HILITE||{})[sl.id]));
 function updMarks(){slides[cur].querySelectorAll('mark.hi').forEach(m=>{const vis=!m.closest('.hid');if(!vis)m.classList.remove('on');else if(!m.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('on')))})}
-const h=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash);if(h){cur=Math.min(+h[1],slides.length-1);step=Math.min(+(h[2]||0),slides[cur].max)}
+let __j=null;try{if((window.name||'').startsWith('deckjump:')){__j=JSON.parse(window.name.slice(9));window.name=''}}catch(e){}if(!__j){try{__j=JSON.parse(sessionStorage.getItem('deckjump')||'null');sessionStorage.removeItem('deckjump')}catch(e){}}const h=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash);if(__j&&Date.now()-__j.t<30000){cur=Math.min(+__j.cur,slides.length-1);step=Math.min(+__j.step,slides[cur].max)}else if(h){cur=Math.min(+h[1],slides.length-1);step=Math.min(+(h[2]||0),slides[cur].max)}
 if(AUD)send({t:'hello'});
 render();
 }
 </script>
-<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
+<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{const j={cur:d.cur,step:d.step,t:Date.now()};try{window.name='deckjump:'+JSON.stringify(j)}catch(e){}try{sessionStorage.setItem('deckjump',JSON.stringify(j))}catch(e){}location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
 </body></html>
