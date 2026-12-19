@@ -871,7 +871,7 @@ aside.notes{display:none}
   <button id="baw" class="opt" aria-label="打开观众窗口">观众窗口</button>
   <button id="ba" class="opt" aria-label="展开全部注释">注释 (A)</button>
   <button id="bt" class="opt" aria-label="提示">提示 (N)</button>
-  <button id="blang" aria-label="Switch to English" title="Switch to English (L)" style="font-weight:700">EN</button>
+  <button id="blang" aria-label="Switch to English" title="Switch to English (Q)" style="font-weight:700">EN</button>
 </div>
 <script>
 window.HILITE={"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
@@ -1274,5 +1274,5 @@ if(AUD)send({t:'hello'});
 render();
 }
 </script>
-<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='l'||e.key==='L')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
+<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
 </body></html>
