@@ -1187,7 +1187,7 @@ function render(){
   [...prog.children].forEach((b,i)=>b.style.opacity=i<cur?.9:i===cur?.6:.2);
   const n=sl.querySelector('aside.notes');document.getElementById('notes').textContent=n?n.textContent:'';
   if(!AUD){try{history.replaceState(null,'','#s'+cur)}catch(e){}}
-  try{dispatchEvent(new CustomEvent('deckstep',{detail:{cur,step}}))}catch(e){}
+  try{window.__deckPos={cur,step};dispatchEvent(new CustomEvent('deckstep',{detail:{cur,step}}))}catch(e){}
   pres();
   if(!remote)send({t:'deck',cur,step});
   remote=false;
@@ -1274,5 +1274,5 @@ if(AUD)send({t:'hello'});
 render();
 }
 </script>
-<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{const j={cur:d.cur,step:d.step,t:Date.now()};try{window.name='deckjump:'+JSON.stringify(j)}catch(e){}try{sessionStorage.setItem('deckjump',JSON.stringify(j))}catch(e){}location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
+<script>{const T="en.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{if(window.__deckPos)d=window.__deckPos;const j={cur:d.cur,step:d.step,t:Date.now()};try{window.name='deckjump:'+JSON.stringify(j)}catch(e){}try{sessionStorage.setItem('deckjump',JSON.stringify(j))}catch(e){}location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
 </body></html>
