@@ -493,7 +493,7 @@ aside.notes{display:none}
 
 <!-- Q7 状态机 1 事故 -->
 <section class="slide E" id="f1" data-chap="Q6 状态机" data-plan="80">
-  <div class="hd"><span class="sec">Q6 · 第 4 章 · 1 / 5</span><h2>谁有资格改 run.status？先看三个事故</h2></div>
+  <div class="hd"><span class="sec">Q6 · 第 4 章 · 1 / 6</span><h2>谁有资格改 run.status？先看三个事故</h2></div>
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：你们的 run 有哪些状态？谁能改？改错了怎么办？</div>
@@ -530,14 +530,14 @@ aside.notes{display:none}
 
 <!-- Q7 状态机 2 状态图 -->
 <section class="slide E" id="f2" data-plan="110">
-  <div class="hd"><span class="sec">Q6 · 2 / 5</span><h2>六个状态，九条合法边，三个终态</h2></div>
+  <div class="hd"><span class="sec">Q6 · 2 / 6</span><h2>六个状态分三类，九条合法边，三个终态</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="先认六个状态" data-how="queued 排队中、running 处理中、waiting_for_user 等用户确认、succeeded 成功、failed 失败、cancelled 已取消。"><div class="lt"><span class="n">1</span>排队 <b>queued</b> · 处理中 <b>running</b> · 等人 <b>waiting_for_user</b> · 成功 · 失败 · 取消。</div></div>
-      <div class="ln" data-s="2" data-via="主线：正常跑完" data-how="Worker 抢到任务（claim）：queued → running；跑完：running → succeeded；出错且不再重试：running → failed。"><div class="lt"><span class="n">2</span>主线：queued → running → <b>succeeded / failed</b>。</div></div>
-      <div class="ln" data-s="3" data-via="中途要人确认" data-how="比如退款金额超过阈值，要主管点头：running → waiting_for_user。用户确认（resume）后，重新回到 queued 排队，再被 Worker 抢走。"><div class="lt"><span class="n">3</span>等人确认：running → <b>waiting_for_user</b> → resume → queued。</div></div>
-      <div class="ln" data-s="4" data-via="取消可以发生在哪？" data-how="排队时取消：queued → cancelled；处理中取消：要等 Worker 走到安全点，running → cancelled；等人时取消：waiting_for_user → cancelled。"><div class="lt"><span class="n">4</span>取消：从排队、处理中（<b>安全点</b>）、等人这三处，都能走到 cancelled。</div></div>
-      <div class="ln" data-s="5" data-via="Worker 崩了" data-how="lease 过期，Sweeper 把 running 迁回 queued，让别的 Worker 接手（第 8 章）。"><div class="lt"><span class="n">5</span>Worker 崩了：Sweeper 把 running <b>迁回 queued</b>。</div></div>
+      <div class="ln" data-s="1" data-via="先认六个状态" data-how="queued 排队中、running 处理中（最危险：可能正在产生副作用）、waiting_for_user 等人确认（lease 已释放，Worker 去干别的）、succeeded 成功、failed 失败、cancelled 已取消。每条合法边上都会写一条事件：run.started、run.completed、run.failed……"><div class="lt"><span class="n">1</span>三类：<b>活跃</b> queued · running ｜ <b>等待</b> waiting_for_user（不占 Worker）｜ <b>终态</b> succeeded · failed · cancelled。</div></div>
+      <div class="ln" data-s="2" data-via="主线：正常跑完" data-how="Worker 抢到任务（claim）：queued → running；跑完：running → succeeded；出错且不再重试：running → failed。"><div class="lt"><span class="n">2</span>主线：queued →<i>run.started</i>→ running →<i>run.completed / run.failed</i>→ <b>succeeded / failed</b>。</div></div>
+      <div class="ln" data-s="3" data-via="中途要人确认" data-how="比如退款金额超过阈值，要主管点头：running → waiting_for_user。用户确认（resume）后，重新回到 queued 排队，再被 Worker 抢走。"><div class="lt"><span class="n">3</span>等人确认：running →<i>run.waiting_for_user</i>→ <b>waiting_for_user</b> →<i>run.resumed</i>→ queued。</div></div>
+      <div class="ln" data-s="4" data-via="取消可以发生在哪？" data-how="排队时取消：还没有 Worker 在跑，API 直接 queued → cancelled；处理中取消：Worker 可能正在打款，要等它走到安全点自己执行 running → cancelled；等人时取消：Worker 已释放，直接 waiting_for_user → cancelled。已经产生的副作用要写审计。"><div class="lt"><span class="n">4</span>取消：从排队、处理中（<b>安全点</b>）、等人这三处，都能走到 cancelled。</div></div>
+      <div class="ln" data-s="5" data-via="临时出错 / Worker 崩了" data-how="模型 503、物流接口超时这类临时错误：run.retry_scheduled，running → queued，稍后重试（不是倒退）。Worker 崩了、lease 过期时，Sweeper 也走这条边把 run 放回队列（第 8 章）。"><div class="lt"><span class="n">5</span>临时错误重试 / Worker 崩了：running →<i>run.retry_scheduled</i>→ <b>queued</b>。</div></div>
       <div class="ln box" data-s="6" data-via="终态：出边为空" data-why="succeeded、failed、cancelled 三个终态在白名单里没有任何出边。旧 job 想把 succeeded 改回 running，查白名单查不到，当场 409 弹回——事故一“复活”就这样被挡住。"><div class="lt"><span class="n">6</span>三个终态<b>出边为空</b>：旧 job 想复活 → 白名单查不到 → <b>409 弹回</b>。</div></div>
       <div class="ana" data-s="6">角色已经“删除”了，就不能再登录接着打。想重来？新建一个角色（rerun 新建 run），而不是把旧角色复活。</div>
       <div class="ans" data-s="7">我们的 run 有六个状态：queued、running、waiting_for_user，加上 succeeded、failed、cancelled 三个终态。合法的迁移写成一张白名单，一共 9 条边，三个终态没有出边。所以一个已经成功的 run，就算被旧 job 捞起来，想改回 running 也会被白名单挡住，返回 409。</div>
@@ -565,20 +565,55 @@ aside.notes{display:none}
           <path d="M96 30 C160 40 190 150 212 188" marker-end="url(#sa)"/><path d="M170 128 C190 160 215 170 226 188" marker-end="url(#sa)"/><path d="M110 204 H196" marker-end="url(#sa)"/>
           <text x="128" y="160" fill="var(--mut)" stroke="none" font-size="11">安全点</text>
         </g>
-        <g data-s="5"><path d="M108 100 C90 85 80 60 72 44" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#so)"/><text x="88" y="66" fill="var(--or)" font-size="11">Sweeper</text></g>
+        <g data-s="5"><path d="M108 100 C90 85 80 60 72 44" fill="none" stroke="var(--or)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#so)"/><text x="80" y="66" fill="var(--or)" font-size="11">retry / Sweeper</text></g>
         <g data-s="6">
           <path d="M241 68 C232 88 205 96 190 102" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#sr)"/>
           <text x="207" y="90" fill="var(--acc)" font-weight="700" font-size="14">✗</text>
           <text x="140" y="246" fill="var(--acc)" font-weight="700" text-anchor="middle">旧 job 复活终态 → 409</text>
         </g>
-      </svg><div class="cap">方框是终态（没有出去的箭头）；虚线是取消和 Sweeper 的迁移。9 条边按课件拓扑整理，以课件为准。</div></div></aside>
+      </svg><div class="cap">方框是终态（没有出去的箭头）；虚线是取消和重试的迁移。9 条边与课件状态图一致。</div></div></aside>
   </div>
   <aside class="notes">六状态 → 主线 → 等人 → 取消 → Sweeper → 终态出边为空 → 回答。</aside>
+</section>
+<section class="slide E" id="f2b" data-plan="110">
+  <div class="hd"><span class="sec">Q6 · 3 / 6</span><h2>6954：五条禁止迁移，四条业务路径</h2></div>
+  <div class="body">
+    <div class="deriv">
+      <div class="q">面试官：状态机怎么快速讲清楚？哪些跳法必须禁止？</div>
+      <div class="ln box" data-s="1" data-via="一个记法装下整台状态机" data-how="6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。面试时先报这四个数字，再展开。"><div class="lt"><span class="n">1</span><b>6954</b>：6 个状态 · 9 条合法边 · 5 条禁止迁移 · 4 条业务路径。</div></div>
+      <div class="ln" data-s="2" data-via="五条禁止迁移：写进代码，不是写进文档" data-how="succeeded → running（已成功的不能被旧 job 复活）；failed → succeeded（失败不能直接改成功，要新建 rerun）；cancelled → running（取消后不能被后台 job 继续执行）；waiting_for_user → succeeded（还没恢复执行，不能直接成功）；queued → succeeded（没有执行过程，缺事件和审计）。撞上就返回 409 INVALID_RUN_TRANSITION。"><div class="lt"><span class="n">2</span>禁止：成功<b>被复活</b>、失败<b>改成功</b>、取消后<b>继续跑</b>、等人/排队时<b>直接成功</b> → 一律 409。</div></div>
+      <div class="ln" data-s="3" data-via="路径 A：自动放行" data-how="金额小，规则允许自动处理：Worker 查订单 ORD-10086、查物流、生成回复。事件全序：created → enqueued → started → step.started → tool.completed → completed。"><div class="lt"><span class="n">3</span>A 小额退款：queued → running → <b>succeeded</b>。</div></div>
+      <div class="ln" data-s="4" data-via="路径 B：要主管点头（本章主线，run_123 走的就是这条）" data-why="最关键的一步是 running → waiting_for_user：Worker 释放 lease、写 checkpoint、ack job，去干别的活，而不是 sleep 在那里等人。"><div class="lt"><span class="n">4</span>B 大额退款：running → <b>waiting_for_user</b> → resumed → queued → running → succeeded。</div></div>
+      <div class="ln" data-s="5" data-via="路径 C：撞上 503，临时错误重试" data-how="同时写 attempts += 1、next_attempt_at = now + backoff；重试次数耗尽 → failed。running → queued 是“稍后重试”，不是倒退。"><div class="lt"><span class="n">5</span>C 临时错误：running → <b>queued</b>（retry_scheduled）→ running → succeeded。</div></div>
+      <div class="ln" data-s="6" data-via="路径 D：取消，三个非终态都能进 cancelled" data-how="没有 Worker 在跑（queued / waiting）：API 直接 transition_run(→ cancelled)；之后 Worker 取到旧 job，读库发现已 cancelled，直接跳过。有 Worker 在跑（running）：API 不改状态，只写 cancel_requested_at 和 run.cancel_requested 事件，Worker 在安全点检查到，由它自己执行 running → cancelled。"><div class="lt"><span class="n">6</span>D 取消：<b>没人在跑就直接改，有人在跑就等安全点</b>；不新增 cancelling 状态。</div></div>
+      <div class="ana" data-s="7">DNF 组队：匹配排队时点取消，直接退出；副本里点放弃，要等这一波结算完才出来；弹窗等你确认时点取消，本来就停着，直接退出。</div>
+      <div class="say" data-s="7">核心理解：四条路径看起来是四种业务，其实是<b>同一张白名单的四种走法</b>。业务再多，状态图不变。</div>
+      <div class="ans" data-s="8">我们的状态机可以记成 6954：6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。禁止的比如 succeeded 回到 running、failed 直接变 succeeded，都写在代码里，撞上返回 409。四条路径是自动放行、主管确认后继续、临时错误重试和取消。取消要看有没有 Worker 在跑：没有就直接改成 cancelled；有就只写一个取消请求，等 Worker 在安全点自己改，这样不会出现钱已经出去、账上却写着已取消。我们也没有加 cancelling 状态，cancel_requested_at 只是请求标记。</div>
+    </div>
+    <aside class="rail"><div class="railfig">
+      <svg class="fig2" viewBox="0 0 290 330">
+        <g data-s="1">
+          <text x="145" y="30" text-anchor="middle" style="font-size:28px;font-weight:700;fill:var(--acc)">6 · 9 · 5 · 4</text>
+          <text x="58" y="48" text-anchor="middle" style="font-size:11px">状态</text><text x="115" y="48" text-anchor="middle" style="font-size:11px">合法边</text><text x="172" y="48" text-anchor="middle" style="font-size:11px">禁止</text><text x="230" y="48" text-anchor="middle" style="font-size:11px">路径</text>
+        </g>
+        <g data-s="2">
+          <rect x="2" y="58" width="286" height="98" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-dasharray="4 3"/>
+          <text x="10" y="74" style="font-size:11px;font-weight:700;fill:var(--acc)">✗ 五条禁止迁移 → 409</text>
+          <text x="14" y="91" style="font-size:10.5px;fill:var(--ink)">succeeded → running　旧 job 复活</text>
+          <text x="14" y="106" style="font-size:10.5px;fill:var(--ink)">failed → succeeded　要 rerun</text>
+          <text x="14" y="121" style="font-size:10.5px;fill:var(--ink)">cancelled → running　取消后继续跑</text>
+          <text x="14" y="136" style="font-size:10.5px;fill:var(--ink)">waiting → succeeded　没恢复执行</text>
+          <text x="14" y="151" style="font-size:10.5px;fill:var(--ink)">queued → succeeded　没执行过程</text>
+        </g>
+        <g data-s="3"><text x="2" y="172" style="font-size:11px;font-weight:700;fill:var(--ink)">A 小额 · 自动放行</text><rect x="0" y="177" width="44" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="22" y="190" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="49" y="177" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="71" y="190" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="98" y="177" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="120" y="190" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">done ✓</text></g><g data-s="4"><text x="2" y="212" style="font-size:11px;font-weight:700;fill:var(--ink)">B 主管点头 ★ 主线</text><rect x="0" y="217" width="44" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="22" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="49" y="217" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="71" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="98" y="217" width="44" height="18" rx="4" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)"/><text x="120" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--or);font-weight:700">waiting</text><rect x="147" y="217" width="44" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="169" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="196" y="217" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="218" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="245" y="217" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="267" y="230" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">done ✓</text></g><g data-s="5"><text x="2" y="252" style="font-size:11px;font-weight:700;fill:var(--ink)">C 撞上 503 · 重试</text><rect x="0" y="257" width="44" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="22" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="49" y="257" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="71" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="98" y="257" width="44" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="120" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="147" y="257" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="169" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="196" y="257" width="44" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="218" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">done ✓</text></g><g data-s="6"><text x="2" y="292" style="font-size:11px;font-weight:700;fill:var(--ink)">D 取消 · 三处都能进</text><rect x="0" y="297" width="40" height="18" rx="4" fill="var(--prt)" stroke="var(--pr)"/><text x="20" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--pr);font-weight:700">queued</text><rect x="44" y="297" width="40" height="18" rx="4" fill="var(--card)" stroke="var(--mut)"/><text x="64" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--mut);font-weight:700">cancel</text><rect x="96" y="297" width="40" height="18" rx="4" fill="var(--grt)" stroke="var(--gr)"/><text x="116" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--gr);font-weight:700">running</text><rect x="140" y="297" width="40" height="18" rx="4" fill="var(--card)" stroke="var(--mut)"/><text x="160" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--mut);font-weight:700">cancel</text><rect x="192" y="297" width="40" height="18" rx="4" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)"/><text x="212" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--or);font-weight:700">waiting</text><rect x="236" y="297" width="40" height="18" rx="4" fill="var(--card)" stroke="var(--mut)"/><text x="256" y="310" text-anchor="middle" style="font-size:9.5px;fill:var(--mut);font-weight:700">cancel</text></g>
+      </svg><div class="cap">上半部分是不许走的边，下半部分是四条业务路径：同一张白名单，四种走法。</div></div></aside>
+  </div>
+  <aside class="notes">6954 → 五条禁止 → 路径 A/B/C/D → 核心理解 → 回答。</aside>
 </section>
 
 <!-- Q7 状态机 3 谁能改 -->
 <section class="slide E" id="f3" data-plan="100">
-  <div class="hd"><span class="sec">Q6 · 3 / 5</span><h2>谁能改？四类角色，都只能“提请求”</h2></div>
+  <div class="hd"><span class="sec">Q6 · 4 / 6</span><h2>谁能改？四类角色，都只能“提请求”</h2></div>
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：用户点取消的时候，run 正在给退款系统打款，你怎么处理？</div>
@@ -606,7 +641,7 @@ aside.notes{display:none}
 
 <!-- Q7 状态机 4 transition_run -->
 <section class="slide E" id="f4" data-plan="110">
-  <div class="hd"><span class="sec">Q6 · 4 / 5</span><h2>transition_run：一个入口，一个事务，写完五样</h2></div>
+  <div class="hd"><span class="sec">Q6 · 5 / 6</span><h2>transition_run：一个入口，一个事务，写完五样</h2></div>
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：状态迁移的代码具体怎么写，才能保证不乱跳、还能追责？</div>
@@ -641,7 +676,7 @@ aside.notes{display:none}
 
 <!-- Q7 状态机 5 追问 -->
 <section class="slide E" id="f5" data-plan="90">
-  <div class="hd"><span class="sec">Q6 · 5 / 5</span><h2>状态机的五个追问</h2></div>
+  <div class="hd"><span class="sec">Q6 · 6 / 6</span><h2>状态机的五个追问</h2></div>
   <div class="body full"><div class="deriv">
     <div class="ln" data-s="1" data-via="追问一：retry 和 rerun 有什么区别？" data-how="retry：同一个 run 内部再试一次（比如工具超时，再调一次），run_id 不变。rerun：一个已经 failed 的 run 想整个重跑，要新建一个 run，而不是把旧 run 改回 queued——因为终态没有出边。"><div class="lt"><span class="n">1</span><b>retry</b> 是同一个 run 内部再试；<b>rerun</b> 是新建一个 run，不把失败的 run 改回 queued。</div></div>
     <div class="ln" data-s="2" data-via="追问二：非法迁移为什么返回 409，不是 400，也不静默忽略？" data-how="400 表示请求本身格式不对；这里请求格式没问题，是和资源当前状态冲突，所以是 409 Conflict。静默忽略会把 bug 藏起来，调用方以为成功了。"><div class="lt"><span class="n">2</span><b>409</b> = 和当前状态冲突；400 是格式错；<b>静默忽略会藏 bug</b>。</div></div>
@@ -875,7 +910,7 @@ aside.notes{display:none}
 </div>
 <script>
 window.HILITE={"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
-window.SHILITE={"rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "s9": ["进程会死，表不能丢"]};
+window.SHILITE={"f2b": ["同一张白名单的四种走法"], "rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "s9": ["进程会死，表不能丢"]};
 window.SCRIPT=[
  {s:["今天不背答案，而是把 Harness 最核心的 6 道面试题，从一个最简单的场景出发，一步一步推出来。贯穿全程的例子是：用户要为订单 ORD-10086 退款 39.9 元。",
      "先记住整门课最重要的一句话：整台机器只有两种东西，会死的进程和不会丢的表。后面每道题都从这句话推出来。",
@@ -991,14 +1026,24 @@ window.SCRIPT=[
      "三个事故的病根是同一个：改状态的地方散落各处。解法就是全部收进一扇门：六个状态、一张白名单、一个入口、一个事务。"],
   n:"先看这扇门背后的地图：有哪些状态，能怎么走？",b:["第 3 章通关","状态图"]},
  {s:["先把状态图画出来，一步加一种走法。",
-     "六个状态：排队中、处理中、等用户确认，加上成功、失败、已取消。",
+     "六个状态分三类：活跃的排队中、处理中；等待的等用户确认，它不占 Worker；还有成功、失败、已取消三个终态。",
      "主线：Worker 抢到任务，排队变成处理中；跑完变成功，出错不再重试就变失败。",
      "中途要人确认，比如退款金额太大要主管点头：处理中变成等用户。用户确认，也就是 resume 之后，回到排队，再被 Worker 抢走。",
-     "取消可以从三个地方发生：排队时、处理中、等人时。处理中的取消要等 Worker 走到安全点。",
-     "Worker 崩了，租约过期，Sweeper 把处理中迁回排队，让别人接手。",
+     "取消可以从三个地方发生：排队时、处理中、等人时。排队和等人时没有 Worker 在跑，直接取消；处理中的取消要等 Worker 走到安全点。",
+     "临时出错，比如模型返回 503：run.retry_scheduled，处理中回到排队，稍后重试，这不是倒退。Worker 崩了、租约过期时，Sweeper 也走这条边。",
      "最关键的一点：三个终态出边为空。旧任务想把成功改回处理中，白名单里查不到，当场 409 弹回。事故一就这样被挡住了。想重来，就新建一个 run。",
      "面试回答：»六个状态，三个是终态；合法迁移写成一张白名单，九条边，终态没有出边。所以已经成功的 run 被旧任务捞起，也会被白名单挡住，返回 409。«"],
-  n:"图有了。那谁能沿着这些边去改状态？",b:["三个事故","谁能改"]},
+  n:"图有了。哪些跳法必须禁止？同一张图能走出哪几条业务路径？",b:["三个事故","6954"]},
+ {s:["用一个记法把状态机装进脑子：6954。",
+     "6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。面试时先报这四个数字，再展开。",
+     "五条禁止迁移，写进代码，不是写进文档：成功不能复活，失败不能直接改成功，取消后不能继续跑，等人和排队时不能直接成功。撞上就是 409。",
+     "路径 A，小额退款，规则允许自动处理：排队、处理、成功。",
+     "路径 B，大额退款要主管点头，这是本章主线。最关键的一步是处理中变等人：Worker 释放租约、写存档、确认任务，去干别的活，而不是坐在那里等。主管确认后重新排队，再执行成功。",
+     "路径 C，撞上 503：处理中回到排队，次数加一，过一会儿再试；次数耗尽才变失败。",
+     "路径 D，取消。没有 Worker 在跑，API 直接改成已取消；有 Worker 在跑，API 只写一个取消请求，Worker 在安全点自己改。注意，不新增 cancelling 状态，状态永远只有六个。",
+     "核心理解：四条路径看起来是四种业务，其实是同一张白名单的四种走法。就像组队打本：排队时取消直接退，副本里放弃要等结算。",
+     "面试回答：»状态机记成 6954：6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。禁止的迁移写在代码里，撞上返回 409。取消要看有没有 Worker 在跑：没有就直接取消，有就只写取消请求，等 Worker 在安全点自己改。«"],
+  n:"路线清楚了。那谁有资格沿着这些边去改状态？",b:["状态图","谁能改"]},
  {s:["第二个面试问题：用户点取消时，run 正在打款，你怎么处理？先看谁能改状态。",
      "第一类，前端和 API。它们负责创建、取消、恢复的请求，但只写请求标记，不裸改状态。",
      "第二类，Worker。真正干活的人，负责 claim、成功、失败、等人工，以及在安全点执行取消。",
@@ -1006,7 +1051,7 @@ window.SCRIPT=[
      "第四类，Sweeper。租约过期，把处理中迁回排队，第 8 章实现。",
      "回到面试题。钱可能正在路上，所以 API 只记一个请求取消，并通知 Worker；Worker 在下一个安全点检查到，再走 transition_run 改成已取消。就像 BOSS 放大招时点放弃任务，要等这一回合结算完。",
      "面试回答：»四类角色都不能直接改状态，只提请求，统一走 transition_run。打款中途取消，API 只记请求，Worker 在安全点检查到再改成已取消。«"],
-  n:"所有人都走这扇门。门里面具体做了什么？",b:["状态图","transition_run"]},
+  n:"所有人都走这扇门。门里面具体做了什么？",b:["6954","transition_run"]},
  {s:["第三个面试问题：迁移的代码具体怎么写？答案是一个函数 transition_run，一个事务里写完五样。",
      "第一步，行锁。SELECT FOR UPDATE 锁住这一行，两个 Worker 不能同时改同一个 run。",
      "第二步，查白名单。拿当前状态和目标状态去表里查，不在表里，当场拒绝。规则写进代码，不是写进文档。",
