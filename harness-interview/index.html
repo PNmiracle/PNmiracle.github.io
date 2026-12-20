@@ -664,7 +664,7 @@ aside.notes{display:none}
 <section class="slide E" id="f5" data-plan="90">
   <div class="hd"><span class="sec">Q6 · 6 / 6</span><h2>状态机的五个追问</h2></div>
   <div class="body full"><div class="deriv">
-    <div class="ln" data-s="1" data-via="追问一：retry 和 rerun 有什么区别？" data-how="retry：同一个 run 内部再试一次（比如工具超时，再调一次），run_id 不变。rerun：一个已经 failed 的 run 想整个重跑，要新建一个 run，而不是把旧 run 改回 queued——因为终态没有出边。"><div class="lt"><span class="n">1</span><b>retry</b> 是同一个 run 内部再试；<b>rerun</b> 是新建一个 run，不把失败的 run 改回 queued。</div></div>
+    <div class="ln" data-s="1" data-via="追问一：retry 和 rerun 有什么区别？" data-how="retry：同一个 run 内部再试一次（比如工具超时、模型 503），走 run.retry_scheduled 回到 queued，run_id 不变，attempts 加 1。rerun：一个已经 failed（比如 Worker 崩了、超时）的 run 想整个重跑，要新建一个 run，而不是把旧 run 改回 queued——因为终态没有出边。新 run 带上 parent_run_id 指向旧 run，就能查到以前做过哪些步骤，把已经完成的步骤跳过。"><div class="lt"><span class="n">1</span><b>retry</b> 是同一个 run 内部再试；<b>rerun</b> 是新建一个 run，不把失败的 run 改回 queued；新 run 带 <b>parent_run_id</b>，跳过已完成的步骤。</div></div>
     <div class="ln" data-s="2" data-via="追问二：非法迁移为什么返回 409，不是 400，也不静默忽略？" data-how="400 表示请求本身格式不对；这里请求格式没问题，是和资源当前状态冲突，所以是 409 Conflict。静默忽略会把 bug 藏起来，调用方以为成功了。"><div class="lt"><span class="n">2</span><b>409</b> = 和当前状态冲突；400 是格式错；<b>静默忽略会藏 bug</b>。</div></div>
     <div class="ln" data-s="3" data-via="追问三：waiting_for_user 是终态吗？" data-how="不是。它还有出边：用户确认后 resume 回 queued，或者被取消。它只是“暂停等人”。"><div class="lt"><span class="n">3</span>waiting_for_user <b>不是终态</b>，只是暂停等人，还能 resume 或取消。</div></div>
     <div class="ln" data-s="4" data-via="追问四：迁移时既写 run_events 又写 audit_logs，是不是重复？" data-how="不重复，读者不同。run_events 给前端看进度、断线补发、回放：发生了什么。audit_logs 给审计和排查：谁、因为什么、什么时候。"><div class="lt"><span class="n">4</span>不重复：<b>events 回答“发生了什么”</b>（给前端），<b>audit 回答“谁、为什么”</b>（给审计）。</div></div>
@@ -1048,7 +1048,7 @@ window.SCRIPT=[
      "面试回答：»所有状态变化只走 transition_run，一个事务里：锁行、查白名单，不合法返回 409；合法就改状态、写事件、写审计，关键迁移再存 checkpoint。任何一步失败整体回滚，状态、事件、存档和审计永远一致。«"],
   n:"最后，把面试官最可能继续追问的五个问题过一遍。",b:["谁能改","五个追问"]},
  {s:["状态机讲完了，面试官还会接着追问。下面五个最常见。",
-     "追问一，retry 和 rerun 的区别。retry 是同一个 run 内部再试一次，run_id 不变；rerun 是新建一个 run，不把失败的 run 改回排队，因为终态没有出边。",
+     "追问一，retry 和 rerun 的区别。retry 是同一个 run 内部再试一次，run_id 不变；rerun 是新建一个 run，不把失败的 run 改回排队，因为终态没有出边。新 run 带上 parent_run_id 指向旧的，就能看到以前做过什么，把做完的步骤跳过。",
      "追问二，为什么返回 409。400 是请求格式错；这里格式没错，是和当前状态冲突，所以是 409。静默忽略会把 bug 藏起来。",
      "追问三，等用户确认是终态吗？不是，它只是暂停等人，还能恢复或取消。",
      "追问四，既写事件又写审计，是不是重复？不重复，读者不同。事件告诉前端发生了什么，审计告诉审计员是谁、为什么。",
