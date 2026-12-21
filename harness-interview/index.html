@@ -675,6 +675,30 @@ aside.notes{display:none}
   <aside class="notes">五个追问 + 状态机总回答。</aside>
 </section>
 
+<section class="slide E" id="f6" data-plan="90">
+  <div class="hd"><span class="sec">Q6 · 课堂追问 1 / 2</span><h2>四个基础概念：白名单、transition_run、claim、谁能 retry</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="ln" data-s="1" data-via="追问六：什么是白名单？" data-how="白名单就是代码里的 ALLOWED_RUN_TRANSITIONS：一个字典，键是当前状态，值是它能去的状态集合。queued 能去 running、cancelled；running 能去 succeeded、failed、waiting_for_user、queued、cancelled；waiting_for_user 能去 queued、cancelled；三个终态对应空集合，一共 9 条合法边。改状态时先查表，查不到就抛 InvalidRunTransition，API 返回 409。为什么用白名单不用黑名单？黑名单要列出所有不准的走法，新加一个状态时很容易漏；白名单默认全部禁止，漏写只会多拦一次，不会放过一个 bug。"><div class="lt"><span class="n">6</span><b>白名单</b> = ALLOWED_RUN_TRANSITIONS，一张“每个状态能去哪”的表，共 <b>9 条合法边</b>；三个终态后面是空的。查不到就是非法迁移，返回 409。规则是<b>没写上的都不准</b>。</div></div>
+    <div class="ln" data-s="2" data-via="追问七：transition_run 是什么？" data-how="transition_run(db, run_id, to_status, reason, actor_type, actor_id) 是唯一能改 run 状态的函数。API 取消、Worker 完成、主管确认、Sweeper 回收，全都调用它。它在一个事务里做五件事：SELECT FOR UPDATE 锁住这一行；查白名单，不合法返回 409、什么都不写；apply_status_fields 改状态和时间字段；append_run_event 追加事件；append_audit_log 写审计。关键迁移（比如进入等人确认）还在同一个事务里存 checkpoint、改 agent_steps。任何一步失败整体回滚，状态、事件、审计永远一致。"><div class="lt"><span class="n">7</span><b>transition_run</b> 是唯一能改 run 状态的函数：API、Worker、主管、Sweeper 都只能调它。一个事务里：<b>锁行 → 查白名单 → 改状态 + 写事件 + 写审计</b>，关键迁移再存 checkpoint。</div></div>
+    <div class="ln" data-s="3" data-via="追问八：claim 是什么？" data-how="claim 是 Worker 从队列拿到 run_id 以后去“认领”这个 run。它是一条带条件的 UPDATE：UPDATE agent_runs SET status = running, lease_owner = 我, lease_expires_at = now + 租约时长 WHERE id = run_id AND status = queued AND next_attempt_at ≤ now()。返回 1 行说明抢到了，开始执行；返回 0 行说明别人已经抢走，或者还没到重试时间，直接放手。数据库保证同一行只有一个 UPDATE 能成功，所以两个 Worker 不会同时执行同一个 run。这一步就是状态图里的 queued → running，事件名 run.started。"><div class="lt"><span class="n">8</span><b>claim</b> = Worker 认领任务：一条带条件的 UPDATE，把 queued 改成 running，并写上 <b>lease</b>（谁在做、何时过期）。<b>返回 1 行 = 抢到</b>，返回 0 行 = 别人抢走了，直接放手。对应 run.started 那条边。</div></div>
+    <div class="ln" data-s="4" data-via="追问九：retry 时是什么状态回到 queued？" data-how="只有 running 能 retry。工具超时、模型 503 这类临时错误都发生在 Worker 执行的时候，所以走 running → queued，事件名 run.retry_scheduled，同时 attempts 加 1、写 next_attempt_at。Worker 崩了、租约过期时，Sweeper 也走这条边。waiting_for_user → queued 是 resume（run.resumed），因为它不是出错，而是等到了人。queued 本来就在排队，没有“再试”可言；终态没有出边，所以都不能 retry。"><div class="lt"><span class="n">9</span><b>只有 running 能 retry</b>：临时错误发生在执行中，走 running → queued（run.retry_scheduled）；Sweeper 回收也走这条边。waiting_for_user → queued 是 <b>resume</b>，不算 retry；queued 和终态都不能 retry。</div></div>
+    <div class="ans" data-s="5">状态规则写在一张白名单里，9 条合法边，没写上的都不准；所有改状态的动作都走 transition_run，一个事务里锁行、查表、改状态、写事件和审计。Worker 用带条件的 UPDATE 来 claim，返回 1 行才算抢到。只有 running 会因为临时错误 retry 回 queued，等人回来是 resume，终态不能复活。</div>
+    <div class="ana" data-s="5">DNF 里：白名单是“哪些操作允许”的规则表；transition_run 是唯一的 NPC 柜台；claim 是抢副本门票，只有一个人能拿到；retry 是团灭后在同一个副本原地复活，而已经结算的副本不能再复活。</div>
+  </div></div>
+  <aside class="notes">课堂追问 6-9：白名单、transition_run、claim、谁能 retry。</aside>
+</section>
+<section class="slide E" id="f7" data-plan="90">
+  <div class="hd"><span class="sec">Q6 · 课堂追问 2 / 2</span><h2>重试的四个细节：rerun、取消、哪些错能重试、退避</h2></div>
+  <div class="body full"><div class="deriv">
+    <div class="ln" data-s="1" data-via="追问十：retry 和 rerun 怎么判断？为什么不加回退边？" data-how="判断只问一句：这个 run 进过终态了吗？没进过，是 retry：同一个 run_id，queued → running → queued → running → succeeded，attempts 加 1，started_at 不覆盖，退款的幂等键不变，重试也不会退第二次。进过了，是 rerun：旧 run_123 保持 failed 不动，新建 run_456 从 queued 开始，带 parent_run_id = run_123 和 rerun_reason（比如 user_fixed_input），通过 parent 查到以前做过哪些步骤，做完的跳过。不要为了重跑新加 failed → queued、succeeded → queued、cancelled → queued 这三条边：那是把已经封存的历史改掉，事件流会变成“完成 → 又开始 → 又完成”，谁都说不清这次到底怎么回事。"><div class="lt"><span class="n">10</span>判断只问一句：<b>进过终态了吗？</b>没进过是 retry（同一个 run_id，attempts + 1）；进过了是 rerun（新 run 带 parent_run_id）。<b>不加 failed / succeeded / cancelled → queued</b> 三条回退边，否则历史被改写。</div></div>
+    <div class="ln" data-s="2" data-via="追问十一：running 时用户点取消，API 该怎么做？" data-how="模型调用在模型服务那边跑，工具调用在工具那边跑，API 没法伸手打断正在执行的工具，比如打款请求已经发出去了，API 拦不住。所以 API 只做一件事：写 cancel_requested_at，并追加一条 run.cancel_requested 事件。真正把 running 改成 cancelled 的是 Worker，而且只在它自己掌控的安全点检查：开始调模型之前、模型返回之后、开始调工具之前、工具返回之后。不新增 cancelling 状态。如果 run 还在 queued 或 waiting_for_user，没有 Worker 在跑，API 可以直接改成 cancelled。"><div class="lt"><span class="n">11</span>API <b>只记下取消请求</b>（cancel_requested_at + run.cancel_requested）；Worker 在 <b>安全点</b> 检查到才改成 cancelled：调模型前后、调工具前后。不新增 cancelling 状态。</div></div>
+    <div class="ln" data-s="3" data-via="追问十二：工具超时、模型 503 是什么？为什么能 retry？" data-how="工具超时：Worker 调退款、查订单这类外部工具，超过时限没拿到结果。注意超时不等于失败，而是结果未知：请求可能没到，也可能对方已经执行完、只是回复丢了。模型 503：HTTP Service Unavailable，模型服务过载、限流或维护，请求本身没问题。判断能不能 retry 只看一点：等一会儿再试，结果会不会变？临时错误（超时、503、429 限流、网络抖动、Redis 短暂不可用）会变，可以 retry；永久错误（400 参数错、401/403 权限、业务规则拒绝）重试一百次也一样，直接 failed；缺输入要等用户补，走 waiting_for_user。因为超时结果未知，retry 必须带同一个幂等键，防止副作用执行两次。"><div class="lt"><span class="n">12</span>都是 <b>临时错误</b>：请求本身没错，是外部服务一时没响应，等一会儿大概率成功。判断标准：<b>等一会儿再试，结果会变吗？</b>400、权限、业务拒绝不会变，直接 failed。超时 = <b>结果未知</b>，重试必须带同一个幂等键。</div></div>
+    <div class="ln" data-s="4" data-via="追问十三：next_attempt_at = now + backoff 是什么意思？" data-how="next_attempt_at 是 agent_runs 上的字段：这个 run 最早什么时候能再被执行。now 是出错那一刻，backoff 是退避时间。为什么不立刻重试？503 说明服务正忙，立刻重发还是忙，而且所有 Worker 一起重发，会把刚恢复的服务又冲垮。backoff 一般用指数退避：第 1 次失败等 2 秒，第 2 次 4 秒，第 3 次 8 秒，再加一点随机抖动（jitter），免得大家同一秒一起重试。claim 时加条件 next_attempt_at ≤ now()，时间没到 Worker 就看不到这个 run。attempts 达到上限就不再退避，直接进 failed。"><div class="lt"><span class="n">13</span><b>下次什么时候再试 = 现在 + 等多久</b>。backoff 用 <b>指数退避 + 随机抖动</b>（2s、4s、8s…）；claim 时只取 next_attempt_at ≤ now() 的 run；attempts 用完就进 failed。</div></div>
+    <div class="ans" data-s="5">retry 只发生在 run 进终态之前：同一个 run_id，attempts 加 1，写 next_attempt_at = now + 指数退避加抖动，Worker 到时间才能 claim；只对临时错误重试，超时结果未知，所以带同一个幂等键；永久错误直接 failed。进过终态就 rerun：新建 run，用 parent_run_id 关联旧 run，不加回退边。running 时取消由 API 记请求、Worker 在安全点执行。</div>
+    <div class="ana" data-s="5">DNF 里：频道已满（503）就过一会儿再进，等的时间越来越长，这就是退避；拍卖行点了购买卡住转圈（超时），再点一次系统必须认出是同一笔，不然金币扣两次；装备等级不够（永久错误），点多少次都穿不上；副本已经结算了，想再打只能重新进一次图（rerun）。</div>
+  </div></div>
+  <aside class="notes">课堂追问 10-13：retry vs rerun、取消安全点、哪些错能重试、退避。</aside>
+</section>
 <section class="slide" id="L1" data-chap="Q7 执行 Loop" data-plan="100">
 <div class="hd"><span class="sec">Q7 · 第 5 章 · 1 / 2</span><h2>每前进一小步，就存一次档</h2></div>
 <div class="body">
@@ -895,8 +919,8 @@ aside.notes{display:none}
   <button id="blang" aria-label="Switch to English" title="Switch to English (Q)" style="font-weight:700">EN</button>
 </div>
 <script>
-window.HILITE={"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
-window.SHILITE={"f2b": ["同一张白名单的四种走法"], "rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "s9": ["进程会死，表不能丢"]};
+window.HILITE={"f6":["没写上的都不准"],"f7":["进过终态了吗？"],"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
+window.SHILITE={"f2b": ["同一张白名单的四种走法"], "rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "f6": ["没写上的都不准", "返回一行就是抢到了"], "f7": ["进过终态了吗", "等一会儿再试结果会不会变", "同一个幂等键"], "s9": ["进程会死，表不能丢"]};
 window.SCRIPT=[
  {s:["今天不背答案，而是把 Harness 最核心的 6 道面试题，从一个最简单的场景出发，一步一步推出来。贯穿全程的例子是：用户要为订单 ORD-10086 退款 39.9 元。",
      "先记住整门课最重要的一句话：整台机器只有两种东西，会死的进程和不会丢的表。后面每道题都从这句话推出来。",
@@ -1054,7 +1078,21 @@ window.SCRIPT=[
      "追问四，既写事件又写审计，是不是重复？不重复，读者不同。事件告诉前端发生了什么，审计告诉审计员是谁、为什么。",
      "追问五，为什么不能到处写 if-else？改一处漏一处，并发时会撞，也没人留痕。规则只能有一份。",
      "最后是状态机的完整回答：六个状态、一张白名单、一个入口、一个事务，非法迁移 409，每次迁移都留痕。"],
-  n:"状态管住了。下一章看 Worker 内部，每一轮到底在干什么。",b:["transition_run","Q7 执行 Loop"]},
+  n:"再把课堂上被问到的八个细节过一遍，先是四个基础概念。",b:["transition_run","课堂追问"]},
+ {s:["课堂上还有几个常被问的概念，先把四个基础的讲清楚。",
+     "追问六，什么是白名单？就是一张每个状态能去哪的表，代码里叫 ALLOWED_RUN_TRANSITIONS，一共九条合法边，三个终态后面是空的。查不到就是非法迁移，返回 409。为什么用白名单？默认全部禁止，新加状态时漏写只会多拦一次，不会放过 bug。",
+     "追问七，transition_run 是什么？唯一能改 run 状态的函数，API、Worker、主管、Sweeper 都只能调它。一个事务里锁行、查白名单，合法就改状态、写事件、写审计，关键迁移再存 checkpoint，任何一步失败整体回滚。",
+     "追问八，claim 是什么？Worker 认领任务：一条带条件的 UPDATE，只有状态还是 queued、而且到了重试时间才能改成 running，同时写上租约。返回一行就是抢到了，返回零行就放手。数据库保证只有一个 Worker 能赢。",
+     "追问九，retry 是从什么状态回到 queued？只有 running。临时错误发生在执行中，走 run.retry_scheduled；Sweeper 回收也走这条边。等人回来是 resume，不算 retry；queued 和终态都不能 retry。",
+     "面试回答：»状态规则写在一张白名单里，没写上的都不准；所有改动走 transition_run，一个事务里锁行、查表、改状态、写事件和审计；Worker 用带条件的 UPDATE 来 claim；只有 running 会因为临时错误 retry 回 queued。«"],
+  n:"概念清楚了，接下来是重试的四个细节。",b:["五个追问","重试细节"]},
+ {s:["重试本身还有四个细节，面试官很爱往下挖。",
+     "追问十，retry 和 rerun 怎么判断？只问一句：进过终态了吗？没进过是 retry，同一个 run_id，attempts 加一；进过了是 rerun，新建 run，带 parent_run_id。不要新加 failed、succeeded、cancelled 回到 queued 这三条边，否则已经封存的历史就被改写了。",
+     "追问十一，running 时用户点取消，API 怎么做？API 拦不住已经发出去的工具调用，所以只记下取消请求。Worker 在调模型、调工具的前后这些安全点检查到，再改成 cancelled。不新增 cancelling 状态。",
+     "追问十二，工具超时和模型 503 为什么能重试？它们是临时错误，请求本身没错，等一会儿大概率成功。判断标准是等一会儿再试结果会不会变。参数错、没权限、业务拒绝不会变，直接 failed。超时的结果是未知的，所以重试必须带同一个幂等键。",
+     "追问十三，next_attempt_at 等于 now 加 backoff，意思是下次最早什么时候再试。backoff 用指数退避加随机抖动，两秒、四秒、八秒，避免大家一起把刚恢复的服务冲垮。claim 时只取已经到时间的 run，次数用完就进 failed。",
+     "面试回答：»retry 只在进终态之前，同一个 run_id，attempts 加一，指数退避加抖动，只对临时错误重试，超时带同一个幂等键；进过终态就 rerun，用 parent_run_id 关联旧 run；running 时取消由 API 记请求、Worker 在安全点执行。«"],
+  n:"状态管住了。下一章看 Worker 内部，每一轮到底在干什么。",b:["课堂追问","Q7 执行 Loop"]},
  {s:["第 7 题，执行循环。面试官问：循环怎么设计，跑到一半断电凭什么不用从头来？课件的标题就是答案：每前进一小步，就存一次档。", "第一步，拿到 run_123 先开工：读库、抢租约、把排队改成处理中。这是第 3、4 章的内容。", "第二步，装上工作内存 context：用户输入、最新存档、恢复时的输入。注意它在内存里，崩了就没。", "第三步，每一轮做五件事：安全点检查、调模型决定下一步、调工具、记账、存档。", "为什么存档放最后？落盘之后才敢往下走一步。这样崩在任何地方，最多丢当前这一小步。就像 DNF 每打完一个房间自动存档。", "第五步，结束有四个出口：成功、等人、重新排队、失败，全部走 transition_run。", "第六步，崩了就让新 Worker 读最新存档续跑。存档存的是 context 快照，不是第几步的指针。大白话：context 会消失，checkpoint 不会。"],n:"机制讲完了，回到课前三问。",b:["Q6 状态机", "Q7 三问"]},
  {s:["课前三问的答案。", "第一问，跑到第三步断电，要从头来吗？不用。新 Worker 读最新存档，物流的结果就在里面，接着往下跑。", "第二问，模型说要主管确认，Worker 要干等吗？不。存档、转成等用户、把 Worker 放走。主管确认后重新排队，任何一个 Worker 都能读档接着跑。等待的是 run，不是 Worker。", "第三问，恢复后又走到退款，会退第二次吗？不会，靠下一章的幂等键：同一个 key 已经成功，就直接跳过。", "面试官可能追问：存档里存什么？存的是 context 快照，不是第几步的指针。", "完整回答：»每一轮五件事：安全点检查、调模型、过 Tool Runtime 调工具、记账、存档，落盘后才进下一轮。崩了读档续跑；等人就存档、转 waiting、放走 Worker；重复走到退款靠幂等键。«"],n:"模型决定要调 refund_order 了。钱凭什么就出去了？",b:["Q7 机制", "Q8 Tool Runtime"]},
  {s:["第 8 题，Tool Runtime。面试官问：模型说调用退款，钱凭什么就出去了？课件的回答：工具不是普通函数调用，是受控边界。", "先换个角度：模型只能提出请求，执行权在 Tool Runtime。", "第一道闸，找定义。注册表里没有这个工具，直接拒绝。", "第二道闸，schema 校验。参数类型、范围不对，返回 422。", "第三道闸，权限和租户隔离。不是你组织的数据，返回 403。", "第四道闸，幂等检查。有副作用的工具，同一个 key 已经做过，就跳过。", "不管过没过闸，都写一行 tool_calls。任一道拦下，不执行，但一样落库。就像银行柜台，转没转成都留底。", "MCP 工具也一样要过闸。协议标准化，不等于治理豁免。"],n:"四道闸讲完，回到三个事故。",b:["Q7 执行 Loop", "Q8 三问"]},
