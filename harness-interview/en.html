@@ -173,6 +173,12 @@ body.audience #view{inset:0}
 aside.notes{display:none}
 @media(max-width:600px){#hud .opt{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#ednote{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 12px;border-radius:16px;display:none}
+[contenteditable="true"]{outline:2px dashed var(--acc)!important;outline-offset:3px;background:var(--card)!important;cursor:text}
+.edited{box-shadow:inset 0 -2px 0 light-dark(#e0a10066,#ffd16655)}
+body.audience .edited{box-shadow:none}
+#bed{display:none}#bed.show{display:inline-block}
+#edpop{display:none;position:fixed;right:12px;bottom:60px;z-index:21;width:min(380px,92vw);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px #0003;font-size:14px}#edpop.show{display:block}#edpop .m{color:var(--mut);font-size:13px;margin:4px 0 8px}#edpop .r{display:flex;gap:6px;flex-wrap:wrap}#edpop button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--bg);color:var(--ink);cursor:pointer}#edpop textarea{display:none;width:100%;height:110px;margin-top:8px;font:12px ui-monospace,Menlo,monospace}
 </style></head><body>
 <div id="view"><div id="stage">
 
@@ -975,6 +981,7 @@ def handle_ticket(message):
   <button id="baw" class="opt" aria-label="Open audience window">Audience window</button>
   <button id="ba" class="opt" aria-label="Expand all notes">Notes (A)</button>
   <button id="bt" class="opt" aria-label="Cues">Cues (N)</button>
+  <button id="bed" class="opt" aria-label="Manage edits">Edited <span id="bedn">0</span> </button>
   <button id="blang" aria-label="切换到中文" title="切换到中文 (Q)" style="font-weight:700">中文</button>
 </div>
 <script>
@@ -1378,7 +1385,7 @@ function next(){if(AUD&&hasPresenter){send({t:'nav',d:1});return}if(step<slides[
 function prev(){if(AUD&&hasPresenter){send({t:'nav',d:-1});return}if(step>0)step--;else if(cur>0){cur--;step=slides[cur].max}render()}
 function fit(){const W=view.clientWidth,H=view.clientHeight;const s=Math.min(W/1280,H/720);stage.style.transform=`translate(${(W-1280*s)/2}px,${(H-720*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);fit();
-stage.addEventListener('click',e=>{if(e.target.closest('[data-jump]'))return;if(getSelection().toString())return;next()});
+stage.addEventListener('click',e=>{if(e.target.closest('[data-jump]'))return;if(e.target.closest('[contenteditable="true"]'))return;if(getSelection().toString())return;if(e.detail>1){clearTimeout(window.__clk);return}if(window.__edSel&&e.target.closest(window.__edSel)){clearTimeout(window.__clk);window.__clk=setTimeout(next,280);return}next()});
 stage.addEventListener('contextmenu',e=>{e.preventDefault();prev()});
 document.getElementById('bn').onclick=next;document.getElementById('bp').onclick=prev;
 document.getElementById('bpv').onclick=()=>{document.body.classList.toggle('presenter');pvBuilt=-1;fit();pres()};
@@ -1431,6 +1438,45 @@ let __j=null;try{if((window.name||'').startsWith('deckjump:')){__j=JSON.parse(wi
 if(AUD)send({t:'hello'});
 render();
 }
+</script>
+<div id="ednote">Double-click to edit · Enter saves · Shift+Enter new line · Esc cancels</div>
+<script>
+/* double-click any text block to edit it in place; edits are kept in this browser (per language) */
+(function(){
+const SEL='.lt,.say,.ans,.ana,.plain,.q,.note,h1,h2,.ann .how,td,th,.trio p,.ltx-p,.cap,.ln .via span,.rm div,.blk p,.blk h3';
+window.__edSel=SEL;
+const LANG=(document.documentElement.lang||'zh').slice(0,2);
+const KEY='harness-deck-edits-'+LANG;
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const slides=[...document.querySelectorAll('.slide')];
+const map=new Map(),orig=new Map();
+slides.forEach((sl,si)=>{const id=sl.id||('s'+si);[...sl.querySelectorAll(SEL)].forEach((el,k)=>{if(el.closest('svg'))return;const key=id+'#'+k;map.set(el,key);orig.set(key,el.innerHTML);if(store[key]!=null){el.innerHTML=store[key];el.classList.add('edited')}})});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}upd()};
+const bed=document.getElementById('bed'),bedn=document.getElementById('bedn'),note=document.getElementById('ednote');
+function upd(){const n=Object.keys(store).length;if(bedn)bedn.textContent=n;if(bed)bed.classList.toggle('show',n>0)}
+upd();
+let cur=null,before='';
+function start(el){if(cur)finish(true);cur=el;before=el.innerHTML;el.querySelectorAll('mark.hi').forEach(m=>m.replaceWith(...m.childNodes));el.setAttribute('contenteditable','true');el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);note.style.display='block'}
+function finish(keep){if(!cur)return;const el=cur;cur=null;el.removeAttribute('contenteditable');note.style.display='none';
+  if(!keep){el.innerHTML=before;return}
+  const key=map.get(el);if(!key)return;const html=el.innerHTML.trim();
+  if(html===orig.get(key)){delete store[key];el.classList.remove('edited')}else{store[key]=html;el.classList.add('edited')}save()}
+document.getElementById('stage').addEventListener('dblclick',e=>{if(document.body.classList.contains('audience'))return;const el=e.target.closest(SEL);if(!el||el.closest('svg')||!map.has(el))return;e.preventDefault();e.stopPropagation();clearTimeout(window.__clk);start(el)});
+addEventListener('keydown',e=>{if(!cur)return;e.stopImmediatePropagation();
+  if(e.key==='Escape'){e.preventDefault();finish(false)}
+  else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finish(true)}},true);
+document.addEventListener('mousedown',e=>{if(cur&&!cur.contains(e.target))finish(true)},true);
+document.addEventListener('paste',e=>{if(!cur)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+const pop=document.createElement('div');pop.id='edpop';pop.innerHTML='<b><span class="n"></span> edits</b><div class="m">Saved only in this browser. To make them permanent, copy them and send them to Claude.</div><div class="r"><button data-a="copy">Copy all edits</button><button data-a="reset">Undo all</button><button data-a="close">Close</button></div><textarea readonly></textarea>';document.body.appendChild(pop);
+const dump=()=>'['+LANG+'] slide edits\n'+Object.entries(store).map(([k,v])=>{const d=document.createElement('div');d.innerHTML=v;return k+' → '+d.textContent.trim()}).join('\n');
+if(bed)bed.addEventListener('click',e=>{e.stopPropagation();pop.querySelector('.n').textContent=Object.keys(store).length;pop.querySelector('textarea').style.display='none';pop.classList.toggle('show')});
+pop.addEventListener('click',e=>{e.stopPropagation();const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+  if(a==='close')pop.classList.remove('show');
+  else if(a==='copy'){const out=dump(),ta=pop.querySelector('textarea');ta.value=out;ta.style.display='block';ta.select();
+    const ok=()=>{e.target.textContent='Copied ✓'};try{navigator.clipboard.writeText(out).then(ok,()=>{try{document.execCommand('copy');ok()}catch(_){}})}catch(_){try{document.execCommand('copy');ok()}catch(__){}}}
+  else if(a==='reset'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Click again to undo all';return}
+    for(const [el,key] of map){if(store[key]!=null){el.innerHTML=orig.get(key);el.classList.remove('edited')}}store={};save();pop.classList.remove('show');e.target.dataset.sure='';e.target.textContent='Undo all'}});
+})();
 </script>
 <script>{const T="index.html";const m=/^#s(\d+)(?:\.(\d+))?$/.exec(location.hash)||[0,0,0];let d={cur:+m[1],step:+(m[2]||0)};addEventListener('deckstep',e=>d=e.detail);const go=()=>{if(window.__deckPos)d=window.__deckPos;const j={cur:d.cur,step:d.step,t:Date.now()};try{window.name='deckjump:'+JSON.stringify(j)}catch(e){}try{sessionStorage.setItem('deckjump',JSON.stringify(j))}catch(e){}location.href=T+'#s'+d.cur+'.'+d.step};document.getElementById('blang').addEventListener('click',e=>{e.stopPropagation();go()});addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)go()});}</script>
 </body></html>
