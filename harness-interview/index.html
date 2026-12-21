@@ -247,6 +247,23 @@ body.audience .edited{box-shadow:none}
 </section>
 
 <!-- 2 Q1 -->
+<section class="slide" id="s1b" data-plan="80">
+<div class="hd"><span class="sec">总原则 · 总纲</span><h2>Demo 和工业级的差别是什么？三层</h2></div>
+<div class="body">
+<div class="deriv">
+<div class="q">面试官：大家都说自己的项目是工业级的。Demo 和工业级的差别到底是什么？</div>
+<div class="ln" data-s="1" data-via="第 1 层：Demo" data-how="Demo 就是写一个 agent loop，跑出一个结果。第一节课有同学直接起一个 .py 脚本就跑出来了，这一层大家现在都会。高可用、可复现、容错这些词，外卖项目、打车项目也都能套，所以光说这些答不出 long horizon（长链路）Agent 项目的工业级是什么。"><div class="lt"><span class="n">1</span><b>Demo：跑出一个结果</b>。写个 agent loop、一个脚本就能跑通，这一层谁都会。</div></div>
+<div class="ln" data-s="2" data-via="第 2 层：各种情况都跑对 ①" data-how="各种情况包括：长链路系统崩了、模型没钱了、前端浏览器关了、网络波动了。第一种要求是任务别丢：浏览器波动，任务没发出去；后端把任务放进队列时出错；数据库里有任务，但 Worker 没拿到；Worker 拿到任务后突然崩了。这些是前几层解决的：Outbox、Dispatcher、lease、Sweeper。"><div class="lt"><span class="n">2</span><b>各种情况都跑对 ①：任务别丢</b>。浏览器关了、网络断了、Worker 崩了，任务都还在。</div></div>
+<div class="ln" data-s="3" data-via="第 2 层：各种情况都跑对 ②" data-how="第二种要求是任务出正确结果。网上很多人说的“可重试、可降级”不等于工业级：比如重试时又执行了一次退款，网络崩了，再重试完，是不是退了两次？那就不叫正确结果。所以要幂等键、状态机白名单、checkpoint 续跑，保证重来也不会做错。"><div class="lt"><span class="n">3</span><b>各种情况都跑对 ②：结果正确</b>。重试不等于工业级：<b>重试一次退了两次款</b>，就不叫正确。</div></div>
+<div class="ln" data-s="4" data-via="第 3 层：能在真实世界健康运行" data-how="这一层才是大家常说的高可用架构。去公司上班、跟甲方签合同、自己做一个 ToC 项目，一定会有 SLO（服务级别目标）：P99 延迟要控制在多少秒以内、错误率要控制在多少以内，这叫服务型的标准。另外还要能被看见（可观测、可审计），能回滚（上线出问题能退回去）。一句话：能在真实世界里运行、运营、更新。"><div class="lt"><span class="n">4</span><b>能健康运行</b>：达到 <b>SLO</b>（P99 延迟、错误率），能被看见，能回滚。在真实世界里运行、运营、更新。</div></div>
+<div class="ln box" data-s="5" data-via="对到这套面试题" data-how="第 2 层的“任务别丢”对应 Q1 到 Q3（解耦、Outbox、lease）；“结果正确”对应 Q3 的幂等、Q6 状态机、Q7 checkpoint、Q8 Tool Runtime；第 3 层对应 Q9 事件流、Q10 恢复、Q11 上线三圈壳、Q12 回流评测。"><div class="lt"><span class="n">5</span>这套题就是在补后两层：<b>任务别丢</b> → Q1～Q3；<b>结果正确</b> → Q3、Q6～Q8；<b>健康运行</b> → Q9～Q12。</div></div>
+<div class="ans" data-s="6">我把它分成三层。第一层 Demo，跑出一个结果。第二层各种情况都跑对：任务别丢，浏览器关了、Worker 崩了任务还在；结果正确，重试也不会退两次款。第三层能在真实世界健康运行：有 SLO，比如 P99 延迟和错误率，能被观测、能回滚。很多人说的高可用、可重试，只覆盖了一部分；对长链路 Agent 来说，第二层才是最难的。</div>
+<div class="ana" data-s="6">DNF 里：Demo 是自己在单机模式打通一次副本；第二层是掉线、卡顿、重连都不丢进度、不重复发奖励；第三层是整个服务器能稳定开服：排队时间有上限，出了 bug 能看日志、能回滚补丁。</div>
+</div>
+<aside class="rail"><div class="railfig"><style>.s1bt{width:100%;height:auto;display:block}.s1bt [data-only]{opacity:0;transition:opacity .3s}.s1bt [data-only].on{opacity:1}</style><svg class="s1bt" viewBox="0 0 300 330" width="300" height="330"><g data-s="1"><rect x="10" y="252" width="280" height="66" rx="8" fill="var(--card)" stroke="var(--pr)" stroke-width="2"/><text x="150.0" y="274" text-anchor="middle" style="font-size:12px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--pr)">第 1 层 · Demo</text><text x="150.0" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">跑出一个结果</text><text x="150.0" y="308" text-anchor="middle" style="font-size:10px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">agent loop 跑通</text></g><g data-s="2"><rect x="40" y="160" width="220" height="66" rx="8" fill="var(--card)" stroke="var(--or)" stroke-width="2"/><text x="150.0" y="182" text-anchor="middle" style="font-size:12px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--or)">第 2 层 · 各种情况都跑对</text><text x="150.0" y="200" text-anchor="middle" style="font-size:11px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">任务别丢 · 结果正确</text><text x="150.0" y="216" text-anchor="middle" style="font-size:10px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">崩了 · 断网 · 重试</text></g><g data-s="4"><rect x="70" y="68" width="160" height="66" rx="8" fill="var(--card)" stroke="var(--gr)" stroke-width="2"/><text x="150.0" y="90" text-anchor="middle" style="font-size:12px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--gr)">第 3 层 · 能健康运行</text><text x="150.0" y="108" text-anchor="middle" style="font-size:11px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">SLO · 看得见 · 能回滚</text><text x="150.0" y="124" text-anchor="middle" style="font-size:10px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">运行 · 运营 · 更新</text></g><g data-s="3"><text x="150" y="243" text-anchor="middle" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--acc)">↑ 退款不能退两次</text></g><g data-s="5"><text x="150" y="56" text-anchor="middle" style="font-size:12px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--gr)">工业级 = 三层都做到</text></g><rect data-only="1" x="6" y="248" width="288" height="74" rx="10" fill="none" stroke="var(--acc)" stroke-width="2.6"/><rect data-only="2,3" x="36" y="156" width="228" height="74" rx="10" fill="none" stroke="var(--acc)" stroke-width="2.6"/><rect data-only="4" x="66" y="64" width="168" height="74" rx="10" fill="none" stroke="var(--acc)" stroke-width="2.6"/></svg><div class="cap">从下往上爬：先跑出结果，再保证各种情况都对，最后能在真实世界健康运行。</div></div></aside>
+</div>
+<aside class="notes">Demo vs 工业级：跑出结果 → 各种情况都跑对（不丢、正确）→ 健康运行（SLO、可观测、可回滚）。</aside>
+</section>
 <section class="slide" id="s2" data-chap="Q1 解耦" data-plan="80">
   <div class="hd"><span class="sec">Q1</span><h2>长任务为什么不能在 HTTP 里跑完？</h2></div>
   <div class="body">
@@ -985,8 +1002,8 @@ def handle_ticket(message):
   <button id="blang" aria-label="Switch to English" title="Switch to English (Q)" style="font-weight:700">EN</button>
 </div>
 <script>
-window.HILITE={"L2b":["过程本身就是数据"],"L3":["外层管状态","内层管过程"],"f6":["没写上的都不准"],"f7":["进过终态了吗？"],"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
-window.SHILITE={"f2b": ["同一张白名单的四种走法"], "rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "f6": ["没写上的都不准", "返回一行就是抢到了"], "f7": ["进过终态了吗", "等一会儿再试结果会不会变", "同一个幂等键"], "L2b": ["过程本身就是数据", "一返回就没了"], "L3": ["九成的人还停在外层", "vibe engineering"], "Lt": ["落盘之后才进下一轮", "Loop 决定调不调，Runtime 决定能不能调"], "s9": ["进程会死，表不能丢"]};
+window.HILITE={"s1b":["重试一次退了两次款"],"L2b":["过程本身就是数据"],"L3":["外层管状态","内层管过程"],"f6":["没写上的都不准"],"f7":["进过终态了吗？"],"L1":["落盘之后，才敢往下走一步"],"E1":["必须第一个做"],"H2":["兜底在生效，不是没出事"],"s1":["进程会死，表不能丢"],"s5":["做完了，但没来得及说"],"s6":["锚定在业务实体上"],"s8":["数据库记事实，队列做调度"]};
+window.SHILITE={"s1b": ["任务别丢", "结果正确", "第二层最难"], "f2b": ["同一张白名单的四种走法"], "rmap": ["进程会死，表不能丢"], "L1": ["落盘之后才敢往下走一步"], "L2": ["等待的是 run，不是 Worker"], "T1": ["受控边界"], "T2": ["半成功禁自动重试"], "E1": ["先落库，再推送"], "E2": ["只有写进去的留得住"], "R1": ["先找证据，再决定动作"], "R2": ["最危险"], "H1": ["核心一行不改"], "H2": ["兜底在生效，不是没出事"], "V1": ["两把尺子"], "V2": ["评测体系"], "A1": ["模型的输出只是意图，不是许可"], "s1": ["进程会死，表不能丢", "三问模板"], "s3": ["永远卡在 queued"], "s4": ["先别发", "Dispatcher"], "s5": ["at-least-once", "做完了，但没来得及说"], "s6": ["五层防线", "不能用 run_id"], "s7": ["租约", "checkpoint"], "s8": ["数据库记事实，队列做调度"], "t1": ["6 个角色", "左边的都会死，右边的不会丢"], "t2": ["同一个事务"], "t3": ["job 只放 run_id"], "t4": ["先让账本记住，再去通知别人"], "t5": ["进程可以死，表不能丢"], "s10": ["先落终态，再 ack", "绝不裸改"], "c3q": ["at-least-once"], "f1": ["一扇门"], "f2": ["出边为空"], "f3": ["只提请求"], "f4": ["一个事务"], "f5": ["409"], "f6": ["没写上的都不准", "返回一行就是抢到了"], "f7": ["进过终态了吗", "等一会儿再试结果会不会变", "同一个幂等键"], "L2b": ["过程本身就是数据", "一返回就没了"], "L3": ["九成的人还停在外层", "vibe engineering"], "Lt": ["落盘之后才进下一轮", "Loop 决定调不调，Runtime 决定能不能调"], "s9": ["进程会死，表不能丢"]};
 window.SCRIPT=[
  {s:["今天不背答案，而是把 Harness 最核心的 6 道面试题，从一个最简单的场景出发，一步一步推出来。贯穿全程的例子是：用户要为订单 ORD-10086 退款 39.9 元。",
      "先记住整门课最重要的一句话：整台机器只有两种东西，会死的进程和不会丢的表。后面每道题都从这句话推出来。",
@@ -998,7 +1015,15 @@ window.SCRIPT=[
      "第二步，既然进程靠不住，我们靠什么？靠数据库里的表。写进去、提交了，就算所有进程都崩了，它也还在。",
      "第三步，于是得出唯一的原则：任何重要的事，先写进表，再去做。一句话：进程会死，表不能丢。看右边，新进程就是靠读表复活的。",
      "第四步，把原则变成答题模板。遇到任何“某某崩了怎么办”，就问三个问题：谁会死？死之前东西记在哪张表？新进程读哪张表接着干？这就是三问模板。"],
-  n:"第一道题：为什么不能在 HTTP 请求里把任务跑完？",b:["开场","Q1 解耦"]},
+  n:"总原则有了。再回答一个更大的问题：Demo 和工业级的差别到底是什么？",b:["开场","Demo vs 工业级"]},
+ {s:["第三节课开场，老师先问了一个问题：大家都说自己做的是工业级项目，那 Demo 和工业级之间的差别到底是什么？答案分三层。",
+     "第一层是 Demo：跑出一个结果。写一个 agent loop，起一个脚本，就跑通了。这一层大家都会。",
+     "第二层是各种情况都跑对。第一种要求是任务别丢：浏览器关了、网络断了、Worker 突然崩了，任务都还在。这是前几层的 Outbox、lease、Sweeper 解决的。",
+     "第二种要求是结果正确。网上说可重试、可降级就是工业级，其实不够。重试的时候又退了一次款，那就退了两次，这不叫正确结果。所以要幂等键、状态机和 checkpoint。",
+     "第三层是能在真实世界健康运行。上班、给甲方交付、做 ToC 产品，一定有 SLO：P99 延迟控制在多少秒内、错误率控制在多少内。还要能被看见、能回滚。说白了，就是能运行、能运营、能更新。",
+     "对到这套题：任务别丢是 Q1 到 Q3；结果正确是幂等、状态机、执行循环、Tool Runtime；健康运行是事件流、恢复、上线和回流。",
+     "面试回答：»我把它分成三层：Demo 跑出一个结果；工业级要各种情况都跑对，任务不丢、结果正确，重试也不会退两次款；最后还要能在真实世界健康运行，有 SLO、能观测、能回滚。对长链路 Agent 来说，第二层最难。«"],
+  n:"第一道题：为什么不能在 HTTP 请求里把任务跑完？",b:["总原则","Q1 解耦"]},
  {s:["第一道题。面试官问：为什么不让一个 POST 请求一路跑完再返回？我们先不急着说解耦，先算账。",
      "第一步，算时间。自动的步骤加起来十几秒，但退款可能要等人工确认，一等就是 10 分钟。看右边，橙色那段特别长。",
      "第二步，看 HTTP 能等多久。浏览器和网关一般 60 秒就超时，右边这条红线。用户还可能刷新页面，而且每个请求都占着一个 API 线程。",
