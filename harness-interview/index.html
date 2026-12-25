@@ -91,10 +91,15 @@ h2{font-size:30px;line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
 .rmt tr[data-jump]:hover td{background:var(--prt)}
 .rail{border-left:1px solid var(--rule);padding-left:16px;overflow-y:auto;scrollbar-width:thin}
 .ann{max-height:0;opacity:0;overflow:hidden;transition:max-height .35s,opacity .3s,margin .3s;border-left:2px solid var(--acc);padding-left:12px;margin-left:4px}
-.ln.cur .ann,body.allann .ann{max-height:420px;opacity:1;margin:4px 0 6px 4px}
+.ln.cur .ann,body.allann .ann{max-height:560px;opacity:1;margin:4px 0 6px 4px}
 body.allann .ln:not(.cur) .ann{border-left-color:var(--rule)}
 .ann .how{font-size:15px;line-height:1.45;margin:0 0 4px}
 .ann .how b{font-weight:700;color:var(--acc);font-size:13px}
+.ann .hr{display:block;margin-top:5px}
+.ann .hr.lead{display:inline;font-weight:500}
+.ann .hr.li{position:relative;padding-left:16px;margin-top:3px}
+.ann .hr.li::before{content:"";position:absolute;left:4px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--mut)}
+.ann mark{color:inherit;font-weight:500;background:linear-gradient(transparent 50%,var(--hlc) 50%);padding:0 1px;border-radius:2px}
 .ann .why b{color:var(--pr)}
 .fig2 text{font:13px "Noto Sans SC",sans-serif;fill:var(--mut)}
 .fig2 .lbl{font-size:14px;fill:var(--ink);font-weight:500}
@@ -209,12 +214,15 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">总原则</span><h2>进程会死，表不能丢</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="先认清：谁会死" data-how="API、Dispatcher、Worker 都是正在运行的程序。断电、内存不够、网络断开、代码 bug，都会让它们崩掉；崩了以后，它们脑子里（内存里）记的东西全部消失。"><div class="lt"><span class="n">1</span><b>会死的进程</b>：API（接待员）、Dispatcher（派单员）、Worker（干活的人）。崩了，内存里的东西就没了。</div></div>
-      <div class="ln" data-s="2" data-via="既然进程靠不住，靠什么？" data-how="PostgreSQL 里的 12 张表。写进去、提交了的东西，就算所有进程都崩了，也还在。"><div class="lt"><span class="n">2</span><b>不会丢的表</b>：PostgreSQL 里的 12 张表。提交了，就一直在。</div></div>
-      <div class="ln box" data-s="3" data-via="所以得出唯一的设计原则" data-why="后面 6 道面试题，全都是从这一条推出来的。"><div class="lt"><span class="n">3</span>任何重要的事，<b>先写进表，再去做</b>。进程死了，换一个新的，读表接着干。</div></div>
+      <div class="ln" data-s="1" data-via="先认清：谁会死" data-how="⟦进程 = 正在跑的程序⟧：API、Dispatcher、Worker 都是。
+断电、断网、内存不够、代码 bug，都能让它崩。
+一崩，⟦内存里的东西全没了⟧。"><div class="lt"><span class="n">1</span><b>会死的进程</b>：API（接待员）、Dispatcher（派单员）、Worker（干活的人）。崩了，内存里的东西就没了。</div></div>
+      <div class="ln" data-s="2" data-via="既然进程靠不住，靠什么？" data-how="⟦表 = PostgreSQL 里的 12 张表⟧。
+只要提交成功，就算所有进程都崩了，数据还在。"><div class="lt"><span class="n">2</span><b>不会丢的表</b>：PostgreSQL 里的 12 张表。提交了，就一直在。</div></div>
+      <div class="ln box" data-s="3" data-via="所以得出唯一的设计原则" data-why="后面 6 道面试题，⟦全是从这一条推出来的⟧。"><div class="lt"><span class="n">3</span>任何重要的事，<b>先写进表，再去做</b>。进程死了，换一个新的，读表接着干。</div></div>
       <div class="say" data-s="3">一句话记住：进程会死，表不能丢。</div>
       <div class="ana" data-s="3">你的电脑会蓝屏（进程），服务器上的角色存档还在（表）。换台电脑登录，装备和任务进度一样不少，接着打。</div>
-      <div class="ln" data-s="4" data-via="把原则变成答题模板" data-how="所有“某某崩了怎么办”的题，都按这三问回答。"><div class="lt"><span class="n">4</span>崩溃类面试题 <b>三问模板</b>：① 谁会死？② 死之前，重要的东西记在哪张表？③ 新进程起来，读哪张表、怎么接着干？</div></div>
+      <div class="ln" data-s="4" data-via="把原则变成答题模板" data-how="以后凡是问“某某崩了怎么办”，⟦都按这三问来答⟧。"><div class="lt"><span class="n">4</span>崩溃类面试题 <b>三问模板</b>：① 谁会死？② 死之前，重要的东西记在哪张表？③ 新进程起来，读哪张表、怎么接着干？</div></div>
     </div>
     <aside class="rail">
       <div class="railfig">
@@ -254,11 +262,33 @@ body.audience .edited{box-shadow:none}
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：大家都说自己的项目是工业级的。Demo 和工业级的差别到底是什么？</div>
-<div class="ln" data-s="1" data-via="第 1 层：Demo" data-how="Demo 就是写一个 agent loop，跑出一个结果。第一节课有同学直接起一个 .py 脚本就跑出来了，这一层大家现在都会。高可用、可复现、容错这些词，外卖项目、打车项目也都能套，所以光说这些答不出 long horizon（长链路）Agent 项目的工业级是什么。"><div class="lt"><span class="n">1</span><b>Demo：跑出一个结果</b>。写个 agent loop、一个脚本就能跑通，这一层谁都会。</div></div>
-<div class="ln" data-s="2" data-via="第 2 层：各种情况都跑对 ①" data-how="各种情况包括：长链路系统崩了、模型没钱了、前端浏览器关了、网络波动了。第一种要求是任务别丢：浏览器波动，任务没发出去；后端把任务放进队列时出错；数据库里有任务，但 Worker 没拿到；Worker 拿到任务后突然崩了。这些是前几层解决的：Outbox、Dispatcher、lease、Sweeper。"><div class="lt"><span class="n">2</span><b>各种情况都跑对 ①：任务别丢</b>。浏览器关了、网络断了、Worker 崩了，任务都还在。</div></div>
-<div class="ln" data-s="3" data-via="第 2 层：各种情况都跑对 ②" data-how="第二种要求是任务出正确结果。网上很多人说的“可重试、可降级”不等于工业级：比如重试时又执行了一次退款，网络崩了，再重试完，是不是退了两次？那就不叫正确结果。所以要幂等键、状态机白名单、checkpoint 续跑，保证重来也不会做错。"><div class="lt"><span class="n">3</span><b>各种情况都跑对 ②：结果正确</b>。重试不等于工业级：<b>重试一次退了两次款</b>，就不叫正确。</div></div>
-<div class="ln" data-s="4" data-via="第 3 层：能在真实世界健康运行" data-how="这一层才是大家常说的高可用架构。去公司上班、跟甲方签合同、自己做一个 ToC 项目，一定会有 SLO（服务级别目标）：P99 延迟要控制在多少秒以内、错误率要控制在多少以内，这叫服务型的标准。另外还要能被看见（可观测、可审计），能回滚（上线出问题能退回去）。一句话：能在真实世界里运行、运营、更新。"><div class="lt"><span class="n">4</span><b>能健康运行</b>：达到 <b>SLO</b>（P99 延迟、错误率），能被看见，能回滚。在真实世界里运行、运营、更新。</div></div>
-<div class="ln box" data-s="5" data-via="对到这套面试题" data-how="课上的讲法：为了达到第 2、3 层，设计了一套分层架构：CH1 是 API 层，把 API 和长时间运行的 agent loop 解耦；CH2 是存储层；再往上是 agent loop 执行层。CH1 到 CH5 前半，解决的都是任务别丢：网络崩了、服务器重启、需要人工介入、任务被取消，都还能控制住；从 CH5 后半开始进入 runtime，要解决的是跑得对。对到这套题：第 2 层的“任务别丢”对应 Q1 到 Q3（解耦、Outbox、lease）；“结果正确”对应 Q3 的幂等、Q6 状态机、Q7 checkpoint、Q8 Tool Runtime；第 3 层对应 Q9 事件流、Q10 恢复、Q11 上线三圈壳、Q12 回流评测。"><div class="lt"><span class="n">5</span>这套题就是在补后两层：<b>任务别丢</b> → Q1～Q3；<b>结果正确</b> → Q3、Q6～Q8；<b>健康运行</b> → Q9～Q12。</div></div>
+<div class="ln" data-s="1" data-via="第 1 层：Demo" data-how="写个 agent loop，跑出一个结果，就是 Demo。
+第一节课有同学起一个 .py 脚本就做到了。
+⟦只说“高可用、可复现”不够⟧：外卖、打车项目也能这么说。
+面试官想听的，是⟦长链路 Agent⟧ 特有的难处。"><div class="lt"><span class="n">1</span><b>Demo：跑出一个结果</b>。写个 agent loop、一个脚本就能跑通，这一层谁都会。</div></div>
+<div class="ln" data-s="2" data-via="第 2 层：各种情况都跑对 ①" data-how="任务会在四个地方丢：
+- 浏览器一抖，请求没发出去
+- 后端放进队列时出错
+- 库里有任务，Worker 没拿到
+- Worker 拿到了，突然崩了
+靠前几层补上：⟦Outbox、Dispatcher、lease、Sweeper⟧。"><div class="lt"><span class="n">2</span><b>各种情况都跑对 ①：任务别丢</b>。浏览器关了、网络断了、Worker 崩了，任务都还在。</div></div>
+<div class="ln" data-s="3" data-via="第 2 层：各种情况都跑对 ②" data-how="网上常说“能重试、能降级就是工业级”，⟦这不够⟧。
+退款成功了，网断了，再重试一次，⟦钱就退了两次⟧。
+重来也不出错，靠三样：
+- 幂等键
+- 状态机白名单
+- checkpoint 续跑"><div class="lt"><span class="n">3</span><b>各种情况都跑对 ②：结果正确</b>。重试不等于工业级：<b>重试一次退了两次款</b>，就不叫正确。</div></div>
+<div class="ln" data-s="4" data-via="第 3 层：能在真实世界健康运行" data-how="上班、给甲方交付、做 ToC 产品，都会有 ⟦SLO（服务目标）⟧：
+- P99 延迟不超过多少秒
+- 错误率不超过多少
+还要做到两件事：
+- ⟦看得见⟧：能观测、能审计
+- ⟦退得回⟧：上线出问题能回滚"><div class="lt"><span class="n">4</span><b>能健康运行</b>：达到 <b>SLO</b>（P99 延迟、错误率），能被看见，能回滚。在真实世界里运行、运营、更新。</div></div>
+<div class="ln box" data-s="5" data-via="对到这套面试题" data-how="课程就是照这三层搭的：
+- ⟦不丢⟧：CH1 到 CH5 前半，对应 Q1～Q3
+- ⟦跑对⟧：CH5 后半开始进 runtime，对应 Q3 的幂等、Q6～Q8
+- ⟦健康运行⟧：事件流、恢复、上线、回流，对应 Q9～Q12
+被问到任何一题，⟦先说它属于哪一层⟧。"><div class="lt"><span class="n">5</span>这套题就是在补后两层：<b>任务别丢</b> → Q1～Q3；<b>结果正确</b> → Q3、Q6～Q8；<b>健康运行</b> → Q9～Q12。</div></div>
 <div class="ans" data-s="6">我把它分成三层。第一层 Demo，跑出一个结果。第二层各种情况都跑对：任务别丢，浏览器关了、Worker 崩了任务还在；结果正确，重试也不会退两次款。第三层能在真实世界健康运行：有 SLO，比如 P99 延迟和错误率，能被观测、能回滚。很多人说的高可用、可重试，只覆盖了一部分；对长链路 Agent 来说，第二层才是最难的。</div>
 <div class="ana" data-s="6">DNF 里：Demo 是自己在单机模式打通一次副本；第二层是掉线、卡顿、重连都不丢进度、不重复发奖励；第三层是整个服务器能稳定开服：排队时间有上限，出了 bug 能看日志、能回滚补丁。</div>
 </div>
@@ -271,9 +301,19 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：Agent 处理一张工单，为什么不让 POST /chat 一路跑完再返回？</div>
-      <div class="ln" data-s="1" data-via="先算一笔时间账（假设 API 进程自己从头跑到尾）" data-how="模型调用约 2 秒、查订单 0.5 秒、查物流 1 秒、退款 2 秒、再调模型 2 秒、失败重试 10 秒，最后还可能要等人工确认 10 分钟。"><div class="lt"><span class="n">1</span>一次 run 的时间：自动步骤十几秒，<b>等人工确认可能 10 分钟</b>。</div></div>
-      <div class="ln bad" data-s="2" data-via="再看 HTTP 能等多久（拓扑图：前端 → API 这条连接）" data-how="浏览器和网关一般 60 秒就超时；用户还可能刷新页面。连接一断，任务跑到哪一步谁也不知道，结果也没法审计；而且每个请求都占着一个 API 线程，用户一多就撑爆。"><div class="lt"><span class="n">2</span>浏览器、网关 <b>60 秒就超时</b>；用户一刷新，连接就断了，还占着 API 线程。</div></div>
-      <div class="ln good" data-s="3" data-via="所以把“请求”和“执行”拆开（拓扑图：API 只走 ①，执行交给 Worker）" data-how="POST /runs 只做登记：写库、返回 run_id，100 毫秒内结束。执行交给后台 Worker，前端拿 run_id 查询，或用 SSE 订阅进度。"><div class="lt"><span class="n">3</span><b>请求归请求，执行归执行</b>：请求只登记、立刻返回 run_id，后台 Worker 慢慢跑。</div></div>
+      <div class="ln" data-s="1" data-via="先算一笔时间账（假设 API 进程自己从头跑到尾）" data-how="把时间加起来看：
+- 两次模型调用：约 4 秒
+- 查订单、查物流：1.5 秒
+- 退款：2 秒
+- 失败重试：10 秒
+- 等人确认：⟦可能 10 分钟⟧"><div class="lt"><span class="n">1</span>一次 run 的时间：自动步骤十几秒，<b>等人工确认可能 10 分钟</b>。</div></div>
+      <div class="ln bad" data-s="2" data-via="再看 HTTP 能等多久（拓扑图：前端 → API 这条连接）" data-how="- ⟦会超时⟧：浏览器和网关一般 60 秒就断
+- ⟦会失联⟧：用户一刷新，跑到哪一步谁也不知道
+- ⟦会撑爆⟧：每个请求占一个线程，人一多就满"><div class="lt"><span class="n">2</span>浏览器、网关 <b>60 秒就超时</b>；用户一刷新，连接就断了，还占着 API 线程。</div></div>
+      <div class="ln good" data-s="3" data-via="所以把“请求”和“执行”拆开（拓扑图：API 只走 ①，执行交给 Worker）" data-how="⟦先接单，后干活⟧。
+- 接单：POST /runs 只写库、返回 run_id，100 毫秒内结束
+- 干活：交给后台 Worker
+- 看进度：拿 run_id 去查，或用 SSE 订阅"><div class="lt"><span class="n">3</span><b>请求归请求，执行归执行</b>：请求只登记、立刻返回 run_id，后台 Worker 慢慢跑。</div></div>
       <div class="ana" data-s="3">拍卖行寄售：把装备挂上去，马上拿到一张寄售单（run_id），人就可以下线了。什么时候卖出去由系统在后台处理，金币到时候进邮箱。</div>
       <div class="ans" data-s="4">HTTP 请求会遇到浏览器和网关超时、用户刷新、占满 API 线程的问题。所以我们把请求和执行解耦：POST /runs 只负责写库、返回 run_id，100 毫秒内结束；执行交给后台 Worker，前端通过查询接口或 SSE 看进度。</div>
     </div>
@@ -288,10 +328,14 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：用户提交了任务，服务器马上断电了，任务会丢吗？<small>答法：要看断在哪一步。看右边的拓扑图，从上往下一站一站走。</small></div>
-      <div class="ln good" data-s="1" data-via="断在「写库」之前（拓扑图：前端 → API，还没碰到右边的账本）" data-how="事务没提交，数据库里一行都没有。用户重提时带同一个幂等键，就算上一次其实成功了，也不会建出两个任务。"><div class="lt"><span class="n">1</span>账本里<b>什么都没写</b>，用户看到失败，重新提交即可。<b>不算丢。</b></div></div>
-      <div class="ln good" data-s="2" data-via="断在「写库」之后、「返回 run_id」之前（拓扑图：API → 账本这一笔已经写完）" data-how="任务已经安全地躺在数据库里，只是 run_id 没送到用户手上。"><div class="lt"><span class="n">2</span><b>agent_runs 和 run_events 已经在账本里</b>，重提时幂等键返回同一个 run_id。<b>不算丢。</b></div></div>
-      <div class="ln" data-s="3" data-via="关键问题：账本里有了，Worker 知道吗？（拓扑图：Worker 在最下面，和账本之间隔着 Dispatcher 和 Queue）" data-how="所以真正要回答的是：谁把任务从账本送进 Queue？"><div class="lt"><span class="n">3</span>任务在库里是 queued，可 <b>Worker 只盯着 Queue 取活，不会去翻账本</b>。从账本到 Queue 这一段，必须有人负责送。</div></div>
-      <div class="ln bad" data-s="4" data-via="最直觉的做法：API 写完库，顺手直接发 Queue（拓扑图左边那条红虚线）" data-how="数据库和 Queue 是两个系统，没有共同的 COMMIT。反过来先发 Queue 再 COMMIT，又会出现指向不存在 run 的幽灵任务。"><div class="lt"><span class="n">4</span>COMMIT ✅ → <b>⚡断电</b> → publish ❌：账本里有任务，Queue 里没有，<b>永远卡在 queued</b>。这就是拓扑图里禁止的 <b>✗ 裸 publish 直投</b>。</div></div>
+      <div class="ln good" data-s="1" data-via="断在「写库」之前（拓扑图：前端 → API，还没碰到右边的账本）" data-how="事务没提交，库里一行都没有，⟦等于没发生⟧。
+用户重新提交时，带同一个幂等键。
+就算上次其实成功了，⟦也不会建出两个任务⟧。"><div class="lt"><span class="n">1</span>账本里<b>什么都没写</b>，用户看到失败，重新提交即可。<b>不算丢。</b></div></div>
+      <div class="ln good" data-s="2" data-via="断在「写库」之后、「返回 run_id」之前（拓扑图：API → 账本这一笔已经写完）" data-how="⟦任务已经安全了⟧，躺在数据库里。
+只是 run_id 没送到用户手上。"><div class="lt"><span class="n">2</span><b>agent_runs 和 run_events 已经在账本里</b>，重提时幂等键返回同一个 run_id。<b>不算丢。</b></div></div>
+      <div class="ln" data-s="3" data-via="关键问题：账本里有了，Worker 知道吗？（拓扑图：Worker 在最下面，和账本之间隔着 Dispatcher 和 Queue）" data-how="真正要问的是：⟦谁把任务从账本送进 Queue？⟧"><div class="lt"><span class="n">3</span>任务在库里是 queued，可 <b>Worker 只盯着 Queue 取活，不会去翻账本</b>。从账本到 Queue 这一段，必须有人负责送。</div></div>
+      <div class="ln bad" data-s="4" data-via="最直觉的做法：API 写完库，顺手直接发 Queue（拓扑图左边那条红虚线）" data-how="数据库和 Queue 是两个系统，⟦没法一起提交⟧。
+反过来先发 Queue 也不行：库里没写成，就成了⟦幽灵任务⟧。"><div class="lt"><span class="n">4</span>COMMIT ✅ → <b>⚡断电</b> → publish ❌：账本里有任务，Queue 里没有，<b>永远卡在 queued</b>。这就是拓扑图里禁止的 <b>✗ 裸 publish 直投</b>。</div></div>
       <div class="ana" data-s="4">像点外卖：订单进了系统，却没人通知厨房。App 上永远显示“商家制作中”，可厨房根本不知道有这一单。</div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:fe,api;2:api,a1,runs,events;3:queue,worker;4:red1,runs,queue"></div><div class="cap">红框跟着断点走。第 4 步亮起的红虚线，就是拓扑图里明令禁止的“裸 publish 直投”。完整拓扑图见后面“拆解拓扑图”一章。</div></div><div class="railfig rp anim" data-show="4"><svg class="av" viewBox="0 0 340 266"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><text x="10" y="18" class="b">COMMIT 之后、publish 之前断电</text><rect x="10" y="30" width="72" height="26" rx="5" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="46" y="47" class="s p w" text-anchor="middle">① 写三行</text><path d="M82 43 H94" fill="none" stroke="var(--mut)" stroke-width="1.4" marker-end="url(#AVm)"/><rect x="96" y="30" width="82" height="26" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="137" y="47" class="s g w" text-anchor="middle">COMMIT ✅</text><text x="196" y="50" class="r blink" text-anchor="middle" style="font-size:22px">⚡</text><rect x="216" y="30" width="114" height="26" rx="5" fill="var(--acct)" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="273" y="47" class="s r w" text-anchor="middle">publish 没发生 ❌</text><g class="runf" style="--dx:34px;--t:2.2s"><rect x="178" y="64" width="40" height="14" rx="3" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="198" y="75" class="s o" text-anchor="middle">job</text></g><text x="10" y="100" class="b u">账本 PostgreSQL</text><rect x="20" y="106" width="200" height="30" rx="5" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="30" y="125" class="s k m">run_123 · status = queued</text><text x="236" y="126" class="r w blink">⏳ 永远</text><text x="10" y="160" class="b o">Queue</text><rect x="20" y="166" width="200" height="30" rx="5" fill="none" stroke="var(--or)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="120" y="185" class="s" text-anchor="middle">空的：没人把它送过来</text><text x="10" y="224" class="b g">Worker 👀 只盯着 Queue 取活</text><path d="M120 212 V200" fill="none" stroke="var(--gr)" stroke-width="1.4" marker-end="url(#AVg)"/><text x="236" y="224" class="s">💤 没活干</text><text x="170" y="256" class="b r" text-anchor="middle">写了账、没送到 → 永远卡在 queued</text></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>写库前断电等于没提交，重提就行；写库后、投递前断电，账本有、Queue 没有，任务就卡死。</p><p class="t2"><b>🎮 比喻</b>外卖下了单，却没人通知厨房：App 永远显示“商家制作中”，厨房根本不知道。</p><p class="t3"><b>🎤 面试一句</b>数据库和队列是两个系统，没法一起提交；COMMIT 之后到 publish 之前这段，必须有人兜底。</p></div></div><!--/anim--></aside>
@@ -304,10 +348,16 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">Q2 · 下</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>解法：拓扑图 ①～④——写三行、扫、投、打勾</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln good" data-s="1" data-via="拓扑图 ① 写三行：漏洞是“写库”和“发 Queue”是两件事，那就先别发" data-how="数据库事务管不了 Redis，所以“要投递”这件事也写成账本里的一行。三行同生共死。"><div class="lt"><span class="n">①</span>同一个事务写三行：agent_runs + run_events + <b>outbox_jobs（pending）</b>。事务里不投递，只记“需要投递”。</div></div>
-      <div class="ln good" data-s="2" data-via="拓扑图 ② 扫 → ③ publish → ④ 标：记下来了，总得有人去送" data-how="Dispatcher 是一个自己写的后台循环。它就是第 3 步问的那个“负责把任务从账本送进 Queue 的人”。"><div class="lt"><span class="n">②③④</span><b>Dispatcher</b> 每转一圈（tick）：② 扫 pending → ③ 投进 Queue → ④ 回账本标 dispatched。</div></div>
-      <div class="ln good" data-s="3" data-via="送失败了怎么办？（还停在 Dispatcher 这一格）" data-how="attempts 加 1，next_attempt_at 往后推，给 Redis 喘口气。"><div class="lt"><span class="n">3</span><b>不丢，退避重试</b>（1s、2s、4s…），太多次进死信队列。</div></div>
-      <div class="ln good" data-s="4" data-via="Dispatcher 自己崩了呢？（看账本里 outbox 那一行）" data-how="还没送就崩：记录还是 pending，不丢。送出去了还没打勾就崩：下一圈会再送一次，变成重复。"><div class="lt"><span class="n">4</span><b>pending 还躺在账本里</b>，重启后接着扫。多送了一次？交给 Q3 的幂等。</div></div>
+      <div class="ln good" data-s="1" data-via="拓扑图 ① 写三行：漏洞是“写库”和“发 Queue”是两件事，那就先别发" data-how="数据库的事务管不到 Redis。
+那就把“要投递”这件事，⟦也写成账本里的一行⟧。
+三行一起成功，或者一起失败。"><div class="lt"><span class="n">①</span>同一个事务写三行：agent_runs + run_events + <b>outbox_jobs（pending）</b>。事务里不投递，只记“需要投递”。</div></div>
+      <div class="ln good" data-s="2" data-via="拓扑图 ② 扫 → ③ publish → ④ 标：记下来了，总得有人去送" data-how="它是自己写的一个后台循环。
+上一页问“谁来送”，⟦答案就是它⟧。"><div class="lt"><span class="n">②③④</span><b>Dispatcher</b> 每转一圈（tick）：② 扫 pending → ③ 投进 Queue → ④ 回账本标 dispatched。</div></div>
+      <div class="ln good" data-s="3" data-via="送失败了怎么办？（还停在 Dispatcher 这一格）" data-how="送不出去就⟦等一会儿再送⟧，给 Redis 喘口气。
+- attempts 加 1
+- next_attempt_at 往后推"><div class="lt"><span class="n">3</span><b>不丢，退避重试</b>（1s、2s、4s…），太多次进死信队列。</div></div>
+      <div class="ln good" data-s="4" data-via="Dispatcher 自己崩了呢？（看账本里 outbox 那一行）" data-how="- 还没送就崩：记录还是 pending，⟦不会丢⟧
+- 送了没打勾就崩：下一圈再送一次，⟦会重复⟧"><div class="lt"><span class="n">4</span><b>pending 还躺在账本里</b>，重启后接着扫。多送了一次？交给 Q3 的幂等。</div></div>
       <div class="ana" data-s="4">DNF 的奖励先进邮箱，不直接塞进背包：发奖记录写在服务器上，邮差（Dispatcher）一封封地寄。维护时寄不出去也没关系，维护完一口气补发。</div>
       <div class="plain" data-s="5">Q2 管的是拓扑图的上半段：API → 账本 → Dispatcher → Queue，也就是 ①～④。Queue 之后的 ⑤～⑧ 是 Worker 的事，留给 Q3。</div>
       <div class="ans" data-s="5">要看断在哪一步。断在写库前，什么都没写，用户重提就行；写进库以后就不会丢，但要保证 Worker 一定能收到。我们用 Outbox Pattern：在创建 run 的同一个事务里多写一行 outbox 记录，再由独立的 Dispatcher 扫描、投进队列、回库打勾，失败就指数退避重试。Dispatcher 崩了，记录还是 pending，重启后接着投，一个都不丢。</div>
@@ -323,10 +373,16 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：怎么保证同一笔退款不会退两次？<small>先讲清楚：重复从哪来、为什么堵不住。</small></div>
-      <div class="ln" data-s="1" data-via="从队列的承诺说起（拓扑图：Queue 旁边标着 at-least-once）" data-how="队列系统给不了 exactly-once（恰好一次），现实中只承诺 at-least-once：每个任务至少执行一次，极端情况下会执行多次。"><div class="lt"><span class="n">1</span>队列只承诺 <b>at-least-once</b>：至少一次，可能多次。</div></div>
-      <div class="ln bad" data-s="2" data-via="来源 A：活干完了，回执没送到（拓扑图 ⑧ ack 那一下）" data-how="Worker A 退款成功、run 已改成 succeeded，正要 ack 时断电。队列没收到 ack，把任务重新投给 Worker B。"><div class="lt"><span class="n">A</span><b>ack 丢了</b>：全部做完，ack 前崩溃 → 队列重新投递。</div></div>
-      <div class="ln bad" data-s="3" data-via="来源 B：外面的事做了，账上没记（拓扑图 ⑦ 干完、还没写进账本）" data-how="退款系统已经把钱退了，Worker 还没把结果写进 tool_calls 和 checkpoints 就崩了。新 Worker 读到的 checkpoint 还停在上一步，又去调退款。"><div class="lt"><span class="n">B</span><b>写库前崩了</b>：退款已成功，还没记下 → 恢复后又跑到同一步。</div></div>
-      <div class="ln bad" data-s="4" data-via="来源 C：派单员手快，打勾手慢（拓扑图 ③ 投了、④ 没标）" data-how="Dispatcher 已经 publish 成功，标记 dispatched 前崩了。下一圈它还是 pending，于是又发一次，队列里有两条 execute_run(run_123)。"><div class="lt"><span class="n">C</span><b>outbox 重投</b>：已投递，没标记 → 下一圈再投一次。</div></div>
+      <div class="ln" data-s="1" data-via="从队列的承诺说起（拓扑图：Queue 旁边标着 at-least-once）" data-how="队列做不到“恰好一次”。
+它只保证⟦至少一次⟧：极端情况下，同一个任务会执行多次。"><div class="lt"><span class="n">1</span>队列只承诺 <b>at-least-once</b>：至少一次，可能多次。</div></div>
+      <div class="ln bad" data-s="2" data-via="来源 A：活干完了，回执没送到（拓扑图 ⑧ ack 那一下）" data-how="Worker A 退款成功，状态也改好了。
+正要回话，断电了。
+⟦队列没等到回话⟧，就把任务又派给了 Worker B。"><div class="lt"><span class="n">A</span><b>ack 丢了</b>：全部做完，ack 前崩溃 → 队列重新投递。</div></div>
+      <div class="ln bad" data-s="3" data-via="来源 B：外面的事做了，账上没记（拓扑图 ⑦ 干完、还没写进账本）" data-how="钱已经退了，Worker ⟦还没来得及记账就崩了⟧。
+新 Worker 读到的存档还停在上一步，于是又去退款。"><div class="lt"><span class="n">B</span><b>写库前崩了</b>：退款已成功，还没记下 → 恢复后又跑到同一步。</div></div>
+      <div class="ln bad" data-s="4" data-via="来源 C：派单员手快，打勾手慢（拓扑图 ③ 投了、④ 没标）" data-how="Dispatcher 送成功了，⟦还没打勾就崩了⟧。
+下一圈看它还是 pending，又送一次。
+队列里就有了两条一样的任务。"><div class="lt"><span class="n">C</span><b>outbox 重投</b>：已投递，没标记 → 下一圈再投一次。</div></div>
       <div class="say" data-s="5">三个来源的共同点：做完了，但没来得及说。“做了”和“记下来”永远是两个动作，所以重复堵不住，只能让它无害。</div>
       <div class="ana" data-s="5">你打完 BOSS，结算画面还没弹出来就掉线了。服务器不知道你打完没有，只能让你重新进图。</div>
     </div>
@@ -340,12 +396,18 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">Q3 · 下 ⭐</span><span class="lvl b">工业级 ② · 结果正确</span><h2>堵不住，就叠五层防线让重复无害</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln good" data-s="1" data-via="第 1 层：开工前先看状态，拦 A（拓扑图：Worker 先读 agent_runs）" data-how="run 已经是 succeeded / cancelled / failed，就直接跳过，补一个 ack。"><div class="lt"><span class="n">1</span><b>run 状态检查</b>：已完成就跳过、补 ack。</div></div>
-      <div class="ln good" data-s="2" data-via="第 2 层：同一时间只能一个人干，拦 C（拓扑图 ⑥ 抢 lease）" data-how="UPDATE agent_runs SET status='running' WHERE id='run_123' AND status='queued'。只有一个 Worker 能改成功，另一个返回 0 行就退出。"><div class="lt"><span class="n">2</span><b>抢执行权</b>：条件 UPDATE，返回 0 行就退出。</div></div>
-      <div class="ln good" data-s="3" data-via="第 3 层：副作用按 key 去重，拦 B（拓扑图：refund_records）" data-how="退款请求带幂等键 refund:ORD-10086:T-9527:v1。下游退款系统收到同一个 key，回复“已经处理过了”，不会再退一笔。"><div class="lt"><span class="n">3</span><b>工具幂等键</b>：下游按 key 去重。</div></div>
-      <div class="ln good" data-s="4" data-via="第 4 层：做完的步骤不重做（拓扑图：checkpoints）" data-how="恢复时读 checkpoint，已完成的步骤直接跳过。"><div class="lt"><span class="n">4</span><b>checkpoint</b>：已完成的步骤，恢复后不再做。</div></div>
-      <div class="ln good" data-s="5" data-via="第 5 层：数据库最后兜底（整个账本的唯一约束）" data-how="唯一约束让重复记录根本写不进去。"><div class="lt"><span class="n">5</span><b>唯一约束</b>：重复记录写不进去。</div></div>
-      <div class="ln box" data-s="6" data-via="最容易被追问的坑" data-why="rerun 会新建一个 run。key 里如果有 run_id，同一笔退款换了 run_id 就成了“新的一笔”，下游认不出来，会重复退款。"><div class="lt"><span class="n">!</span>幂等键 <b>不能用 run_id</b>，要锚定在业务实体上：订单号 + 工单号 + 版本。</div></div>
+      <div class="ln good" data-s="1" data-via="第 1 层：开工前先看状态，拦 A（拓扑图：Worker 先读 agent_runs）" data-how="run 已经是 succeeded、failed 或 cancelled？
+⟦直接跳过⟧，补一个 ack 就行。"><div class="lt"><span class="n">1</span><b>run 状态检查</b>：已完成就跳过、补 ack。</div></div>
+      <div class="ln good" data-s="2" data-via="第 2 层：同一时间只能一个人干，拦 C（拓扑图 ⑥ 抢 lease）" data-how="两个 Worker 同时改同一行，条件都是 status = 'queued'。
+⟦只有一个能改成功⟧。
+另一个返回 0 行，直接退出。"><div class="lt"><span class="n">2</span><b>抢执行权</b>：条件 UPDATE，返回 0 行就退出。</div></div>
+      <div class="ln good" data-s="3" data-via="第 3 层：副作用按 key 去重，拦 B（拓扑图：refund_records）" data-how="退款带上幂等键 refund:ORD-10086:T-9527:v1。
+退款系统第二次看到它，会回答：⟦“已经处理过了”⟧。"><div class="lt"><span class="n">3</span><b>工具幂等键</b>：下游按 key 去重。</div></div>
+      <div class="ln good" data-s="4" data-via="第 4 层：做完的步骤不重做（拓扑图：checkpoints）" data-how="恢复时读存档，⟦做完的步骤直接跳过⟧。"><div class="lt"><span class="n">4</span><b>checkpoint</b>：已完成的步骤，恢复后不再做。</div></div>
+      <div class="ln good" data-s="5" data-via="第 5 层：数据库最后兜底（整个账本的唯一约束）" data-how="数据库的唯一约束兜底：⟦重复的记录写不进去⟧。"><div class="lt"><span class="n">5</span><b>唯一约束</b>：重复记录写不进去。</div></div>
+      <div class="ln box" data-s="6" data-via="最容易被追问的坑" data-why="rerun 会新建一个 run，run_id 就变了。
+key 里要是带着 run_id，⟦同一笔退款就成了“新的一笔”⟧。
+对方认不出来，会再退一次。"><div class="lt"><span class="n">!</span>幂等键 <b>不能用 run_id</b>，要锚定在业务实体上：订单号 + 工单号 + 版本。</div></div>
       <div class="ana" data-s="6">副本奖励要按“这个角色领过没有”来判断，而不是按“这是第几次进图”。不然退出副本再进一次，又能领一遍。</div>
       <div class="ans" data-s="7">队列是 at-least-once，重复投递堵不住，所以我们让重复无害，叠了五层防线：先查 run 状态，已完成就跳过；用条件 UPDATE 抢执行权，同一时间只有一个 Worker；退款这类工具带幂等键，下游按 key 去重；checkpoint 让已完成的步骤不重做；最后数据库唯一约束兜底。幂等键锚定在订单号加工单号上，不用 run_id，因为重跑会换 run_id。</div>
     </div>
@@ -360,11 +422,21 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：Worker 正在执行 run_123，机器挂了，这个任务怎么办？</div>
-      <div class="ln" data-s="1" data-via="先讲 Worker 领任务时做了什么（拓扑图 ⑥）" data-how="条件 UPDATE：把 run_123 改成 running，同时写上 lease_owner = worker_A 和过期时间。改成功了才执行。"><div class="lt"><span class="n">1</span>领任务时签一张<b>带过期时间的租约（lease）</b>。</div></div>
-      <div class="ln" data-s="2" data-via="跑得久怎么办？（Worker 一直往 agent_runs 续租）" data-how="执行期间定期发心跳，把过期时间往后推。活着就一直续。"><div class="lt"><span class="n">2</span>执行期间不断<b>心跳续租</b>。</div></div>
-      <div class="ln bad" data-s="3" data-via="现在 Worker 崩了（拓扑图：Worker 框里的“崩了？lease 过期”）" data-how="崩了就发不出心跳，租约到点过期。系统由此知道它挂了。"><div class="lt"><span class="n">3</span>⚡ 崩了 → 心跳停了 → <b>租约过期</b>。</div></div>
-      <div class="ln good" data-s="4" data-via="谁来发现过期的任务？（拓扑图底部红字：Sweeper）" data-how="Sweeper（巡逻进程）扫描 lease 已过期、却还是 running 的 run，把它收回、重新排队。按规矩改状态，绝不直接裸改。"><div class="lt"><span class="n">4</span><b>Sweeper 巡逻</b>：发现过期的 running，收回重新排队。</div></div>
-      <div class="ln good" data-s="5" data-via="新 Worker 从哪开始？（拓扑图：checkpoints）" data-how="读 checkpoint：里面有当时完整的消息上下文和已完成的步骤。从断掉的那一步接着跑，不再重调已调过的模型和工具，省时间也省 token。"><div class="lt"><span class="n">5</span>新 Worker 读 <b>checkpoint</b>，从断点接着跑。</div></div>
+      <div class="ln" data-s="1" data-via="先讲 Worker 领任务时做了什么（拓扑图 ⑥）" data-how="抢任务时，一条 UPDATE 同时写三样：
+- 状态改成 running
+- 谁在做：lease_owner = worker_A
+- 什么时候过期
+⟦改成功了才开工⟧。"><div class="lt"><span class="n">1</span>领任务时签一张<b>带过期时间的租约（lease）</b>。</div></div>
+      <div class="ln" data-s="2" data-via="跑得久怎么办？（Worker 一直往 agent_runs 续租）" data-how="干活时定期报平安，把过期时间往后推。
+⟦活着，就一直续⟧。"><div class="lt"><span class="n">2</span>执行期间不断<b>心跳续租</b>。</div></div>
+      <div class="ln bad" data-s="3" data-via="现在 Worker 崩了（拓扑图：Worker 框里的“崩了？lease 过期”）" data-how="崩了就发不出心跳，租约到点过期。
+⟦不用谁来报告，系统自己就知道了⟧。"><div class="lt"><span class="n">3</span>⚡ 崩了 → 心跳停了 → <b>租约过期</b>。</div></div>
+      <div class="ln good" data-s="4" data-via="谁来发现过期的任务？（拓扑图底部红字：Sweeper）" data-how="Sweeper 专门找这种 run：⟦租约过期了，状态却还是 running⟧。
+找到就收回来，重新排队。
+改状态也要走正规入口，不能直接改库。"><div class="lt"><span class="n">4</span><b>Sweeper 巡逻</b>：发现过期的 running，收回重新排队。</div></div>
+      <div class="ln good" data-s="5" data-via="新 Worker 从哪开始？（拓扑图：checkpoints）" data-how="存档里有完整的上下文，和已经做完的步骤。
+⟦从断掉的那一步接着跑⟧。
+调过的模型和工具不用再调，省时间也省钱。"><div class="lt"><span class="n">5</span>新 Worker 读 <b>checkpoint</b>，从断点接着跑。</div></div>
       <div class="ana" data-s="5">副本门票：你拿着门票进图，别人进不来。你掉线太久，门票作废，公会管理员收回副本，派别人读档从第 4 个房间接着打。</div>
       <div class="ans" data-s="6">Worker 领任务时用条件更新拿一个带过期时间的 lease，执行中靠心跳续租。崩了以后心跳停止、租约过期，Sweeper 发现这种过期的 running 任务，就把它收回交给新的 Worker。新 Worker 读 checkpoint，从断掉的那一步继续，不用重新调已经调过的模型和工具。</div>
     </div>
@@ -379,11 +451,21 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：为什么不让 Worker 直接查数据库领任务？还要多一个 Redis？</div>
-      <div class="ln good" data-s="1" data-via="先承认：可以（拓扑图里的 job_queue 表就是这么做的）" data-how="SELECT … WHERE status='pending' FOR UPDATE SKIP LOCKED，被锁的行自动跳过，不会两个 Worker 抢到同一条；入队还天然和业务写入在同一个事务里。课程作业也是用 job_queue 表模拟的。"><div class="lt"><span class="n">1</span><b>可以</b>：用 SKIP LOCKED 不会抢重，低并发时简单可靠。</div></div>
-      <div class="ln bad" data-s="2" data-via="再看量大时的问题（所有压力都压在右边这一个账本上）" data-how="几十个 Worker 不停轮询；锁竞争；状态频繁变化带来的索引更新；PostgreSQL 的 UPDATE/DELETE 留下死行，表越来越大；重试、延迟、死信、优先级都要自己写。"><div class="lt"><span class="n">2</span>量大时：<b>轮询、行锁、索引更新、表膨胀</b>，重试和死信都要自己写。</div></div>
-      <div class="ln good" data-s="3" data-via="所以让两样东西各管各的（拓扑图：紫色账本 + 橙色 Queue）" data-how="PostgreSQL 负责可靠的状态存储（事实）；Redis + Celery 负责高频的任务调度（派活）。"><div class="lt"><span class="n">3</span><b>数据库记事实，队列做调度</b>。</div></div>
+      <div class="ln good" data-s="1" data-via="先承认：可以（拓扑图里的 job_queue 表就是这么做的）" data-how="关键是这一句：⟦FOR UPDATE SKIP LOCKED⟧。
+被别人锁住的行自动跳过，两个 Worker 不会抢到同一条。
+还有个好处：入队和业务写入在⟦同一个事务⟧里。"><div class="lt"><span class="n">1</span><b>可以</b>：用 SKIP LOCKED 不会抢重，低并发时简单可靠。</div></div>
+      <div class="ln bad" data-s="2" data-via="再看量大时的问题（所有压力都压在右边这一个账本上）" data-how="量一大，四个麻烦就来了：
+- 几十个 Worker ⟦不停来问⟧
+- 互相等锁
+- 状态频繁变，索引跟着更新，死行越积越多
+- 重试、延迟、死信、优先级⟦都要自己写⟧"><div class="lt"><span class="n">2</span>量大时：<b>轮询、行锁、索引更新、表膨胀</b>，重试和死信都要自己写。</div></div>
+      <div class="ln good" data-s="3" data-via="所以让两样东西各管各的（拓扑图：紫色账本 + 橙色 Queue）" data-how="各干各擅长的：
+- ⟦PostgreSQL 管事实⟧：状态要可靠
+- ⟦Redis + Celery 管派活⟧：调度要快"><div class="lt"><span class="n">3</span><b>数据库记事实，队列做调度</b>。</div></div>
       <div class="ana" data-s="3">人少时大家自己去公告板前看任务，够用；几千人都挤在公告板前就堵死了，这时要上匹配系统。公会档案室（数据库）只管记清楚，匹配系统（队列）负责派得快。</div>
-      <div class="ln" data-s="4" data-via="顺带一问：为什么不用 Kafka？" data-how="Kafka 是事件日志，一条消息给多个消费者读、可回放，适合广播审计、计费、告警；执行任务需要的是一条消息只给一个 Worker。"><div class="lt"><span class="n">4</span>Kafka 是<b>广播</b>（多人都读），跑任务要的是<b>派活</b>（一人一单）。</div></div>
+      <div class="ln" data-s="4" data-via="顺带一问：为什么不用 Kafka？" data-how="- Kafka 像⟦广播⟧：一条消息很多人听，还能回放
+- 任务队列像⟦派单⟧：一条消息只给一个人做
+审计、计费、告警适合用 Kafka；执行任务不适合。"><div class="lt"><span class="n">4</span>Kafka 是<b>广播</b>（多人都读），跑任务要的是<b>派活</b>（一人一单）。</div></div>
       <div class="ans" data-s="5">低并发时可以用数据库当队列，SKIP LOCKED 防止重复领取，还天然和业务写入在同一个事务里。但并发高了，轮询、行锁、索引更新、表膨胀都会成为瓶颈，重试和死信也得自己写。所以我们让 PostgreSQL 负责可靠的状态存储，Redis 加 Celery 负责高频调度，各干各擅长的事。</div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:jobq;2:jobq,runs,events,outbox;3:db,queue;4:queue;5:db,queue"></div><div class="cap">拓扑图里本来就有一张 job_queue 表（作业用它模拟队列）；生产环境里，账本和 Queue 各管各的。</div></div><div class="railfig rp anim" data-show="1,2,3,4"><svg class="av" viewBox="0 0 340 240"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><g data-only="1"><text x="10" y="18" class="b">① SKIP LOCKED：三个 Worker 同时来领</text><rect x="130" y="34" width="120" height="22" rx="5" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="138" y="49" class="s m k">job_001</text><text x="244" y="49" class="s g w" text-anchor="end">🔒 W1</text><rect x="130" y="62" width="120" height="22" rx="5" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="138" y="77" class="s m k">job_002</text><text x="244" y="77" class="s g w" text-anchor="end">🔒 W2</text><rect x="130" y="90" width="120" height="22" rx="5" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="138" y="105" class="s m k">job_003</text><text x="244" y="105" class="s g w" text-anchor="end">🔒 W3</text><rect x="130" y="118" width="120" height="22" rx="5" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="138" y="133" class="s m k">job_004</text><text x="244" y="133" class="s" text-anchor="end">等待</text><rect x="130" y="146" width="120" height="22" rx="5" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="138" y="161" class="s m k">job_005</text><text x="244" y="161" class="s" text-anchor="end">等待</text><rect x="14" y="34" width="60" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="44" y="50" class="s g w" text-anchor="middle">W1</text><path d="M74 46 C100 46 104 45 128 45" fill="none" stroke="var(--gr)" stroke-width="1.5" marker-end="url(#AVg)"/><rect x="14" y="70" width="60" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="44" y="86" class="s g w" text-anchor="middle">W2</text><path d="M74 82 C100 82 104 73 128 73" fill="none" stroke="var(--gr)" stroke-width="1.5" marker-end="url(#AVg)"/><rect x="14" y="106" width="60" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="44" y="122" class="s g w" text-anchor="middle">W3</text><path d="M74 118 C100 118 104 101 128 101" fill="none" stroke="var(--gr)" stroke-width="1.5" marker-end="url(#AVg)"/><text x="14" y="186" class="s k">W2 看到 job_001 被锁 → 跳过，拿下一行</text><text x="14" y="204" class="s g w">不会抢重，低并发时简单可靠 ✓</text></g><g data-only="2"><text x="10" y="18" class="b">② 量一大：数据库当队列先撑不住</text><path d="M30 200 H320 M30 200 V36" fill="none" stroke="var(--mut)" stroke-width="1.2"/><text x="320" y="216" class="s" text-anchor="end">并发 →</text><text x="34" y="40" class="s">压力</text><path class="draw" data-on="2" pathLength="1000" d="M30 190 C150 186 200 170 240 120 S290 52 310 40" fill="none" stroke="var(--acc)" stroke-width="2.6"/><path class="draw" data-on="2" pathLength="1000" d="M30 188 C150 184 250 180 310 176" fill="none" stroke="var(--gr)" stroke-width="2.6"/><text x="46" y="70" class="s r w">数据库当队列</text><text x="46" y="86" class="s r">轮询 · 行锁 · 索引 · 表膨胀</text><path d="M176 90 L232 118" fill="none" stroke="var(--acc)" stroke-width="1.1" stroke-dasharray="4 3"/><circle cx="236" cy="121" r="3" fill="var(--acc)"/><text x="318" y="174" class="s g w" text-anchor="end">Redis 队列：基本不变</text><text x="14" y="232" class="s k">重试、死信、延迟任务也都得自己写</text></g><g data-only="3"><text x="10" y="18" class="b">③ 分工：账本管记，队列管派</text><rect x="14" y="40" width="140" height="110" rx="8" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="84" y="66" class="b u" text-anchor="middle">📒 PostgreSQL</text><text x="84" y="90" class="s u w" text-anchor="middle">记事实</text><text x="84" y="110" class="s" text-anchor="middle">状态 · 事件 · 审计</text><text x="84" y="128" class="s" text-anchor="middle">可靠、可查、可恢复</text><rect x="190" y="40" width="140" height="110" rx="8" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="260" y="66" class="b o" text-anchor="middle">🚚 Redis + Celery</text><text x="260" y="90" class="s o w" text-anchor="middle">派活</text><text x="260" y="110" class="s" text-anchor="middle">高频调度 · 重试</text><text x="260" y="128" class="s" text-anchor="middle">快、轻、可扩</text><path d="M156 95 H186" fill="none" stroke="var(--or)" stroke-width="1.8" marker-end="url(#AVo)"/><text x="171" y="88" class="s m" text-anchor="middle" style="font-size:9px">run_id</text><text x="170" y="186" class="b g" text-anchor="middle">各干各擅长的事</text></g><g data-only="4"><text x="10" y="18" class="b">④ Kafka 广播 vs 队列派活</text><rect x="14" y="44" width="60" height="26" rx="5" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="44" y="61" class="s p w" text-anchor="middle">事件</text><rect x="110" y="34" width="58" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="139" y="50" class="s g w" text-anchor="middle">审计 ✓</text><path d="M74 57 C92 57 92 46 108 46" fill="none" stroke="var(--pr)" stroke-width="1.4" marker-end="url(#AVb)"/><rect x="110" y="72" width="58" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="139" y="88" class="s g w" text-anchor="middle">计费 ✓</text><path d="M74 57 C92 57 92 84 108 84" fill="none" stroke="var(--pr)" stroke-width="1.4" marker-end="url(#AVb)"/><rect x="110" y="110" width="58" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="139" y="126" class="s g w" text-anchor="middle">告警 ✓</text><path d="M74 57 C92 57 92 122 108 122" fill="none" stroke="var(--pr)" stroke-width="1.4" marker-end="url(#AVb)"/><text x="14" y="170" class="s k w">Kafka：一条消息</text><text x="14" y="186" class="s k w">大家都读一遍</text><rect x="196" y="44" width="60" height="26" rx="5" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="226" y="61" class="s o w" text-anchor="middle">job</text><rect x="278" y="34" width="52" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="304" y="50" class="s w g" text-anchor="middle">W1 ✓</text><rect x="278" y="72" width="52" height="24" rx="5" fill="none" stroke="var(--rule)" stroke-width="1.5"/><text x="304" y="88" class="s w " text-anchor="middle">W2</text><rect x="278" y="110" width="52" height="24" rx="5" fill="none" stroke="var(--rule)" stroke-width="1.5"/><text x="304" y="126" class="s w " text-anchor="middle">W3</text><path d="M256 57 C266 57 266 46 276 46" fill="none" stroke="var(--or)" stroke-width="1.6" marker-end="url(#AVo)"/><text x="196" y="170" class="s k w">队列：一单只给</text><text x="196" y="186" class="s k w">一个人</text><circle class="run" cx="80" cy="57" r="4" fill="var(--pr)" style="--dx:26px;--t:1.4s"/><text x="170" y="226" class="b" text-anchor="middle" style="font-size:12px">跑任务要的是“派活”，不是“广播”</text></g></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>人少时拿账本当派单表没问题；人一多，大家都去翻同一本账就堵了。账本管记，队列管派。</p><p class="t2"><b>🎮 比喻</b>人少时去公告板前接任务够用；几千人挤在公告板前，就得上匹配系统。</p><p class="t3"><b>🎤 面试一句</b>低并发可用 SKIP LOCKED；高并发时轮询和锁成瓶颈，所以 PG 存状态、Redis/Celery 做调度；Kafka 是广播，不是派活。</p></div></div><!--/anim--></aside>
@@ -396,12 +478,24 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">拆解 1 / 5</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>先认人：图上一共 6 个角色</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="左上角，蓝色" data-how="就是客服用的网页。只干三件事：提交任务（POST /runs）、取消任务（/cancel）、看进度（后端用 SSE 一条条推过来，第 7 章讲）。"><div class="lt"><span class="n">1</span><b>前端</b> = 顾客的 App：下单、取消、看进度。</div></div>
-      <div class="ln" data-s="2" data-via="蓝色第二个" data-how="只登记，不干活。收到请求，在账本上记一笔，100 毫秒内把单号（run_id）给你，然后就不管了。"><div class="lt"><span class="n">2</span><b>API 进程</b> = 前台：只登记、给单号，不做菜。</div></div>
-      <div class="ln" data-s="3" data-via="橙色第一个" data-how="一个永远在转的小循环。专门把登记好、还没送出去的任务送去排队；送不出去就隔一会儿再送。"><div class="lt"><span class="n">3</span><b>Dispatcher</b> = 派单员：把单子送到出菜窗口。</div></div>
-      <div class="ln" data-s="4" data-via="橙色第二个" data-how="一般是 Redis。它只保证“至少送到一次”（at-least-once），极端情况下同一张单会送两次。这一点后面很关键。"><div class="lt"><span class="n">4</span><b>Queue</b> = 窗口上的待做单：可能同一张单出现两次。</div></div>
-      <div class="ln" data-s="5" data-via="绿色" data-how="一群干活的进程（worker_a、worker_b…）。拿到单先抢，抢到才做；做完先记账，再说“做完了”。"><div class="lt"><span class="n">5</span><b>Worker 池</b> = 厨师们：抢到才做，做完先记账。</div></div>
-      <div class="ln" data-s="6" data-via="右边紫色大圆柱" data-how="PostgreSQL 数据库，里面有 12 张表。图上唯一不会丢的东西，所有进程都靠它对账、靠它恢复。"><div class="lt"><span class="n">6</span><b>PostgreSQL</b> = 账本：唯一不会丢的东西。</div></div>
+      <div class="ln" data-s="1" data-via="左上角，蓝色" data-how="就是客服用的网页，⟦只干三件事⟧：
+- 提交任务
+- 取消任务
+- 看进度（后端用 SSE 一条条推过来）"><div class="lt"><span class="n">1</span><b>前端</b> = 顾客的 App：下单、取消、看进度。</div></div>
+      <div class="ln" data-s="2" data-via="蓝色第二个" data-how="⟦只登记，不干活⟧。
+记一笔账，100 毫秒内把 run_id 给你，就不管了。"><div class="lt"><span class="n">2</span><b>API 进程</b> = 前台：只登记、给单号，不做菜。</div></div>
+      <div class="ln" data-s="3" data-via="橙色第一个" data-how="一个一直在转的小循环。
+把⟦登记好、还没送出去⟧的任务送去排队。
+送不出去，隔一会儿再送。"><div class="lt"><span class="n">3</span><b>Dispatcher</b> = 派单员：把单子送到出菜窗口。</div></div>
+      <div class="ln" data-s="4" data-via="橙色第二个" data-how="一般用 Redis。
+它只保证⟦至少送到一次⟧，极端情况下同一张单会送两次。
+记住这一点，后面很关键。"><div class="lt"><span class="n">4</span><b>Queue</b> = 窗口上的待做单：可能同一张单出现两次。</div></div>
+      <div class="ln" data-s="5" data-via="绿色" data-how="一群干活的进程，做事有固定顺序：
+- 先抢，抢到才做
+- ⟦先记账，再说“做完了”⟧"><div class="lt"><span class="n">5</span><b>Worker 池</b> = 厨师们：抢到才做，做完先记账。</div></div>
+      <div class="ln" data-s="6" data-via="右边紫色大圆柱" data-how="PostgreSQL，里面 12 张表。
+图上⟦唯一不会丢⟧的东西。
+所有进程都靠它对账、靠它恢复。"><div class="lt"><span class="n">6</span><b>PostgreSQL</b> = 账本：唯一不会丢的东西。</div></div>
       <div class="plain" data-s="7">蓝色接单，橙色派单，绿色干活，紫色记账。整张图就是一家店：店员谁晕倒都没关系，账本不能丢。左边的都会死，右边的不会丢。</div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:fe;2:api;3:disp;4:queue;5:worker;6:db;7:fe,api,disp,queue,worker,db"></div><div class="cap">红框是当前讲的角色。</div></div><div class="railfig rp anim" data-show="7"><svg class="av" viewBox="0 0 340 280"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><text x="10" y="18" class="b">整张图就是一家店</text><rect x="10" y="32" width="190" height="28" rx="6" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="20" y="51" class="s k w">📱 顾客 App</text><text x="192" y="51" class="s" text-anchor="end">前端</text><path d="M200 46 H226" fill="none" stroke="#7b3fa0" stroke-width="1.1" stroke-dasharray="4 3"/><rect x="9" y="31" width="192" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="1"/><rect x="10" y="68" width="190" height="28" rx="6" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="20" y="87" class="s k w">🧾 前台</text><text x="192" y="87" class="s" text-anchor="end">API 进程</text><path d="M200 82 H226" fill="none" stroke="#7b3fa0" stroke-width="1.1" stroke-dasharray="4 3"/><rect x="9" y="67" width="192" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="2"/><rect x="10" y="104" width="190" height="28" rx="6" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="20" y="123" class="s k w">🏃 派单员</text><text x="192" y="123" class="s" text-anchor="end">Dispatcher</text><path d="M200 118 H226" fill="none" stroke="#7b3fa0" stroke-width="1.1" stroke-dasharray="4 3"/><rect x="9" y="103" width="192" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="3"/><rect x="10" y="140" width="190" height="28" rx="6" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="20" y="159" class="s k w">🪟 出菜窗口</text><text x="192" y="159" class="s" text-anchor="end">Queue</text><path d="M200 154 H226" fill="none" stroke="#7b3fa0" stroke-width="1.1" stroke-dasharray="4 3"/><rect x="9" y="139" width="192" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="4"/><rect x="10" y="176" width="190" height="28" rx="6" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="20" y="195" class="s k w">👨‍🍳 厨师们</text><text x="192" y="195" class="s" text-anchor="end">Worker 池</text><path d="M200 190 H226" fill="none" stroke="#7b3fa0" stroke-width="1.1" stroke-dasharray="4 3"/><rect x="9" y="175" width="192" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="5"/><rect x="228" y="32" width="102" height="172" rx="10" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="279" y="80" class="b u" text-anchor="middle">📒 账本</text><text x="279" y="100" class="s u w" text-anchor="middle">PostgreSQL</text><text x="279" y="130" class="s" text-anchor="middle">所有人都靠</text><text x="279" y="146" class="s" text-anchor="middle">它对账、恢复</text><text x="279" y="176" class="s r w" text-anchor="middle">唯一不会丢</text><rect x="227" y="31" width="104" height="174" rx="11" fill="none" stroke="var(--acc)" stroke-width="2.6" data-only="6"/><g class="run" style="--dy:144px;--t:3.2s"><text x="204" y="44" style="font-size:14px">🎫</text></g><text x="10" y="228" class="s r w">💀 左边：谁晕倒都行，换个人接着干</text><text x="10" y="246" class="s u w">🛡️ 右边：账本不能丢</text><text x="170" y="272" class="b g" text-anchor="middle">店员能换，账本不能丢</text></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>蓝色接单、橙色派单、绿色干活、紫色记账：店员谁晕倒都行，账本不能丢。</p><p class="t2"><b>🎮 比喻</b>公会：前台接任务，传令兵派任务，勇士们抢任务，档案室记下一切。</p><p class="t3"><b>🎤 面试一句</b>API 只登记，Dispatcher 负责投递，Queue 至少投一次，Worker 抢到才执行，PostgreSQL 是唯一事实来源。</p></div></div><!--/anim--></aside>
@@ -414,12 +508,21 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">拆解 2 / 5 · 箭头 ①</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>写三行：API 在账本上到底写了什么？</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="第一行 → agent_runs" data-how="任务的“身份证 + 当前状态”，一个任务只有一行，状态变了就覆盖。status：现在在哪（queued / running / succeeded…）；lease 那几个字段：谁在干、租约什么时候过期；attempts：已经试了几次。"><div class="lt"><span class="n">1</span><b>agent_runs</b>：任务的身份证 + 当前状态，一个任务只有一行。</div></div>
-      <div class="ln" data-s="2" data-via="第二行 → run_events" data-how="流水账，只往后加，不改：created → enqueued → … → completed。前端看进度、断线后补发漏掉的消息，都靠它。"><div class="lt"><span class="n">2</span><b>run_events</b>：流水账，只往后加，第一条是“已创建”。</div></div>
-      <div class="ln" data-s="3" data-via="第三行 → outbox_jobs" data-how="待发件箱。这一行的意思是：“这个任务还没送去排队”，状态 pending。"><div class="lt"><span class="n">3</span><b>outbox_jobs</b>：待发件箱，“还没送去排队”。</div></div>
-      <div class="ln box" data-s="4" data-via="为什么三行一起写？" data-why="三行在同一个事务里：要么三行都在，要么一行都没有。不会出现“有任务、却没人知道要送”的情况。"><div class="lt"><span class="n">4</span><b>同一个事务</b>：三行同生共死，缺一行都不算。</div></div>
+      <div class="ln" data-s="1" data-via="第一行 → agent_runs" data-how="任务的⟦身份证 + 当前状态⟧，一个任务只有一行。
+- status：现在在哪
+- lease 字段：谁在干，什么时候过期
+- attempts：试了几次
+状态变了就⟦覆盖⟧，不留旧的。"><div class="lt"><span class="n">1</span><b>agent_runs</b>：任务的身份证 + 当前状态，一个任务只有一行。</div></div>
+      <div class="ln" data-s="2" data-via="第二行 → run_events" data-how="流水账，⟦只往后加，不改⟧。
+created → enqueued → … → completed
+看进度、断线补消息，都靠它。"><div class="lt"><span class="n">2</span><b>run_events</b>：流水账，只往后加，第一条是“已创建”。</div></div>
+      <div class="ln" data-s="3" data-via="第三行 → outbox_jobs" data-how="待发件箱。
+这一行的意思是：⟦“这个任务还没送去排队”⟧。"><div class="lt"><span class="n">3</span><b>outbox_jobs</b>：待发件箱，“还没送去排队”。</div></div>
+      <div class="ln box" data-s="4" data-via="为什么三行一起写？" data-why="三行在同一个事务里：⟦要么都在，要么都不在⟧。
+不会出现“有任务，却没人知道要送”。"><div class="lt"><span class="n">4</span><b>同一个事务</b>：三行同生共死，缺一行都不算。</div></div>
       <div class="ana" data-s="4">公会接任务：登记簿上的任务内容、任务日志第一行、“待派发”标记，要一笔写完。写到一半掉线了？那就当没接过，重新接。</div>
-      <div class="ln good" data-s="5" data-via="写完之后" data-how="把 run_id 返回给前端，这次请求就结束了。任务后面怎么跑，和这次 HTTP 请求再也没有关系。"><div class="lt"><span class="n">5</span>马上返回 run_id：<b>前台给了单号，你就可以走了</b>。</div></div>
+      <div class="ln good" data-s="5" data-via="写完之后" data-how="把 run_id 还给前端，⟦这次请求就结束了⟧。
+任务后面怎么跑，和它再也没关系。"><div class="lt"><span class="n">5</span>马上返回 run_id：<b>前台给了单号，你就可以走了</b>。</div></div>
       <div class="plain" data-s="5">前台接单时，在账本上同时写三笔：“新订单”“订单已创建”“待通知厨房”。三笔一起写完，才算接单成功。</div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:runs;2:events;3:outbox;4:a1,runs,events,outbox;5:api"></div><div class="cap">箭头 ① 从 API 指向账本，一次写进三张表。</div></div><div class="railfig rp anim" data-show="4,5"><svg class="av" viewBox="0 0 340 266"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><text x="10" y="18" class="b">一个事务：三行同生共死</text><g data-s="4"><rect x="10" y="34" width="154" height="150" rx="8" fill="none" stroke="var(--gr)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="18" y="50" class="s m w">BEGIN</text><g class="pop" style="animation-delay:0.0s"><rect x="18" y="58" width="138" height="24" rx="4" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="24" y="74" class="s k m">agent_runs</text><text x="150" y="74" class="s u" text-anchor="end">queued</text></g><g class="pop" style="animation-delay:0.35s"><rect x="18" y="88" width="138" height="24" rx="4" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="24" y="104" class="s k m">run_events</text><text x="150" y="104" class="s u" text-anchor="end">created</text></g><g class="pop" style="animation-delay:0.7s"><rect x="18" y="118" width="138" height="24" rx="4" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="24" y="134" class="s k m">outbox_jobs</text><text x="150" y="134" class="s u" text-anchor="end">pending</text></g><text x="87" y="176" class="s w g" text-anchor="middle">COMMIT ✅ 三行都在</text><rect x="176" y="34" width="154" height="150" rx="8" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="184" y="50" class="s m w">BEGIN</text><g class="vanish" style="animation-delay:0.0s"><rect x="184" y="58" width="138" height="24" rx="4" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="190" y="74" class="s k m">agent_runs</text><text x="316" y="74" class="s u" text-anchor="end">queued</text></g><g class="vanish" style="animation-delay:0.35s"><rect x="184" y="88" width="138" height="24" rx="4" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="190" y="104" class="s k m">run_events</text><text x="316" y="104" class="s u" text-anchor="end">created</text></g><text x="253" y="136" class="r blink" text-anchor="middle" style="font-size:18px">⚡</text><text x="253" y="176" class="s w r" text-anchor="middle">ROLLBACK：一行都没有</text></g><g data-s="5"><rect x="10" y="206" width="92" height="28" rx="5" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="56" y="224" class="s p w" text-anchor="middle">API</text><rect x="238" y="206" width="92" height="28" rx="5" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="284" y="224" class="s p w" text-anchor="middle">前端</text><path d="M102 220 H236" fill="none" stroke="var(--pr)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#AVb)"/><g class="run" style="--dx:70px;--t:1.8s"><rect x="108" y="212" width="60" height="16" rx="3" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="138" y="224" class="s m o" text-anchor="middle" style="font-size:9.5px">run_123</text></g><text x="170" y="256" class="b g" text-anchor="middle">≤100ms 拿到 run_id，就可以走了</text></g></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>三行要么一起写进去，要么一行都不留；写完立刻把单号给用户。</p><p class="t2"><b>🎮 比喻</b>公会接任务：任务内容、日志第一行、“待派发”标记一笔写完，掉线就当没接过。</p><p class="t3"><b>🎤 面试一句</b>agent_runs、run_events、outbox_jobs 在同一个事务里提交，保证“有任务就一定有人去投递”。</p></div></div><!--/anim--></aside>
@@ -432,12 +535,20 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">拆解 3 / 5 · 箭头 ②③④</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>派单三连：扫 → 投 → 打勾</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="② 扫：从待发件箱指向 Dispatcher" data-how="Dispatcher 每转一圈（一个 tick），就去 outbox_jobs 里找 status = pending、而且到了重试时间的记录。"><div class="lt"><span class="n">②</span><b>扫</b>：每转一圈，去待发件箱找 pending 的记录。</div></div>
-      <div class="ln" data-s="2" data-via="③ publish：Dispatcher 指向 Queue" data-how="把任务投进 Redis，变成一条消息：job_001 · execute_run，内容是 {&quot;run_id&quot;:&quot;run_123&quot;}。"><div class="lt"><span class="n">③</span><b>投</b>：把任务投进排队区，变成 job_001 · execute_run。</div></div>
-      <div class="ln" data-s="3" data-via="框里那行小字" data-how="消息里只写“去处理 run_123”，具体内容回账本里读。好处一：消息很小；好处二：永远读到最新状态，不会拿着过期的旧信息去干活。"><div class="lt"><span class="n">!</span><b>job 只放 run_id，上下文回库里读</b>。</div></div>
+      <div class="ln" data-s="1" data-via="② 扫：从待发件箱指向 Dispatcher" data-how="每转一圈，去 outbox_jobs 里找两个条件都满足的：
+- 状态是 ⟦pending⟧
+- ⟦到了该送的时间⟧"><div class="lt"><span class="n">②</span><b>扫</b>：每转一圈，去待发件箱找 pending 的记录。</div></div>
+      <div class="ln" data-s="2" data-via="③ publish：Dispatcher 指向 Queue" data-how="把任务放进 Redis，变成一条消息。
+里面只有⟦一个 run_id⟧：{&quot;run_id&quot;:&quot;run_123&quot;}"><div class="lt"><span class="n">③</span><b>投</b>：把任务投进排队区，变成 job_001 · execute_run。</div></div>
+      <div class="ln" data-s="3" data-via="框里那行小字" data-how="消息只说“去处理 run_123”，⟦内容回账本里读⟧。
+- 消息很小
+- 读到的永远是最新状态，不会拿着旧信息干活"><div class="lt"><span class="n">!</span><b>job 只放 run_id，上下文回库里读</b>。</div></div>
       <div class="ana" data-s="3">DNF 的任务卷轴上只写任务编号，具体内容去公会档案室查，查到的永远是最新版。</div>
-      <div class="ln" data-s="4" data-via="④ 标：从 Queue 那边回到待发件箱" data-how="投递成功后，回账本把这一行从 pending 改成 dispatched，相当于打个勾：“已送达”。同时写一条 run.enqueued 事件。"><div class="lt"><span class="n">④</span><b>打勾</b>：把 pending 改成 dispatched。</div></div>
-      <div class="ln bad" data-s="5" data-via="出事了怎么办？" data-how="投失败：不丢，attempts 加 1，过 1 秒、2 秒、4 秒再试，超过上限进死信。投出去了、还没打勾就崩：下一圈它还是 pending，会再投一次，队列里出现两条一样的任务——交给 Worker 去挡。"><div class="lt"><span class="n">⚡</span>投失败 → <b>隔一会儿再投</b>；投了没打勾就崩 → <b>会多投一次</b>。</div></div>
+      <div class="ln" data-s="4" data-via="④ 标：从 Queue 那边回到待发件箱" data-how="送到以后，回账本打个勾：⟦pending → dispatched⟧。
+再写一条 run.enqueued 事件。"><div class="lt"><span class="n">④</span><b>打勾</b>：把 pending 改成 dispatched。</div></div>
+      <div class="ln bad" data-s="5" data-via="出事了怎么办？" data-how="- 送失败：不丢，隔 1、2、4 秒再试，超过上限进⟦死信⟧
+- 送了没打勾就崩：下一圈⟦会再送一次⟧
+多出来的那一条，交给 Worker 去处理。"><div class="lt"><span class="n">⚡</span>投失败 → <b>隔一会儿再投</b>；投了没打勾就崩 → <b>会多投一次</b>。</div></div>
       <div class="plain" data-s="5">派单员每隔一会儿翻一次“待通知”清单，把单子送到窗口，再在清单上打勾。他中途去上厕所也没事：没打勾的单子还在清单上，回来接着送。最多就是同一张单送了两次。</div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:a2,outbox,disp;2:a3,queue;3:queue;4:a4,outbox;5:disp"></div><div class="cap">橙色那一圈：扫、投、打勾，全是 Dispatcher 的活。</div></div><div class="railfig rp anim" data-show="3,5"><svg class="av" viewBox="0 0 340 232"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><g data-only="3"><text x="10" y="18" class="b">job 里只放 run_id，上下文回库里读</text><rect x="10" y="36" width="150" height="92" rx="8" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="18" y="54" class="s r w">✗ 把整张工单塞进消息</text><text x="18" y="74" class="s">工单正文、历史、附件…</text><text x="18" y="89" class="s">消息又大又慢</text><text x="18" y="104" class="s">排队期间内容变了 → 过期</text><rect x="180" y="36" width="150" height="44" rx="8" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="188" y="54" class="s g w">✓ 消息里只有</text><text x="188" y="71" class="s m k" style="font-size:10px">{"run_id":"run_123"}</text><path d="M255 80 V104" fill="none" stroke="var(--gr)" stroke-width="1.6" marker-end="url(#AVg)"/><rect x="180" y="106" width="150" height="46" rx="8" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="188" y="124" class="s u w">📒 回账本读最新</text><text x="188" y="142" class="s m k">run_123 · v3（最新）</text><text x="318" y="142" class="g w blink" text-anchor="end">✓</text><text x="170" y="190" class="b g" text-anchor="middle">消息小，读到的永远是最新状态</text></g><g data-only="5"><text x="10" y="18" class="b">投了，没来得及打勾就崩了</text><rect x="10" y="40" width="64" height="26" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="42.0" y="57" class="s w" text-anchor="middle" style="fill:var(--gr)">③ 投 ✓</text><text x="90.0" y="59" class="blink" text-anchor="middle" style="font-size:16px">💥</text><rect x="106" y="40" width="70" height="26" rx="5" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="141.0" y="57" class="s w" text-anchor="middle" style="fill:var(--acc)">④ 打勾 ✗</text><rect x="10" y="90" width="166" height="26" rx="5" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="93.0" y="107" class="s w" text-anchor="middle" style="fill:var(--or)">② 下一圈扫到 pending</text><rect x="180" y="90" width="100" height="26" rx="5" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="230.0" y="107" class="s w" text-anchor="middle" style="fill:var(--or)">③ 再投一次</text><path d="M180 53 C230 53 230 80 160 90" fill="none" stroke="var(--or)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#AVo)"/><text x="236" y="60" class="s o w">pending 还在</text><rect x="10" y="136" width="320" height="38" rx="6" fill="var(--card)" stroke="var(--or)" stroke-width="1.5"/><text x="18" y="152" class="s o w">Queue</text><g class="pulse" style="animation-delay:0.0s"><rect x="70" y="144" width="120" height="22" rx="4" fill="var(--acct)" stroke="var(--acc)" stroke-width="1.5"/><text x="130" y="159" class="s m r" text-anchor="middle" style="font-size:9.5px">job_001 · run_123</text></g><g class="pulse" style="animation-delay:0.4s"><rect x="200" y="144" width="120" height="22" rx="4" fill="var(--acct)" stroke="var(--acc)" stroke-width="1.5"/><text x="260" y="159" class="s m r" text-anchor="middle" style="font-size:9.5px">job_001 · run_123</text></g><text x="170" y="200" class="b r" text-anchor="middle" style="font-size:12px">同一张单出现两次 → 交给 Worker 去挡（Q3）</text><text x="170" y="222" class="s g w" text-anchor="middle">投失败则退避重试；没打勾的单永远不会丢</text></g></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>派单员翻“待通知”清单：送单、打勾；中途走开也没事，没打勾的单还在，最多送两次。</p><p class="t2"><b>🎮 比喻</b>任务卷轴上只写编号，内容去公会档案室查，查到的永远是最新版。</p><p class="t3"><b>🎤 面试一句</b>Dispatcher 扫 pending、publish、标 dispatched；消息只带 run_id；崩在打勾前会重投，由 Worker 侧幂等兜底。</p></div></div><!--/anim--></aside>
@@ -450,15 +561,24 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">拆解 4 / 5 · 箭头 ⑤⑥⑦⑧</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>Worker 四步：取 → 抢 → 干 → 先记账再回话</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="⑤ dequeue：Queue 指向 Worker" data-how="Worker 从队列里取出一张单。别忘了队列是 at-least-once，可能有两个 Worker 拿到同一张单。"><div class="lt"><span class="n">⑤</span><b>取</b>：从窗口取一张单（可能有人拿到同一张）。</div></div>
-      <div class="ln" data-s="2" data-via="⑥ 条件 UPDATE 抢 lease" data-how="UPDATE agent_runs SET status='running', lease_owner='worker_a', … WHERE id='run_123' AND status='queued'。改成功（返回 1 行）才开工；返回 0 行，说明别人已经抢到了，放下就走。"><div class="lt"><span class="n">⑥</span><b>抢</b>：在账本上改成“我在做”，<b>1 行才干，0 行走人</b>。</div></div>
+      <div class="ln" data-s="1" data-via="⑤ dequeue：Queue 指向 Worker" data-how="从队列里拿一张单。
+别忘了，⟦可能有两个 Worker 拿到同一张⟧。"><div class="lt"><span class="n">⑤</span><b>取</b>：从窗口取一张单（可能有人拿到同一张）。</div></div>
+      <div class="ln" data-s="2" data-via="⑥ 条件 UPDATE 抢 lease" data-how="用一条带条件的 UPDATE 去抢：只有状态还是 queued 才能改。
+- 返回 ⟦1 行：抢到了⟧，开工
+- 返回 ⟦0 行：别人抢走了⟧，放下就走"><div class="lt"><span class="n">⑥</span><b>抢</b>：在账本上改成“我在做”，<b>1 行才干，0 行走人</b>。</div></div>
       <div class="ana" data-s="2">副本门票只有一张：先拿到的人进图，没拿到的直接回城，不会两个人打同一个副本。</div>
-      <div class="ln" data-s="3" data-via="⑦ 执行 Harness Loop" data-how="调模型、调工具，每一步都写一笔 agent_steps。具体怎么跑，第 5 章讲。"><div class="lt"><span class="n">⑦</span><b>干</b>：跑 Agent Loop，每一步记进 agent_steps。</div></div>
-      <div class="ln" data-s="4" data-via="⑧ 前半句" data-how="做完了，先把 agent_runs 改成 succeeded（或 failed）。这叫“落终态”。"><div class="lt"><span class="n">⑧</span><b>先落终态</b>：账本上写“已完成”。</div></div>
-      <div class="ln" data-s="5" data-via="⑧ 后半句：左下角那个向上的箭头" data-how="然后才告诉队列：这张单做完了，可以删掉了。这就是 ack。"><div class="lt"><span class="n">⑧</span><b>再 ack</b>：告诉窗口“这单可以撕了”。</div></div>
-      <div class="ln box" data-s="6" data-via="为什么顺序不能反？" data-why="先写账再回话：中间崩了，队列会再派一次，下一个 Worker 一看账本已完成，直接跳过，无害。先回话再写账：中间崩了，队列已经把单删了，账本还写着“在做”，结果就丢了。"><div class="lt"><span class="n">?</span>先写账再回话 → 崩了也<b>无害</b>；反过来 → 结果<b>丢了</b>。</div></div>
+      <div class="ln" data-s="3" data-via="⑦ 执行 Harness Loop" data-how="调模型、调工具，⟦每一步都记一笔⟧ agent_steps。
+具体怎么跑，第 5 章讲。"><div class="lt"><span class="n">⑦</span><b>干</b>：跑 Agent Loop，每一步记进 agent_steps。</div></div>
+      <div class="ln" data-s="4" data-via="⑧ 前半句" data-how="做完了，⟦先改数据库⟧：succeeded 或 failed。
+这叫“落终态”。"><div class="lt"><span class="n">⑧</span><b>先落终态</b>：账本上写“已完成”。</div></div>
+      <div class="ln" data-s="5" data-via="⑧ 后半句：左下角那个向上的箭头" data-how="⟦账记好了，才回话⟧：这张单可以删了。
+这就是 ack。"><div class="lt"><span class="n">⑧</span><b>再 ack</b>：告诉窗口“这单可以撕了”。</div></div>
+      <div class="ln box" data-s="6" data-via="为什么顺序不能反？" data-why="- 先记账，再回话：中间崩了，队列会再派一次，下一个人一看做完了，跳过。⟦没事⟧
+- 先回话，再记账：中间崩了，单子已经删了，账上还写着“在做”。⟦结果丢了⟧"><div class="lt"><span class="n">?</span>先写账再回话 → 崩了也<b>无害</b>；反过来 → 结果<b>丢了</b>。</div></div>
       <div class="say" data-s="6">一句话：先让账本记住，再去通知别人。</div>
-      <div class="ln" data-s="7" data-via="Worker 晕倒了怎么办？" data-how="“我在做”这个标记带过期时间，要靠心跳不停续期。晕倒就续不了，租约过期后，由 Sweeper 按规矩收回，换人从 checkpoint 接着做（第 8 章）。"><div class="lt"><span class="n">⚡</span>崩了 → <b>lease 过期，别人接管</b>（第 8 章 Sweeper）。</div></div>
+      <div class="ln" data-s="7" data-via="Worker 晕倒了怎么办？" data-how="“我在做”这个标记会过期，要靠心跳续。
+Worker 晕倒了就续不上。
+租约一过期，⟦Sweeper 收回来，换人从存档接着做⟧。"><div class="lt"><span class="n">⚡</span>崩了 → <b>lease 过期，别人接管</b>（第 8 章 Sweeper）。</div></div>
     </div>
     <aside class="rail"><div class="railfig rp"><div class="mini" data-hl="1:a5,worker;2:a6,runs;3:a7,steps;4:a6,runs;5:a8,queue;6:runs,a8;7:worker,red2"></div><div class="cap">绿色的 Worker：先往账本写，再回头告诉队列。</div></div><div class="railfig rp anim" data-show="2,6"><svg class="av" viewBox="0 0 340 216"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><g data-only="2"><text x="10" y="18" class="b">两个 Worker 拿到同一张单：谁先改成功谁干</text><rect x="10" y="40" width="90" height="30" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="55" y="60" class="s g w" text-anchor="middle">worker_a</text><rect x="10" y="120" width="90" height="30" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="55" y="140" class="s g w" text-anchor="middle">worker_b</text><rect x="200" y="72" width="130" height="46" rx="6" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="208" y="90" class="s m k" style="font-size:9.5px">agent_runs · run_123</text><text x="208" y="108" class="s o w" class="s o w">queued</text><path d="M100 55 C150 55 160 86 198 88" fill="none" stroke="var(--gr)" stroke-width="1.6" marker-end="url(#AVg)"/><path d="M100 135 C150 135 160 104 198 102" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#AVm)"/><circle class="run" cx="104" cy="55" r="4" fill="var(--gr)" style="--dx:88px;--dy:31px;--t:1.6s"/><text x="110" y="40" class="s m" style="font-size:9.5px">UPDATE … WHERE status='queued'</text><text x="206" y="140" class="s g w">→ running · owner=a</text><text x="10" y="96" class="s g w">✅ 返回 1 行 → 开工</text><text x="10" y="176" class="s r w">↩ 返回 0 行 → 放下就走</text><text x="170" y="206" class="b" text-anchor="middle" style="font-size:12px">门票只有一张：改成功的那个才进图</text></g><g data-only="6"><text x="10" y="18" class="b">干完了：先记账，还是先 ack？</text><text x="10" y="44" class="s w" style="fill:var(--gr)">✅ 先写库，再 ack</text><rect x="10" y="52" width="98" height="24" rx="5" fill="light-dark(#7b3fa012,#c79bff1a)" stroke="#7b3fa0" stroke-width="1.5"/><text x="59" y="68" class="s w k" text-anchor="middle" style="font-size:10px">succeeded ✓</text><text x="119" y="70" class="blink" text-anchor="middle" style="font-size:15px">💥</text><rect x="130" y="52" width="62" height="24" rx="5" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="161" y="68" class="s" text-anchor="middle">ack 没发</text><rect x="198" y="52" width="136" height="24" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="266" y="68" class="s w" text-anchor="middle" style="fill:var(--gr)">重投 → 已完成，跳过 ✓</text><text x="10" y="112" class="s w" style="fill:var(--acc)">❌ 先 ack，再写库</text><rect x="10" y="120" width="98" height="24" rx="5" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="59" y="136" class="s w k" text-anchor="middle" style="font-size:10px">ack ✓ 队列删单</text><text x="119" y="138" class="blink" text-anchor="middle" style="font-size:15px">💥</text><rect x="130" y="120" width="62" height="24" rx="5" fill="none" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="161" y="136" class="s" text-anchor="middle">写库没写</text><rect x="198" y="120" width="136" height="24" rx="5" fill="var(--acct)" stroke="var(--acc)" stroke-width="1.5"/><text x="266" y="136" class="s w" text-anchor="middle" style="fill:var(--acc)">库里仍是 running：丢了</text><text x="170" y="186" class="b g" text-anchor="middle">先让账本记住，再去通知别人</text></g></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>拿到单先在账本上抢“我在做”，抢到才干；干完先记账，再告诉窗口撕单。</p><p class="t2"><b>🎮 比喻</b>副本门票只有一张：先拿到的进图，没拿到的回城；通关先存档，再离开副本。</p><p class="t3"><b>🎤 面试一句</b>条件 UPDATE 抢 lease，返回 1 行才执行；完成后先落终态再 ack，崩在中间也只是一次无害的重投。</p></div></div><!--/anim--></aside>
   </div>
@@ -470,11 +590,18 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">拆解 5 / 5</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>剩下的细节：灰色的表、两条红线、底部那句话</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="右边那些灰色的表" data-how="agent_steps、model_calls、tool_calls、checkpoints、usage_records、audit_logs、refund_records 后面标着 ch4 / ch5 / ch6 / ch9：这一章只露个脸，到那一章再细讲。"><div class="lt"><span class="n">1</span><b>灰色的表</b> = 本章只露脸，后面章节再讲（看后面的 ch 编号）。</div></div>
-      <div class="ln" data-s="2" data-via="job_queue（仅作业）" data-how="课程作业里没有真的 Redis，就用这张表假装是队列。生产环境里，它就是 Redis（§13）。"><div class="lt"><span class="n">2</span><b>job_queue</b> = 作业里用表假装队列，生产环境就是 Redis。</div></div>
-      <div class="ln" data-s="3" data-via="dead_letter_jobs · 病历" data-how="重试超过上限（max_attempts）还失败的任务，送进这里存档，等人来看“病因”。不会无限重试，也不会悄悄丢掉。"><div class="lt"><span class="n">3</span><b>死信队列 = 病历</b>：治不好的任务存档，等人工看。</div></div>
-      <div class="ln bad" data-s="4" data-via="红线一：左边那条红虚线" data-how="API 绕过待发件箱，直接往队列里扔。这就是 §5 的两种死法：写了账没送到 → 永远卡在 queued；送了却没记账 → 幽灵任务。"><div class="lt"><span class="n">✗</span><b>不准裸 publish 直投</b>：必须先进待发件箱。</div></div>
-      <div class="ln bad" data-s="5" data-via="红线二：底部红字" data-how="Worker 超时没回音，不能随手在账本上把单子改回“没人做”：它可能只是慢，还在做，裸改会让两个 Worker 同时干同一单。必须由 Sweeper 按规矩检查租约再回收。"><div class="lt"><span class="n">✗</span><b>lease 过期绝不裸改</b>：交给 Sweeper 按规矩回收。</div></div>
+      <div class="ln" data-s="1" data-via="右边那些灰色的表" data-how="灰色的表这一章⟦先认个脸⟧。
+后面的标签写着在哪章细讲：ch4、ch5、ch6、ch9。"><div class="lt"><span class="n">1</span><b>灰色的表</b> = 本章只露脸，后面章节再讲（看后面的 ch 编号）。</div></div>
+      <div class="ln" data-s="2" data-via="job_queue（仅作业）" data-how="课程作业没有真的 Redis，⟦用这张表假装队列⟧。
+到了生产环境，它就是 Redis。"><div class="lt"><span class="n">2</span><b>job_queue</b> = 作业里用表假装队列，生产环境就是 Redis。</div></div>
+      <div class="ln" data-s="3" data-via="dead_letter_jobs · 病历" data-how="试到上限还失败，就送进这里，⟦等人来看原因⟧。
+不会一直重试，也不会悄悄丢掉。"><div class="lt"><span class="n">3</span><b>死信队列 = 病历</b>：治不好的任务存档，等人工看。</div></div>
+      <div class="ln bad" data-s="4" data-via="红线一：左边那条红虚线" data-how="API 绕过待发件箱，直接往队列里扔，会死在两头：
+- 写了账，没送到：⟦永远卡在 queued⟧
+- 送了，没记账：⟦幽灵任务⟧"><div class="lt"><span class="n">✗</span><b>不准裸 publish 直投</b>：必须先进待发件箱。</div></div>
+      <div class="ln bad" data-s="5" data-via="红线二：底部红字" data-how="Worker 没回音，⟦不代表它死了⟧，可能只是慢。
+随手把状态改回去，就会有⟦两个人干同一单⟧。
+要由 Sweeper 查过租约再收回。"><div class="lt"><span class="n">✗</span><b>lease 过期绝不裸改</b>：交给 Sweeper 按规矩回收。</div></div>
       <div class="ana" data-s="5">队友只是卡了，你不能直接把他踢出队伍顶替他。要等系统确认他真的掉线（门票过期），再由系统把位置让出来。</div>
       <div class="say" data-s="6">底部那句话就是整张图的结论：进程可以死，表不能丢，一切恢复从这里开始。</div>
     </div>
@@ -488,12 +615,25 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">合起来 · 第 3 章运行拓扑</span><span class="lvl a">工业级 ② · 任务别丢</span><h2>一张图串起来：任务从 ① 走到 ⑧</h2></div>
   <div class="body full"><div class="tw">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="API 只登记，不执行" data-how="同一个事务里写 agent_runs（queued）、run_events（created）、outbox_jobs（pending），100 毫秒内返回 run_id。三行同生共死。"><div class="lt"><span class="n">①</span><b>写三行</b>：run + 事件 + 待发件，一个事务，马上返回。</div></div>
-      <div class="ln" data-s="2" data-via="API 走了，谁把任务送出去？→ Dispatcher" data-how="② 扫 outbox 里的 pending；③ publish 到队列；④ 把那一行标成 dispatched。队列消息里只放 run_id，上下文回库里读，保证读到的永远是最新状态。"><div class="lt"><span class="n">②③④</span><b>扫 → publish → 标</b>。job 只放 run_id，上下文回库里读。</div></div>
-      <div class="ln" data-s="3" data-via="队列是 at-least-once，可能来两条 → 先抢再干" data-how="⑤ Worker 从队列取出任务；⑥ 条件 UPDATE 抢 lease，返回 1 行才执行，返回 0 行说明别人已经抢到，直接退出。这一步接住了 ④ 可能留下的重复投递。"><div class="lt"><span class="n">⑤⑥</span><b>dequeue → 条件 UPDATE 抢 lease</b>：1 行才执行，0 行就退出。</div></div>
-      <div class="ln" data-s="4" data-via="抢到了，开始干活" data-how="跑 Agent Loop：调模型、调工具，每一步写 agent_steps，第 5 章展开。"><div class="lt"><span class="n">⑦</span><b>执行 Harness Loop</b>，每一步写进 agent_steps。</div></div>
-      <div class="ln box" data-s="5" data-via="干完了：先告诉谁？" data-why="先写库后 ack：写完库、没来得及 ack 就崩，队列会再派一次，新 Worker 看到 succeeded 直接跳过，无害。反过来先 ack 后写库：ack 完就崩，队列已经删了任务，库里还停在 running，结果丢了。"><div class="lt"><span class="n">⑧</span><b>先落终态，再 ack</b>：先让表记住，再通知队列。顺序不能反。</div></div>
-      <div class="ln bad" data-s="6" data-via="两条红线：明令禁止" data-how="① 裸 publish 直投：API 跳过 outbox 直接发队列，就是 §5 的两种死法。② lease 过期后，必须交给 Sweeper 按规矩回收，绝不手动裸改状态：那个看起来崩了的 Worker 可能还活着，裸改会让两个人同时跑同一个任务。"><div class="lt"><span class="n">✗</span>不准<b>裸 publish 直投</b>；lease 过期交给 Sweeper，<b>绝不裸改</b>。</div></div>
+      <div class="ln" data-s="1" data-via="API 只登记，不执行" data-how="一个事务写三行：
+- agent_runs：queued
+- run_events：created
+- outbox_jobs：pending
+100 毫秒内返回 run_id。⟦三行一起成功，或一起失败⟧。"><div class="lt"><span class="n">①</span><b>写三行</b>：run + 事件 + 待发件，一个事务，马上返回。</div></div>
+      <div class="ln" data-s="2" data-via="API 走了，谁把任务送出去？→ Dispatcher" data-how="- ② 扫：找出 pending 的
+- ③ 送：发到队列
+- ④ 打勾：标成 dispatched
+消息里⟦只放 run_id⟧，内容回库里读，保证是最新的。"><div class="lt"><span class="n">②③④</span><b>扫 → publish → 标</b>。job 只放 run_id，上下文回库里读。</div></div>
+      <div class="ln" data-s="3" data-via="队列是 at-least-once，可能来两条 → 先抢再干" data-how="- ⑤ 取：从队列拿任务
+- ⑥ 抢：条件 UPDATE，1 行就执行，0 行就退出
+④ 如果多送了一次，⟦到这里就被挑出来了⟧。"><div class="lt"><span class="n">⑤⑥</span><b>dequeue → 条件 UPDATE 抢 lease</b>：1 行才执行，0 行就退出。</div></div>
+      <div class="ln" data-s="4" data-via="抢到了，开始干活" data-how="调模型、调工具，⟦每一步写一行⟧ agent_steps。
+第 5 章展开。"><div class="lt"><span class="n">⑦</span><b>执行 Harness Loop</b>，每一步写进 agent_steps。</div></div>
+      <div class="ln box" data-s="5" data-via="干完了：先告诉谁？" data-why="- 先写库，再 ack：没 ack 就崩，会再派一次，新 Worker 看到 succeeded 就跳过。⟦没事⟧
+- 先 ack，再写库：刚 ack 就崩，任务删了，库里还是 running。⟦结果丢了⟧"><div class="lt"><span class="n">⑧</span><b>先落终态，再 ack</b>：先让表记住，再通知队列。顺序不能反。</div></div>
+      <div class="ln bad" data-s="6" data-via="两条红线：明令禁止" data-how="两条线不能踩：
+- ⟦不能绕过 outbox 直接发⟧：会丢任务，或出幽灵任务
+- ⟦不能手动改状态⟧：那个 Worker 可能还活着，会变成两个人同时跑"><div class="lt"><span class="n">✗</span>不准<b>裸 publish 直投</b>；lease 过期交给 Sweeper，<b>绝不裸改</b>。</div></div>
       <div class="ans" data-s="7">请求进来，API 在一个事务里写三行，马上返回。Dispatcher 扫 outbox，投到队列，再打标。Worker 取到任务后，先用条件更新抢租约，抢到才执行；执行完先把终态写进数据库，再 ack。所有进程都可能崩，但状态都在数据库里，任何一步崩了都能恢复。</div>
     </div>
     <div class="rcol"><div class="railfig rp" style="margin:0"><div class="mini big" data-hl="1:a1,api,runs,events,outbox;2:a2,a3,a4,disp,job,outbox;3:a5,a6,worker,runs;4:a7,steps;5:a8,runs;6:red1,red2;7:db"></div><div class="cap">和课件同一张图：红框跟着左边的步骤走。</div></div><div class="railfig rp anim" data-show="7"><svg class="av" viewBox="0 0 340 278"><defs><marker id="AVb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pr)"/></marker><marker id="AVo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker><marker id="AVg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="AVr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="AVm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="AVu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><text x="10" y="18" class="b">翻账本看 run_123 的一生（run_events）</text><g data-s="1"><rect x="10" y="26" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="40" class="s m k" style="font-size:10px">#1 run.created</text><text x="330" y="40" class="s w p" text-anchor="end">①</text></g><g data-s="1"><rect x="10" y="47" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="61" class="s m k" style="font-size:10px">#2 status → queued</text><text x="330" y="61" class="s w p" text-anchor="end">①</text></g><g data-s="2"><rect x="10" y="68" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="82" class="s m k" style="font-size:10px">#3 run.enqueued · dispatched</text><text x="330" y="82" class="s w p" text-anchor="end">②③④</text></g><g data-s="3"><rect x="10" y="89" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="103" class="s m k" style="font-size:10px">#4 run.claimed · worker_a</text><text x="330" y="103" class="s w p" text-anchor="end">⑤⑥</text></g><g data-s="3"><rect x="10" y="110" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="124" class="s m k" style="font-size:10px">#5 status → running</text><text x="330" y="124" class="s w p" text-anchor="end">⑥</text></g><g data-s="4"><rect x="10" y="131" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="145" class="s m k" style="font-size:10px">#6 step.completed · model</text><text x="330" y="145" class="s w p" text-anchor="end">⑦</text></g><g data-s="4"><rect x="10" y="152" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="166" class="s m k" style="font-size:10px">#7 step.completed · tool</text><text x="330" y="166" class="s w p" text-anchor="end">⑦</text></g><g data-s="5"><rect x="10" y="173" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="187" class="s m k" style="font-size:10px">#8 status → succeeded</text><text x="330" y="187" class="s w p" text-anchor="end">⑧</text></g><g data-s="5"><rect x="10" y="194" width="268" height="19" rx="3" fill="var(--card)" stroke="var(--rule)" stroke-width="1.5"/><text x="16" y="208" class="s m k" style="font-size:10px">ack ✓ 队列删单（不进账本）</text><text x="330" y="208" class="s w p" text-anchor="end">⑧</text></g><g data-s="6"><text x="10" y="236" class="s r w">✗ 没有：裸 publish 直投、手动裸改 lease</text></g><g data-s="7"><rect x="10" y="248" width="96" height="22" rx="5" fill="var(--prt)" stroke="var(--pr)" stroke-width="1.5"/><text x="58" y="263" class="s p w" text-anchor="middle">queued</text><path d="M106 259 H124" fill="none" stroke="var(--mut)" stroke-width="1.3" marker-end="url(#AVm)"/><rect x="126" y="248" width="90" height="22" rx="5" fill="light-dark(#b26a0014,#ffb54724)" stroke="var(--or)" stroke-width="1.5"/><text x="171" y="263" class="s o w" text-anchor="middle">running</text><path d="M216 259 H234" fill="none" stroke="var(--mut)" stroke-width="1.3" marker-end="url(#AVm)"/><rect x="236" y="248" width="94" height="22" rx="5" fill="var(--grt)" stroke="var(--gr)" stroke-width="1.5"/><text x="283" y="263" class="s g w" text-anchor="middle">succeeded</text></g></svg><div class="trio"><p class="t1"><b>🗣️ 大白话</b>一张单从下单到完成，每一步都在账本上留一行；谁崩了，翻账本就知道走到了哪。</p><p class="t2"><b>🎮 比喻</b>公会任务日志：接取、派发、领取、每个房间、通关，一条条记着；掉线回来照着日志接着打。</p><p class="t3"><b>🎤 面试一句</b>API 一个事务写三行并返回；Dispatcher 扫、投、标；Worker 抢 lease、执行、先落终态再 ack。进程会死，表不能丢。</p></div></div><!--/anim--></div>
@@ -522,11 +662,22 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：你们的 run 有哪些状态？谁能改？改错了怎么办？</div>
-      <div class="ln" data-s="1" data-via="上一章的遗留问题" data-how="上一层的 Worker 还在“裸改”状态：哪里需要，就直接写 run.status = '...'。API 里有，Worker 里有，debug 接口里也有。"><div class="lt"><span class="n">1</span>上一章 Worker 还在<b>裸改</b> run.status：谁需要谁就改。</div></div>
-      <div class="ln bad" data-s="2" data-via="事故一：复活" data-how="一个已经 succeeded 的 run，被队列里一条旧 job 捞起来又执行了一遍。如果没人拦，状态会被改回 running，退款可能再走一次。"><div class="lt"><span class="n">Q1</span><b>复活</b>：已经 succeeded 的 run，被旧 job 捞起来又跑一遍，状态改回 running？</div></div>
-      <div class="ln bad" data-s="3" data-via="事故二：越权" data-how="用户点取消时，run 正在给退款系统打款。API 直接把状态改成 cancelled，可钱已经在路上了：账上写着“已取消”，实际钱退出去了。"><div class="lt"><span class="n">Q2</span><b>越权</b>：打款打到一半，用户点取消，API 直接改成 cancelled？</div></div>
-      <div class="ln bad" data-s="4" data-via="事故三：追责" data-how="半年后审计来问：这个 run 为什么从 running 变成 failed？谁改的？凭什么？如果改状态时什么都没记，就答不上来。"><div class="lt"><span class="n">Q3</span><b>追责</b>：半年后审计问“谁改成 failed 的、凭什么”，答得上吗？</div></div>
-      <div class="ln box" data-s="5" data-via="三个事故的病根是同一个" data-why="改状态的入口散落在各处，没有统一的规则、没有统一的检查、没有统一的记录。"><div class="lt"><span class="n">!</span>病根：改状态的地方<b>散落各处</b>。解法：全部收进<b>一扇门</b>。</div></div>
+      <div class="ln" data-s="1" data-via="上一章的遗留问题" data-how="以前的写法：哪里需要，⟦哪里就直接改 status⟧。
+API 里有，Worker 里有，debug 接口里也有。"><div class="lt"><span class="n">1</span>上一章 Worker 还在<b>裸改</b> run.status：谁需要谁就改。</div></div>
+      <div class="ln bad" data-s="2" data-via="事故一：复活" data-how="run 已经成功了，队列里却冒出一条旧任务，又执行了一遍。
+没人拦，状态就被改回 running，⟦可能再退一次款⟧。"><div class="lt"><span class="n">Q1</span><b>复活</b>：已经 succeeded 的 run，被旧 job 捞起来又跑一遍，状态改回 running？</div></div>
+      <div class="ln bad" data-s="3" data-via="事故二：越权" data-how="用户点取消时，⟦钱正在路上⟧。
+API 直接改成 cancelled。
+结果账上写着“已取消”，钱却退出去了。"><div class="lt"><span class="n">Q2</span><b>越权</b>：打款打到一半，用户点取消，API 直接改成 cancelled？</div></div>
+      <div class="ln bad" data-s="4" data-via="事故三：追责" data-how="半年后审计来问：
+- 为什么变成 failed？
+- 谁改的？
+- 凭什么？
+当时⟦什么都没记，就答不上来⟧。"><div class="lt"><span class="n">Q3</span><b>追责</b>：半年后审计问“谁改成 failed 的、凭什么”，答得上吗？</div></div>
+      <div class="ln box" data-s="5" data-via="三个事故的病根是同一个" data-why="改状态的地方太散，⟦三样都不统一⟧：
+- 规则
+- 检查
+- 记录"><div class="lt"><span class="n">!</span>病根：改状态的地方<b>散落各处</b>。解法：全部收进<b>一扇门</b>。</div></div>
       <div class="say" data-s="5">课件的一句话：六个状态、一张白名单、一个入口、一个事务。所有状态变化都收到 transition_run，非法迁移当场 409，每次迁移必留痕。</div>
     </div>
     <aside class="rail"><div class="railfig">
@@ -558,12 +709,28 @@ body.audience .edited{box-shadow:none}
   <div class="hd"><span class="sec">Q6 · 2 / 6</span><span class="lvl b">工业级 ② · 结果正确</span><h2>六个状态分三类，九条合法边，三个终态</h2></div>
   <div class="body">
     <div class="deriv">
-      <div class="ln" data-s="1" data-via="先认六个状态" data-how="queued 排队中、running 处理中（最危险：可能正在产生副作用）、waiting_for_user 等人确认（lease 已释放，Worker 去干别的）、succeeded 成功、failed 失败、cancelled 已取消。每条合法边上都会写一条事件：run.started、run.completed、run.failed……"><div class="lt"><span class="n">1</span>三类：<b>活跃</b> queued · running ｜ <b>等待</b> waiting_for_user（不占 Worker）｜ <b>终态</b> succeeded · failed · cancelled。</div></div>
-      <div class="ln" data-s="2" data-via="主线：正常跑完" data-how="Worker 抢到任务（claim）：queued → running；跑完：running → succeeded；出错且不再重试：running → failed。"><div class="lt"><span class="n">2</span>主线：queued →<i>run.started</i>→ running →<i>run.completed / run.failed</i>→ <b>succeeded / failed</b>。</div></div>
-      <div class="ln" data-s="3" data-via="中途要人确认" data-how="比如退款金额超过阈值，要主管点头：running → waiting_for_user。用户确认（resume）后，重新回到 queued 排队，再被 Worker 抢走。"><div class="lt"><span class="n">3</span>等人确认：running →<i>run.waiting_for_user</i>→ <b>waiting_for_user</b> →<i>run.resumed</i>→ queued。</div></div>
-      <div class="ln" data-s="4" data-via="取消可以发生在哪？" data-how="排队时取消：还没有 Worker 在跑，API 直接 queued → cancelled；处理中取消：Worker 可能正在打款，要等它走到安全点自己执行 running → cancelled；等人时取消：Worker 已释放，直接 waiting_for_user → cancelled。已经产生的副作用要写审计。"><div class="lt"><span class="n">4</span>取消：从排队、处理中（<b>安全点</b>）、等人这三处，都能走到 cancelled。</div></div>
-      <div class="ln" data-s="5" data-via="临时出错 / Worker 崩了" data-how="模型 503、物流接口超时这类临时错误：run.retry_scheduled，running → queued，稍后重试（不是倒退）。Worker 崩了、lease 过期时，Sweeper 也走这条边把 run 放回队列（第 8 章）。"><div class="lt"><span class="n">5</span>临时错误重试 / Worker 崩了：running →<i>run.retry_scheduled</i>→ <b>queued</b>。</div></div>
-      <div class="ln box" data-s="6" data-via="终态：出边为空" data-why="succeeded、failed、cancelled 三个终态在白名单里没有任何出边。旧 job 想把 succeeded 改回 running，查白名单查不到，当场 409 弹回——事故一“复活”就这样被挡住。"><div class="lt"><span class="n">6</span>三个终态<b>出边为空</b>：旧 job 想复活 → 白名单查不到 → <b>409 弹回</b>。</div></div>
+      <div class="ln" data-s="1" data-via="先认六个状态" data-how="分三组记：
+- ⟦在跑⟧：queued 排队，running 处理中（最危险，可能正在动钱）
+- ⟦在等⟧：waiting_for_user，Worker 已经放走
+- ⟦结束⟧：succeeded、failed、cancelled
+每走一条合法的边，都会写一条事件。"><div class="lt"><span class="n">1</span>三类：<b>活跃</b> queued · running ｜ <b>等待</b> waiting_for_user（不占 Worker）｜ <b>终态</b> succeeded · failed · cancelled。</div></div>
+      <div class="ln" data-s="2" data-via="主线：正常跑完" data-how="最常走的三条边：
+- 抢到任务：queued → running
+- 跑完：running → ⟦succeeded⟧
+- 出错且不再重试：running → ⟦failed⟧"><div class="lt"><span class="n">2</span>主线：queued →<i>run.started</i>→ running →<i>run.completed / run.failed</i>→ <b>succeeded / failed</b>。</div></div>
+      <div class="ln" data-s="3" data-via="中途要人确认" data-how="比如退款金额太大，要主管点头。
+- 去等：running → waiting_for_user
+- 确认后：⟦回到 queued 重新排队⟧，不是直接变 running"><div class="lt"><span class="n">3</span>等人确认：running →<i>run.waiting_for_user</i>→ <b>waiting_for_user</b> →<i>run.resumed</i>→ queued。</div></div>
+      <div class="ln" data-s="4" data-via="取消可以发生在哪？" data-how="看当时⟦有没有 Worker 在跑⟧：
+- 排队时、等人时：没有，API 直接改成 cancelled
+- 处理中：有，要等它走到安全点，⟦自己停⟧
+已经发生的副作用，要写进审计。"><div class="lt"><span class="n">4</span>取消：从排队、处理中（<b>安全点</b>）、等人这三处，都能走到 cancelled。</div></div>
+      <div class="ln" data-s="5" data-via="临时出错 / Worker 崩了" data-how="临时错误，比如 503、接口超时：
+running → queued，过会儿再试。⟦这不是倒退⟧。
+Worker 崩了、租约过期时，Sweeper 也走这条边。"><div class="lt"><span class="n">5</span>临时错误重试 / Worker 崩了：running →<i>run.retry_scheduled</i>→ <b>queued</b>。</div></div>
+      <div class="ln box" data-s="6" data-via="终态：出边为空" data-why="三个终态在白名单里⟦哪也去不了⟧。
+旧任务想把 succeeded 改回 running，一查没有这条路，返回 409。
+第一个事故“复活”，就这样解决了。"><div class="lt"><span class="n">6</span>三个终态<b>出边为空</b>：旧 job 想复活 → 白名单查不到 → <b>409 弹回</b>。</div></div>
       <div class="ana" data-s="6">角色已经“删除”了，就不能再登录接着打。想重来？新建一个角色（rerun 新建 run），而不是把旧角色复活。</div>
       <div class="ans" data-s="7">我们的 run 有六个状态：queued、running、waiting_for_user，加上 succeeded、failed、cancelled 三个终态。合法的迁移写成一张白名单，一共 9 条边，三个终态没有出边。所以一个已经成功的 run，就算被旧 job 捞起来，想改回 running 也会被白名单挡住，返回 409。</div>
     </div>
@@ -605,12 +772,32 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：状态机怎么快速讲清楚？哪些跳法必须禁止？</div>
-      <div class="ln box" data-s="1" data-via="一个记法装下整台状态机" data-how="6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。面试时先报这四个数字，再展开。"><div class="lt"><span class="n">1</span><b>6954</b>：6 个状态 · 9 条合法边 · 5 条禁止迁移 · 4 条业务路径。</div></div>
-      <div class="ln" data-s="2" data-via="五条禁止迁移：写进代码，不是写进文档" data-how="succeeded → running（已成功的不能被旧 job 复活）；failed → succeeded（失败不能直接改成功，要新建 rerun）；cancelled → running（取消后不能被后台 job 继续执行）；waiting_for_user → succeeded（还没恢复执行，不能直接成功）；queued → succeeded（没有执行过程，缺事件和审计）。撞上就返回 409 INVALID_RUN_TRANSITION。"><div class="lt"><span class="n">2</span>禁止：成功<b>被复活</b>、失败<b>改成功</b>、取消后<b>继续跑</b>、等人/排队时<b>直接成功</b> → 一律 409。</div></div>
-      <div class="ln" data-s="3" data-via="路径 A：自动放行" data-how="金额小，规则允许自动处理：Worker 查订单 ORD-10086、查物流、生成回复。事件全序：created → enqueued → started → step.started → tool.completed → completed。"><div class="lt"><span class="n">3</span>A 小额退款：queued → running → <b>succeeded</b>。</div></div>
-      <div class="ln" data-s="4" data-via="路径 B：要主管点头（本章主线，run_123 走的就是这条）" data-why="最关键的一步是 running → waiting_for_user：Worker 释放 lease、写 checkpoint、ack job，去干别的活，而不是 sleep 在那里等人。"><div class="lt"><span class="n">4</span>B 大额退款：running → <b>waiting_for_user</b> → resumed → queued → running → succeeded。</div></div>
-      <div class="ln" data-s="5" data-via="路径 C：撞上 503，临时错误重试" data-how="同时写 attempts += 1、next_attempt_at = now + backoff；重试次数耗尽 → failed。running → queued 是“稍后重试”，不是倒退。"><div class="lt"><span class="n">5</span>C 临时错误：running → <b>queued</b>（retry_scheduled）→ running → succeeded。</div></div>
-      <div class="ln" data-s="6" data-via="路径 D：取消，三个非终态都能进 cancelled" data-how="没有 Worker 在跑（queued / waiting）：API 直接 transition_run(→ cancelled)；之后 Worker 取到旧 job，读库发现已 cancelled，直接跳过。有 Worker 在跑（running）：API 不改状态，只写 cancel_requested_at 和 run.cancel_requested 事件，Worker 在安全点检查到，由它自己执行 running → cancelled。"><div class="lt"><span class="n">6</span>D 取消：<b>没人在跑就直接改，有人在跑就等安全点</b>；不新增 cancelling 状态。</div></div>
+      <div class="ln box" data-s="1" data-via="一个记法装下整台状态机" data-how="面试时⟦先报四个数字⟧，再展开：
+- 6 个状态
+- 9 条合法边
+- 5 条禁止的
+- 4 条业务路径"><div class="lt"><span class="n">1</span><b>6954</b>：6 个状态 · 9 条合法边 · 5 条禁止迁移 · 4 条业务路径。</div></div>
+      <div class="ln" data-s="2" data-via="五条禁止迁移：写进代码，不是写进文档" data-how="每一条都有理由：
+- succeeded → running：成功了，⟦旧任务不能再跑一遍⟧
+- failed → succeeded：失败不能直接改成功，要⟦新建一个 run⟧
+- cancelled → running：取消了就别再动
+- waiting_for_user → succeeded：还没接着跑，哪来的成功
+- queued → succeeded：根本没执行过
+碰到就返回 409。"><div class="lt"><span class="n">2</span>禁止：成功<b>被复活</b>、失败<b>改成功</b>、取消后<b>继续跑</b>、等人/排队时<b>直接成功</b> → 一律 409。</div></div>
+      <div class="ln" data-s="3" data-via="路径 A：自动放行" data-how="金额小，规则允许自动处理，⟦不用等人⟧。
+查订单 → 查物流 → 写回复 → 完成"><div class="lt"><span class="n">3</span>A 小额退款：queued → running → <b>succeeded</b>。</div></div>
+      <div class="ln" data-s="4" data-via="路径 B：要主管点头（本章主线，run_123 走的就是这条）" data-why="最关键的是 running → waiting_for_user。
+Worker 不是干等着，而是：
+- 存档
+- 释放 lease
+- ack 任务
+然后⟦去干别的活⟧。"><div class="lt"><span class="n">4</span>B 大额退款：running → <b>waiting_for_user</b> → resumed → queued → running → succeeded。</div></div>
+      <div class="ln" data-s="5" data-via="路径 C：撞上 503，临时错误重试" data-how="每次重试写两样：
+- attempts 加 1
+- next_attempt_at：下次什么时候再试
+⟦次数用完，才变成 failed⟧。"><div class="lt"><span class="n">5</span>C 临时错误：running → <b>queued</b>（retry_scheduled）→ running → succeeded。</div></div>
+      <div class="ln" data-s="6" data-via="路径 D：取消，三个非终态都能进 cancelled" data-how="- ⟦没人在跑⟧：API 直接改成 cancelled。之后 Worker 拿到旧任务，一查已取消，跳过
+- ⟦有人在跑⟧：API 只写一个取消标记，由 Worker 在安全点自己停"><div class="lt"><span class="n">6</span>D 取消：<b>没人在跑就直接改，有人在跑就等安全点</b>；不新增 cancelling 状态。</div></div>
       <div class="ana" data-s="7">DNF 组队：匹配排队时点取消，直接退出；副本里点放弃，要等这一波结算完才出来；弹窗等你确认时点取消，本来就停着，直接退出。</div>
       <div class="say" data-s="7">核心理解：四条路径看起来是四种业务，其实是<b>同一张白名单的四种走法</b>。业务再多，状态图不变。</div>
       <div class="ans" data-s="8">我们的状态机可以记成 6954：6 个状态、9 条合法边、5 条禁止迁移、4 条业务路径。禁止的比如 succeeded 回到 running、failed 直接变 succeeded，都写在代码里，撞上返回 409。四条路径是自动放行、主管确认后继续、临时错误重试和取消。取消要看有没有 Worker 在跑：没有就直接改成 cancelled；有就只写一个取消请求，等 Worker 在安全点自己改，这样不会出现钱已经出去、账上却写着已取消。我们也没有加 cancelling 状态，cancel_requested_at 只是请求标记。</div>
@@ -642,11 +829,20 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：用户点取消的时候，run 正在给退款系统打款，你怎么处理？</div>
-      <div class="ln" data-s="1" data-via="角色一：前端 / API" data-how="负责创建、取消、恢复的请求。只写“请求标记”（比如 cancel_requested），不直接改 status。"><div class="lt"><span class="n">1</span><b>前端 / API</b>：只写请求标记，<b>不裸改状态</b>。</div></div>
-      <div class="ln" data-s="2" data-via="角色二：Worker" data-how="真正在干活的人，负责 claim、成功、失败、等待人工，以及在安全点执行取消。"><div class="lt"><span class="n">2</span><b>Worker</b>：claim、成功、失败、等人工、<b>安全点取消</b>。</div></div>
-      <div class="ln" data-s="3" data-via="角色三：用户 / 主管" data-how="确认（resume）和取消，都经过 API 转发，不直接连数据库。"><div class="lt"><span class="n">3</span><b>用户 / 主管</b>：resume 确认、cancel，都经 API 转发。</div></div>
-      <div class="ln" data-s="4" data-via="角色四：Sweeper（第 8 章）" data-how="发现 lease 过期，把 running 迁回 queued。本章只留位置，第 8 章实现。"><div class="lt"><span class="n">4</span><b>Sweeper</b>：lease 过期 → 迁回 queued。</div></div>
-      <div class="ln box" data-s="5" data-via="回到面试题：打款中途取消" data-why="钱可能正在路上。如果 API 直接改成 cancelled，账上写“已取消”，钱却退出去了。正确做法：API 只记“请求取消”并通知 Worker；Worker 在下一个安全点（比如打款调用返回之后）检查到请求，再通过 transition_run 把 running 改成 cancelled。已经发出去的写操作，靠幂等和补偿处理。"><div class="lt"><span class="n">!</span>API 只记“<b>请求取消</b>”→ Worker 在<b>安全点</b>检查到 → 走 transition_run 改成 cancelled。</div></div>
+      <div class="ln" data-s="1" data-via="角色一：前端 / API" data-how="API 只⟦写请求标记⟧，比如“有人要取消”。
+它不直接改正在跑的状态。"><div class="lt"><span class="n">1</span><b>前端 / API</b>：只写请求标记，<b>不裸改状态</b>。</div></div>
+      <div class="ln" data-s="2" data-via="角色二：Worker" data-how="⟦真正干活的人⟧，管的边最多：
+- 抢任务
+- 成功、失败、等人
+- 在安全点取消"><div class="lt"><span class="n">2</span><b>Worker</b>：claim、成功、失败、等人工、<b>安全点取消</b>。</div></div>
+      <div class="ln" data-s="3" data-via="角色三：用户 / 主管" data-how="确认和取消都⟦经过 API 转发⟧，不直接碰数据库。"><div class="lt"><span class="n">3</span><b>用户 / 主管</b>：resume 确认、cancel，都经 API 转发。</div></div>
+      <div class="ln" data-s="4" data-via="角色四：Sweeper（第 8 章）" data-how="发现租约过期，把 running 放回 queued。
+这里先留个位置，⟦第 8 章再写⟧。"><div class="lt"><span class="n">4</span><b>Sweeper</b>：lease 过期 → 迁回 queued。</div></div>
+      <div class="ln box" data-s="5" data-via="回到面试题：打款中途取消" data-why="钱可能⟦正在路上⟧。API 直接改成 cancelled，账上取消了，钱却退出去了。
+正确的做法：
+- API 只记一笔“有人要取消”
+- Worker 到了安全点，比如打款返回之后，⟦自己改成 cancelled⟧
+已经发出去的请求，靠幂等和补偿来处理。"><div class="lt"><span class="n">!</span>API 只记“<b>请求取消</b>”→ Worker 在<b>安全点</b>检查到 → 走 transition_run 改成 cancelled。</div></div>
       <div class="ana" data-s="5">BOSS 正在放大招时你点“放弃任务”，系统不会让你凭空消失，而是等这一回合结算完，再送你回城。</div>
       <div class="ans" data-s="6">能发起状态变化的有四类：API、Worker、用户或主管、Sweeper，但谁都不能直接改 status，只能提请求，统一走 transition_run。比如打款中途用户取消，API 只记一个取消请求；Worker 在安全点检查到它，再把 running 改成 cancelled，避免账上写着已取消、钱却已经退出去。</div>
     </div>
@@ -670,12 +866,31 @@ body.audience .edited{box-shadow:none}
   <div class="body">
     <div class="deriv">
       <div class="q">面试官：状态迁移的代码具体怎么写，才能保证不乱跳、还能追责？</div>
-      <div class="ln" data-s="1" data-via="先守门（拓扑图：transition_run 里的 ① ②）" data-how="签名：transition_run(db, run_id, to_status, reason, actor_type, actor_id, payload=None)，reason 和 actor 是必填参数，不是可选日志。① lock_run_for_update 锁住这一行，两个 Worker 不能同时迁移同一个 run；② ALLOWED_RUN_TRANSITIONS.get(from_status) 查白名单，不在集合里就抛 InvalidRunTransition，API 层转成 409 INVALID_RUN_TRANSITION。status 原地不动，事件和审计一行都不写：非法迁移不留痕，因为它根本没发生。"><div class="lt"><span class="n">1</span><b>锁行 + 查白名单</b>：不合法 → <b>409</b>，什么都不写。</div></div>
-      <div class="ln" data-s="2" data-via="③ apply_status_fields → agent_runs.status" data-how="以本章主线为例：worker_a 做到 refund_order，规则命中“需主管确认”。status = waiting_for_user，同时改 started_at / ended_at，并清空 lease（lease_owner、lease_expires_at = null）：把 Worker 还给系统。"><div class="lt"><span class="n">2</span><b>改状态</b>：agent_runs.status = waiting_for_user，清 lease。</div></div>
-      <div class="ln" data-s="3" data-via="④ append_run_event → run_events" data-how="追加 run.waiting_for_user，固定带 from / to / reason / actor。事件名走映射函数 event_type_for_transition 生成，不要手拼 f&quot;run.{to_status}&quot;：那样会拼出 run.succeeded，和全书事件命名不一致。前端进度和断线补发都靠它。"><div class="lt"><span class="n">3</span><b>写事件</b>：run_events 追加一条，from / to / reason / actor 一个不少。</div></div>
-      <div class="ln" data-s="4" data-via="⑤ append_audit_log → audit_logs" data-how="谁（worker_1）、因为什么（supervisor_required）、什么时候。半年后审计问“谁改的、凭什么”，直接查这张表。"><div class="lt"><span class="n">4</span><b>写审计</b>：谁 · 因为什么 · 什么时候 → 事故三“追责”的答案。</div></div>
-      <div class="ln" data-s="5" data-via="关键迁移：同一个事务里存现场（拓扑图上的虚线）" data-how="像 running → waiting_for_user 这种关键迁移，还要在同一个事务里写 checkpoints（{reason: supervisor_required, current_step: refund_order, order_id: ORD-10086}），并把 agent_steps 里 refund_order 的状态改成 waiting。课件 §7 的例子里，这一次迁移一共落到五张表。"><div class="lt"><span class="n">5</span>关键迁移再带上：<b>checkpoints</b> 存现场 + <b>agent_steps</b> 改步骤状态。</div></div>
-      <div class="ln box" data-s="6" data-via="为什么必须绑在一个事务里" data-why="BEGIN … COMMIT，任何一步失败整体回滚。否则会留下解释不清的现场：漏写事件，状态已在等人、前端却看不到；漏写 step，run 在等人、step 还在跑；漏写 checkpoint，status 显示已经退款、存档却停在退款前，恢复时可能再退一次。"><div class="lt"><span class="n">6</span>全部在<b>一个事务</b>里：要么全写，要么全不写。</div></div>
+      <div class="ln" data-s="1" data-via="先守门（拓扑图：transition_run 里的 ① ②）" data-how="改之前先过两关：
+- ⟦锁住这一行⟧：两个 Worker 不能同时改
+- ⟦查白名单⟧：不在里面，就返回 409
+不合法就⟦什么都不写⟧，因为这件事根本没发生。
+另外，reason 和 actor 是必填的，不是可有可无的日志。"><div class="lt"><span class="n">1</span><b>锁行 + 查白名单</b>：不合法 → <b>409</b>，什么都不写。</div></div>
+      <div class="ln" data-s="2" data-via="③ apply_status_fields → agent_runs.status" data-how="例子：worker_a 做到退款，规则说要主管确认。
+- 状态改成 waiting_for_user
+- 时间字段一起改
+- ⟦清空 lease，把 Worker 放走⟧"><div class="lt"><span class="n">2</span><b>改状态</b>：agent_runs.status = waiting_for_user，清 lease。</div></div>
+      <div class="ln" data-s="3" data-via="④ append_run_event → run_events" data-how="加一条事件，带上：从哪来、到哪去、为什么、谁改的。
+⟦事件名不要自己拼⟧。
+拼出来是 run.succeeded，可约定的名字是 run.completed，前端就对不上了。"><div class="lt"><span class="n">3</span><b>写事件</b>：run_events 追加一条，from / to / reason / actor 一个不少。</div></div>
+      <div class="ln" data-s="4" data-via="⑤ append_audit_log → audit_logs" data-how="审计记三样：
+- ⟦谁⟧：worker_1
+- ⟦为什么⟧：supervisor_required
+- ⟦什么时候⟧
+半年后有人问，直接查这张表。"><div class="lt"><span class="n">4</span><b>写审计</b>：谁 · 因为什么 · 什么时候 → 事故三“追责”的答案。</div></div>
+      <div class="ln" data-s="5" data-via="关键迁移：同一个事务里存现场（拓扑图上的虚线）" data-how="“去等人”这种关键变化，还要多写两样：
+- checkpoints：停在 refund_order，因为要主管确认
+- agent_steps：这一步标成 waiting
+加起来⟦五张表，在同一个事务里写完⟧。"><div class="lt"><span class="n">5</span>关键迁移再带上：<b>checkpoints</b> 存现场 + <b>agent_steps</b> 改步骤状态。</div></div>
+      <div class="ln box" data-s="6" data-via="为什么必须绑在一个事务里" data-why="⟦有一步失败，就全部撤回⟧。不然会留下说不清的现场：
+- 漏写事件：已经在等人，前端却看不到
+- 漏写 step：run 在等人，step 却还在跑
+- 漏写 checkpoint：钱退了，存档还停在退款前，⟦恢复时可能再退一次⟧"><div class="lt"><span class="n">6</span>全部在<b>一个事务</b>里：要么全写，要么全不写。</div></div>
       <div class="plain" data-s="6">状态迁移不是“改一个字段”，而是一次原子的事实登记。这条流水线的价值不在任何一节，而在于<b>没有第二条路</b>：只要还有一个地方能绕过它直接改 status，白名单、事件、审计就全部失效。</div>
       <div class="ans" data-s="7">所有状态变化只走 transition_run 这一个函数，一个事务里完成：先 SELECT FOR UPDATE 锁行，再查白名单，不合法就返回 409、什么都不写；合法就更新 agent_runs 的状态和时间字段、必要时清 lease，追加一条带 from、to、reason、actor 的事件，再写审计日志。像进入等人确认这种关键迁移，还会在同一个事务里存 checkpoint、更新步骤状态。任何一步失败整体回滚，所以状态、事件、存档和审计永远一致，半年后也能查到是谁、为什么改的。</div>
     </div>
@@ -689,11 +904,25 @@ body.audience .edited{box-shadow:none}
 <section class="slide E" id="f5" data-plan="90">
   <div class="hd"><span class="sec">Q6 · 6 / 6</span><span class="lvl b">工业级 ② · 结果正确</span><h2>状态机的五个追问</h2></div>
   <div class="body full"><div class="deriv">
-    <div class="ln" data-s="1" data-via="追问一：retry 和 rerun 有什么区别？" data-how="retry：同一个 run 内部再试一次（比如工具超时、模型 503），走 run.retry_scheduled 回到 queued，run_id 不变，attempts 加 1。rerun：一个已经 failed（比如 Worker 崩了、超时）的 run 想整个重跑，要新建一个 run，而不是把旧 run 改回 queued——因为终态没有出边。新 run 带上 parent_run_id 指向旧 run，就能查到以前做过哪些步骤，把已经完成的步骤跳过。"><div class="lt"><span class="n">1</span><b>retry</b> 是同一个 run 内部再试；<b>rerun</b> 是新建一个 run，不把失败的 run 改回 queued；新 run 带 <b>parent_run_id</b>，跳过已完成的步骤。</div></div>
-    <div class="ln" data-s="2" data-via="追问二：非法迁移为什么返回 409，不是 400，也不静默忽略？" data-how="400 表示请求本身格式不对；这里请求格式没问题，是和资源当前状态冲突，所以是 409 Conflict。静默忽略会把 bug 藏起来，调用方以为成功了。"><div class="lt"><span class="n">2</span><b>409</b> = 和当前状态冲突；400 是格式错；<b>静默忽略会藏 bug</b>。</div></div>
-    <div class="ln" data-s="3" data-via="追问三：waiting_for_user 是终态吗？" data-how="不是。它还有出边：用户确认后 resume 回 queued，或者被取消。它只是“暂停等人”。"><div class="lt"><span class="n">3</span>waiting_for_user <b>不是终态</b>，只是暂停等人，还能 resume 或取消。</div></div>
-    <div class="ln" data-s="4" data-via="追问四：迁移时既写 run_events 又写 audit_logs，是不是重复？" data-how="不重复，读者不同。run_events 给前端看进度、断线补发、回放：发生了什么。audit_logs 给审计和排查：谁、因为什么、什么时候。"><div class="lt"><span class="n">4</span>不重复：<b>events 回答“发生了什么”</b>（给前端），<b>audit 回答“谁、为什么”</b>（给审计）。</div></div>
-    <div class="ln" data-s="5" data-via="追问五：为什么不能在各处写 if-else 判断？" data-how="规则散落在各处，改一处漏一处；并发时两个地方同时判断都通过；也没有统一的地方留痕。收进一个函数、一张白名单，规则只有一份。"><div class="lt"><span class="n">5</span>零散 if-else：<b>改一处漏一处、并发会撞、没人留痕</b>。规则只能有一份。</div></div>
+    <div class="ln" data-s="1" data-via="追问一：retry 和 rerun 有什么区别？" data-how="- ⟦retry：同一个 run 再试⟧。工具超时、503 时用，run_id 不变，attempts 加 1
+- ⟦rerun：新开一个 run⟧。旧的已经 failed，想整个重跑时用
+为什么不把旧的改回 queued？因为⟦结束了就不能再动⟧。
+新 run 带上 parent_run_id，就能跳过以前做完的步骤。"><div class="lt"><span class="n">1</span><b>retry</b> 是同一个 run 内部再试；<b>rerun</b> 是新建一个 run，不把失败的 run 改回 queued；新 run 带 <b>parent_run_id</b>，跳过已完成的步骤。</div></div>
+    <div class="ln" data-s="2" data-via="追问二：非法迁移为什么返回 409，不是 400，也不静默忽略？" data-how="- 400 是说请求⟦写错了⟧
+- 409 是说请求没错，但和⟦现在的状态冲突⟧
+不声不响地忽略更糟：对方会以为成功了。"><div class="lt"><span class="n">2</span><b>409</b> = 和当前状态冲突；400 是格式错；<b>静默忽略会藏 bug</b>。</div></div>
+    <div class="ln" data-s="3" data-via="追问三：waiting_for_user 是终态吗？" data-how="⟦不是⟧。它后面还有路：
+- 用户确认，回到 queued
+- 或者被取消
+它只是停下来等人。"><div class="lt"><span class="n">3</span>waiting_for_user <b>不是终态</b>，只是暂停等人，还能 resume 或取消。</div></div>
+    <div class="ln" data-s="4" data-via="追问四：迁移时既写 run_events 又写 audit_logs，是不是重复？" data-how="不重复，⟦看的人不一样⟧：
+- run_events 给前端：发生了什么
+- audit_logs 给审计：谁、为什么、什么时候"><div class="lt"><span class="n">4</span>不重复：<b>events 回答“发生了什么”</b>（给前端），<b>audit 回答“谁、为什么”</b>（给审计）。</div></div>
+    <div class="ln" data-s="5" data-via="追问五：为什么不能在各处写 if-else 判断？" data-how="规则散在各处，有三个麻烦：
+- 改一处，漏一处
+- 两边同时判断，都以为自己能改
+- 没有统一的地方留记录
+收进一个函数，⟦规则只有一份⟧。"><div class="lt"><span class="n">5</span>零散 if-else：<b>改一处漏一处、并发会撞、没人留痕</b>。规则只能有一份。</div></div>
     <div class="ans" data-s="6">状态机的核心是：六个状态、一张白名单、一个入口、一个事务。所有状态变化都走 transition_run，先锁行、再查白名单，合法就同时更新状态、写事件、写审计，不合法就返回 409、状态不动。终态没有出边，所以旧任务复活不了；取消由 Worker 在安全点执行；任何一次变化都能查到是谁、为什么。</div>
     <div class="ana" data-s="6">DNF 的角色状态也是这样：在线、副本中、交易中、离线……只能按规则切换。副本里不能直接开交易，想改状态必须走系统，每次切换服务器都有日志。</div>
   </div></div>
@@ -703,10 +932,32 @@ body.audience .edited{box-shadow:none}
 <section class="slide E" id="f6" data-plan="90">
   <div class="hd"><span class="sec">Q6 · 课堂追问 1 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>四个基础概念：白名单、transition_run、claim、谁能 retry</h2></div>
   <div class="body full"><div class="deriv">
-    <div class="ln" data-s="1" data-via="追问六：什么是白名单？" data-how="白名单就是代码里的 ALLOWED_RUN_TRANSITIONS：一个字典，键是当前状态，值是它能去的状态集合。queued 能去 running、cancelled；running 能去 succeeded、failed、waiting_for_user、queued、cancelled；waiting_for_user 能去 queued、cancelled；三个终态对应空集合，一共 9 条合法边。改状态时先查表，查不到就抛 InvalidRunTransition，API 返回 409。为什么用白名单不用黑名单？黑名单要列出所有不准的走法，新加一个状态时很容易漏；白名单默认全部禁止，漏写只会多拦一次，不会放过一个 bug。"><div class="lt"><span class="n">6</span><b>白名单</b> = ALLOWED_RUN_TRANSITIONS，一张“每个状态能去哪”的表，共 <b>9 条合法边</b>；三个终态后面是空的。查不到就是非法迁移，返回 409。规则是<b>没写上的都不准</b>。</div></div>
-    <div class="ln" data-s="2" data-via="追问七：transition_run 是什么？" data-how="transition_run(db, run_id, to_status, reason, actor_type, actor_id) 是唯一能改 run 状态的函数。API 取消、Worker 完成、主管确认、Sweeper 回收，全都调用它。它在一个事务里做五件事：SELECT FOR UPDATE 锁住这一行；查白名单，不合法返回 409、什么都不写；apply_status_fields 改状态和时间字段；append_run_event 追加事件；append_audit_log 写审计。关键迁移（比如进入等人确认）还在同一个事务里存 checkpoint、改 agent_steps。任何一步失败整体回滚，状态、事件、审计永远一致。"><div class="lt"><span class="n">7</span><b>transition_run</b> 是唯一能改 run 状态的函数：API、Worker、主管、Sweeper 都只能调它。一个事务里：<b>锁行 → 查白名单 → 改状态 + 写事件 + 写审计</b>，关键迁移再存 checkpoint。</div></div>
-    <div class="ln" data-s="3" data-via="追问八：claim 是什么？" data-how="claim 是 Worker 从队列拿到 run_id 以后去“认领”这个 run。它是一条带条件的 UPDATE：UPDATE agent_runs SET status = running, lease_owner = 我, lease_expires_at = now + 租约时长 WHERE id = run_id AND status = queued AND next_attempt_at ≤ now()。返回 1 行说明抢到了，开始执行；返回 0 行说明别人已经抢走，或者还没到重试时间，直接放手。数据库保证同一行只有一个 UPDATE 能成功，所以两个 Worker 不会同时执行同一个 run。这一步就是状态图里的 queued → running，事件名 run.started。"><div class="lt"><span class="n">8</span><b>claim</b> = Worker 认领任务：一条带条件的 UPDATE，把 queued 改成 running，并写上 <b>lease</b>（谁在做、何时过期）。<b>返回 1 行 = 抢到</b>，返回 0 行 = 别人抢走了，直接放手。对应 run.started 那条边。</div></div>
-    <div class="ln" data-s="4" data-via="追问九：retry 时是什么状态回到 queued？" data-how="只有 running 能 retry。工具超时、模型 503 这类临时错误都发生在 Worker 执行的时候，所以走 running → queued，事件名 run.retry_scheduled，同时 attempts 加 1、写 next_attempt_at。Worker 崩了、租约过期时，Sweeper 也走这条边。waiting_for_user → queued 是 resume（run.resumed），因为它不是出错，而是等到了人。queued 本来就在排队，没有“再试”可言；终态没有出边，所以都不能 retry。"><div class="lt"><span class="n">9</span><b>只有 running 能 retry</b>：临时错误发生在执行中，走 running → queued（run.retry_scheduled）；Sweeper 回收也走这条边。waiting_for_user → queued 是 <b>resume</b>，不算 retry；queued 和终态都不能 retry。</div></div>
+    <div class="ln" data-s="1" data-via="追问六：什么是白名单？" data-how="就是代码里的一个字典：⟦现在在哪 → 能去哪⟧。
+- queued：能去 2 个地方
+- running：能去 5 个
+- waiting_for_user：能去 2 个
+- 三个终态：哪也不能去
+为什么不列黑名单？新加状态时容易漏。
+白名单⟦默认全禁⟧，漏写最多是多拦一次，不会放过 bug。"><div class="lt"><span class="n">6</span><b>白名单</b> = ALLOWED_RUN_TRANSITIONS，一张“每个状态能去哪”的表，共 <b>9 条合法边</b>；三个终态后面是空的。查不到就是非法迁移，返回 409。规则是<b>没写上的都不准</b>。</div></div>
+    <div class="ln" data-s="2" data-via="追问七：transition_run 是什么？" data-how="⟦谁想改状态，都得找它⟧：API、Worker、主管、Sweeper。
+一个事务里按顺序做：
+- 锁行
+- 查白名单，不合法就 409
+- 改状态和时间
+- 写事件、写审计
+- 关键变化再存档
+⟦有一步失败，全部撤回⟧。"><div class="lt"><span class="n">7</span><b>transition_run</b> 是唯一能改 run 状态的函数：API、Worker、主管、Sweeper 都只能调它。一个事务里：<b>锁行 → 查白名单 → 改状态 + 写事件 + 写审计</b>，关键迁移再存 checkpoint。</div></div>
+    <div class="ln" data-s="3" data-via="追问八：claim 是什么？" data-how="Worker 从队列只拿到一个 run_id，还要去库里⟦认领⟧。
+两个条件都满足才改得动：
+- 状态还是 queued
+- 到了该试的时间
+结果看返回几行：⟦1 行是抢到，0 行就放手⟧。
+数据库保证只有一个人能赢。"><div class="lt"><span class="n">8</span><b>claim</b> = Worker 认领任务：一条带条件的 UPDATE，把 queued 改成 running，并写上 <b>lease</b>（谁在做、何时过期）。<b>返回 1 行 = 抢到</b>，返回 0 行 = 别人抢走了，直接放手。对应 run.started 那条边。</div></div>
+    <div class="ln" data-s="4" data-via="追问九：retry 时是什么状态回到 queued？" data-how="临时错误都发生在⟦执行的时候⟧，所以只有 running 能 retry。
+其他状态为什么不行：
+- waiting_for_user 回到 queued 叫 ⟦resume⟧，是等到人了，不是出错
+- queued 还没开始，谈不上“再”
+- 终态没有出路"><div class="lt"><span class="n">9</span><b>只有 running 能 retry</b>：临时错误发生在执行中，走 running → queued（run.retry_scheduled）；Sweeper 回收也走这条边。waiting_for_user → queued 是 <b>resume</b>，不算 retry；queued 和终态都不能 retry。</div></div>
     <div class="ans" data-s="5">状态规则写在一张白名单里，9 条合法边，没写上的都不准；所有改状态的动作都走 transition_run，一个事务里锁行、查表、改状态、写事件和审计。Worker 用带条件的 UPDATE 来 claim，返回 1 行才算抢到。只有 running 会因为临时错误 retry 回 queued，等人回来是 resume，终态不能复活。</div>
     <div class="ana" data-s="5">DNF 里：白名单是“哪些操作允许”的规则表；transition_run 是唯一的 NPC 柜台；claim 是抢副本门票，只有一个人能拿到；retry 是团灭后在同一个副本原地复活，而已经结算的副本不能再复活。</div>
   </div></div>
@@ -715,10 +966,30 @@ body.audience .edited{box-shadow:none}
 <section class="slide E" id="f7" data-plan="90">
   <div class="hd"><span class="sec">Q6 · 课堂追问 2 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>重试的四个细节：rerun、取消、哪些错能重试、退避</h2></div>
   <div class="body full"><div class="deriv">
-    <div class="ln" data-s="1" data-via="追问十：retry 和 rerun 怎么判断？为什么不加回退边？" data-how="判断只问一句：这个 run 进过终态了吗？没进过，是 retry：同一个 run_id，queued → running → queued → running → succeeded，attempts 加 1，started_at 不覆盖，退款的幂等键不变，重试也不会退第二次。进过了，是 rerun：旧 run_123 保持 failed 不动，新建 run_456 从 queued 开始，带 parent_run_id = run_123 和 rerun_reason（比如 user_fixed_input），通过 parent 查到以前做过哪些步骤，做完的跳过。不要为了重跑新加 failed → queued、succeeded → queued、cancelled → queued 这三条边：那是把已经封存的历史改掉，事件流会变成“完成 → 又开始 → 又完成”，谁都说不清这次到底怎么回事。"><div class="lt"><span class="n">10</span>判断只问一句：<b>进过终态了吗？</b>没进过是 retry（同一个 run_id，attempts + 1）；进过了是 rerun（新 run 带 parent_run_id）。<b>不加 failed / succeeded / cancelled → queued</b> 三条回退边，否则历史被改写。</div></div>
-    <div class="ln" data-s="2" data-via="追问十一：running 时用户点取消，API 该怎么做？" data-how="模型调用在模型服务那边跑，工具调用在工具那边跑，API 没法伸手打断正在执行的工具，比如打款请求已经发出去了，API 拦不住。所以 API 只做一件事：写 cancel_requested_at，并追加一条 run.cancel_requested 事件。真正把 running 改成 cancelled 的是 Worker，而且只在它自己掌控的安全点检查：开始调模型之前、模型返回之后、开始调工具之前、工具返回之后。不新增 cancelling 状态。如果 run 还在 queued 或 waiting_for_user，没有 Worker 在跑，API 可以直接改成 cancelled。"><div class="lt"><span class="n">11</span>API <b>只记下取消请求</b>（cancel_requested_at + run.cancel_requested）；Worker 在 <b>安全点</b> 检查到才改成 cancelled：调模型前后、调工具前后。不新增 cancelling 状态。</div></div>
-    <div class="ln" data-s="3" data-via="追问十二：工具超时、模型 503 是什么？为什么能 retry？" data-how="工具超时：Worker 调退款、查订单这类外部工具，超过时限没拿到结果。注意超时不等于失败，而是结果未知：请求可能没到，也可能对方已经执行完、只是回复丢了。模型 503：HTTP Service Unavailable，模型服务过载、限流或维护，请求本身没问题。判断能不能 retry 只看一点：等一会儿再试，结果会不会变？临时错误（超时、503、429 限流、网络抖动、Redis 短暂不可用）会变，可以 retry；永久错误（400 参数错、401/403 权限、业务规则拒绝）重试一百次也一样，直接 failed；缺输入要等用户补，走 waiting_for_user。因为超时结果未知，retry 必须带同一个幂等键，防止副作用执行两次。"><div class="lt"><span class="n">12</span>都是 <b>临时错误</b>：请求本身没错，是外部服务一时没响应，等一会儿大概率成功。判断标准：<b>等一会儿再试，结果会变吗？</b>400、权限、业务拒绝不会变，直接 failed。超时 = <b>结果未知</b>，重试必须带同一个幂等键。</div></div>
-    <div class="ln" data-s="4" data-via="追问十三：next_attempt_at = now + backoff 是什么意思？" data-how="next_attempt_at 是 agent_runs 上的字段：这个 run 最早什么时候能再被执行。now 是出错那一刻，backoff 是退避时间。为什么不立刻重试？503 说明服务正忙，立刻重发还是忙，而且所有 Worker 一起重发，会把刚恢复的服务又冲垮。backoff 一般用指数退避：第 1 次失败等 2 秒，第 2 次 4 秒，第 3 次 8 秒，再加一点随机抖动（jitter），免得大家同一秒一起重试。claim 时加条件 next_attempt_at ≤ now()，时间没到 Worker 就看不到这个 run。attempts 达到上限就不再退避，直接进 failed。"><div class="lt"><span class="n">13</span><b>下次什么时候再试 = 现在 + 等多久</b>。backoff 用 <b>指数退避 + 随机抖动</b>（2s、4s、8s…）；claim 时只取 next_attempt_at ≤ now() 的 run；attempts 用完就进 failed。</div></div>
+    <div class="ln" data-s="1" data-via="追问十：retry 和 rerun 怎么判断？为什么不加回退边？" data-how="只问一句：⟦进过终态了吗？⟧
+- 没有 → ⟦retry⟧：run_id 不变，幂等键不变，不会多退一次
+- 有 → ⟦rerun⟧：旧的不动，新建 run_456，用 parent_run_id 连上
+别为了重跑，让 failed 回到 queued。
+那样历史就变成“完成了，又开始，又完成”，⟦谁也说不清⟧。"><div class="lt"><span class="n">10</span>判断只问一句：<b>进过终态了吗？</b>没进过是 retry（同一个 run_id，attempts + 1）；进过了是 rerun（新 run 带 parent_run_id）。<b>不加 failed / succeeded / cancelled → queued</b> 三条回退边，否则历史被改写。</div></div>
+    <div class="ln" data-s="2" data-via="追问十一：running 时用户点取消，API 该怎么做？" data-how="API ⟦伸不进手⟧：打款请求已经发出去，它停不下来。
+所以它只留个标记 cancel_requested_at，再写一条事件。
+真正停下的是 Worker，在这几个时候看一眼：
+- 调模型⟦前后⟧
+- 调工具⟦前后⟧
+如果根本没有 Worker 在跑，API 就直接改成 cancelled。"><div class="lt"><span class="n">11</span>API <b>只记下取消请求</b>（cancel_requested_at + run.cancel_requested）；Worker 在 <b>安全点</b> 检查到才改成 cancelled：调模型前后、调工具前后。不新增 cancelling 状态。</div></div>
+    <div class="ln" data-s="3" data-via="追问十二：工具超时、模型 503 是什么？为什么能 retry？" data-how="- ⟦工具超时⟧：等太久没回音。它不等于失败，是⟦不知道结果⟧
+- ⟦503⟧：对方太忙，请求本身没错
+能不能重试，只问一句：⟦等会儿再试，结果会变吗？⟧
+- 会变：超时、503、429、网络抖动 → 重试
+- 不会变：参数错、没权限、规则不允许 → 直接 failed
+超时后重试，一定带⟦同一个幂等键⟧。"><div class="lt"><span class="n">12</span>都是 <b>临时错误</b>：请求本身没错，是外部服务一时没响应，等一会儿大概率成功。判断标准：<b>等一会儿再试，结果会变吗？</b>400、权限、业务拒绝不会变，直接 failed。超时 = <b>结果未知</b>，重试必须带同一个幂等键。</div></div>
+    <div class="ln" data-s="4" data-via="追问十三：next_attempt_at = now + backoff 是什么意思？" data-how="为什么不马上重试？对方正忙，⟦大家一起冲，会把它再压垮⟧。
+所以越等越久：
+- 第 1 次：2 秒
+- 第 2 次：4 秒
+- 第 3 次：8 秒
+再加一点⟦随机⟧，别都挤在同一秒。
+时间没到，Worker 看不到它；次数用完，变成 failed。"><div class="lt"><span class="n">13</span><b>下次什么时候再试 = 现在 + 等多久</b>。backoff 用 <b>指数退避 + 随机抖动</b>（2s、4s、8s…）；claim 时只取 next_attempt_at ≤ now() 的 run；attempts 用完就进 failed。</div></div>
     <div class="ans" data-s="5">retry 只发生在 run 进终态之前：同一个 run_id，attempts 加 1，写 next_attempt_at = now + 指数退避加抖动，Worker 到时间才能 claim；只对临时错误重试，超时结果未知，所以带同一个幂等键；永久错误直接 failed。进过终态就 rerun：新建 run，用 parent_run_id 关联旧 run，不加回退边。running 时取消由 API 记请求、Worker 在安全点执行。</div>
     <div class="ana" data-s="5">DNF 里：频道已满（503）就过一会儿再进，等的时间越来越长，这就是退避；拍卖行点了购买卡住转圈（超时），再点一次系统必须认出是同一笔，不然金币扣两次；装备等级不够（永久错误），点多少次都穿不上；副本已经结算了，想再打只能重新进一次图（rerun）。</div>
   </div></div>
@@ -729,12 +1000,30 @@ body.audience .edited{box-shadow:none}
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：先别讲 Harness。一个最基本的 Agent loop 长什么样？</div>
-<div class="ln" data-s="1" data-via="第一步：组装 context" data-how="Agent loop 的第一层一定是 system prompt，接着是 user input。这两块组装成 message，也就是 context。后面每一轮的 tool result 也会拼进同一份 context。"><div class="lt"><span class="n">1</span>先把 <b>system prompt + user input</b> 组装成 message，这就是 <b>context</b>。</div></div>
-<div class="ln" data-s="2" data-via="第二步：交给模型，判断要不要调工具" data-how="把 context 放进 model，model 有一个输出。接着判断：这个输出里有没有 tool_use，也就是模型要不要调用工具。"><div class="lt"><span class="n">2</span>context 交给 <b>Model</b>，看输出里 <b>有没有 tool</b>。</div></div>
-<div class="ln" data-s="3" data-via="第三步：有 tool → 执行 → 结果拼回去" data-how="如果模型说要调某个工具，就去执行这个工具。执行完会有一个返回值，叫 tool result，把它组装回上下文 message 里。"><div class="lt"><span class="n">3</span><b>有 tool</b>：执行工具，拿到 <b>tool result</b>，拼回 context。</div></div>
-<div class="ln" data-s="4" data-via="第四步：再问模型，直到没有 tool" data-how="把更新后的 context 再给 model。如果这次判定下来还有 tool，就继续执行、拼回、再问，循环往复；如果没有 tool 了，就输出 final text。这一圈就是 tool loop，也就是 agent loop。"><div class="lt"><span class="n">4</span>再交给 Model：还有 tool 就继续转；<b>没有 tool 就输出 final text</b>。这一圈就是 <b>tool loop</b>。</div></div>
-<div class="ln box" data-s="5" data-via="workflow 和 loop 的区别" data-how="以前的 workflow 架构以组件为核心，由流程图驱动，步骤事先画好。loop 的灵魂是 context：所有东西都由这份 context 控制，context 决定调用什么工具、生成什么内容。所以步数事先不知道，由模型每一轮决定。课上把它总结成三层架构：context 是灵魂；tool 是组件，不同的工具可插拔；环境是驱动，因为工具本质上是在改变环境：写代码改的是本地文件，退款改的是现实世界里的账户，loop 再根据环境的变化决定下一步。"><div class="lt"><span class="n">5</span><b>workflow</b> 由画好的流程驱动；<b>loop 由 context 驱动</b>：context 决定调什么工具、生成什么。三层：<b>context 是灵魂</b>，<b>tool 是可插拔组件</b>，<b>环境是驱动</b>。</div></div>
-<div class="ln bad" data-s="6" data-via="为什么还需要 Harness" data-how="CH1 到 CH4 解决的是任务别丢：把任务正确地交到一个 Worker 手里，去执行这个 agent loop。但 loop 本身是很长的链路，任何一个环节都可能出事：交给 model 之前系统崩了；model 被限流；tool 执行时崩了、没返回正确结果、没有权限；生成最终结果、往前端推送时崩了。所以今天的两个主题是：第一，让整个流程在任何情况下都运转正确，并且实时看到执行情况（CH5 到 CH8）；第二，健康地在真实世界运营。"><div class="lt"><span class="n">6</span>长链路里<b>任何一个箭头都可能崩</b>：模型限流、工具崩了或没权限、推前端时断了。Harness 要让它在任何情况下都<b>跑得对、看得见</b>。</div></div>
+<div class="ln" data-s="1" data-via="第一步：组装 context" data-how="context 从两块开始：
+- system prompt
+- user input
+后面每一轮的 tool result，⟦也都加到这同一份里⟧。"><div class="lt"><span class="n">1</span>先把 <b>system prompt + user input</b> 组装成 message，这就是 <b>context</b>。</div></div>
+<div class="ln" data-s="2" data-via="第二步：交给模型，判断要不要调工具" data-how="模型给出一个输出。
+只看一件事：⟦里面有没有 tool_use⟧，也就是要不要调工具。"><div class="lt"><span class="n">2</span>context 交给 <b>Model</b>，看输出里 <b>有没有 tool</b>。</div></div>
+<div class="ln" data-s="3" data-via="第三步：有 tool → 执行 → 结果拼回去" data-how="工具跑完有一个返回值，叫 ⟦tool result⟧。
+把它加回 context，模型下一轮就看得到。"><div class="lt"><span class="n">3</span><b>有 tool</b>：执行工具，拿到 <b>tool result</b>，拼回 context。</div></div>
+<div class="ln" data-s="4" data-via="第四步：再问模型，直到没有 tool" data-how="- 还有 tool：执行，加回去，⟦再问一次⟧
+- 没有 tool：输出 ⟦final text⟧，结束
+这一圈圈转下来，就是 agent loop。"><div class="lt"><span class="n">4</span>再交给 Model：还有 tool 就继续转；<b>没有 tool 就输出 final text</b>。这一圈就是 <b>tool loop</b>。</div></div>
+<div class="ln box" data-s="5" data-via="workflow 和 loop 的区别" data-how="- workflow：步骤⟦事先画好⟧
+- loop：每一轮由模型看着 context ⟦现决定⟧，所以步数事先不知道
+课上总结成三层：
+- context 是⟦灵魂⟧
+- tool 是⟦组件⟧，可以换
+- 环境是⟦驱动⟧：写代码改了文件，退款动了账户，loop 再看着变化走下一步"><div class="lt"><span class="n">5</span><b>workflow</b> 由画好的流程驱动；<b>loop 由 context 驱动</b>：context 决定调什么工具、生成什么。三层：<b>context 是灵魂</b>，<b>tool 是可插拔组件</b>，<b>环境是驱动</b>。</div></div>
+<div class="ln bad" data-s="6" data-via="为什么还需要 Harness" data-how="前四章只保证任务⟦交到 Worker 手里⟧。
+可这条链路很长，处处能出事：
+- 还没问模型，系统崩了
+- 模型被限流
+- 工具崩了，或者没权限
+- 推给前端时断了
+接下来就解决两件事：⟦任何情况都跑对、看得见⟧；能长期健康运行。"><div class="lt"><span class="n">6</span>长链路里<b>任何一个箭头都可能崩</b>：模型限流、工具崩了或没权限、推前端时断了。Harness 要让它在任何情况下都<b>跑得对、看得见</b>。</div></div>
 <div class="ans" data-s="7">最基本的 Agent loop 是这样转的：system prompt 加 user input 组装成 context，交给模型；模型输出里有 tool_use 就执行工具，把 tool result 拼回 context 再问模型，循环往复，直到没有工具调用，输出 final text。它和 workflow 的区别是由 context 驱动，步数由模型决定。但这条链路很长，每个箭头都可能崩，所以生产里要靠 Harness 保证每一步跑得对、看得见。</div>
 <div class="ana" data-s="7">DNF 里：context 是你的背包和任务日志；每一轮你看一眼背包，决定是开宝箱（调工具）还是去交任务（final text）。开完宝箱，东西放回背包，再看下一步。问题是路上随时会掉线，所以得有人帮你一路存档。</div>
 </div>
@@ -747,16 +1036,51 @@ body.audience .edited{box-shadow:none}
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：loop 跑到一半进程崩了，前面四轮模型调用、查过的订单怎么办？</div>
-<div class="ln" data-s="1" data-via="先看 context 是怎么长出来的" data-how="context 本质上就是一个不断 append 的消息列表。以 Anthropic 的 API 为例：用户说要退款；assistant 返回两块，一块 text 表明推理，一块 tool_use；工具执行完返回结果，它的 role 是 user（user 和 assistant 一定是交替出现的），但 type 是 tool_result。然后继续 append：get_order → get_shipment → refund_order → 最后回复“已经给您退完了”。这就是 context 完整的一个生命周期。"><div class="lt"><span class="n">1</span>context 就是一个<b>不断 append 的消息列表</b>：assistant 的 text + tool_use，工具结果以 user 角色、type = <b>tool_result</b> 追加回去。</div></div>
-<div class="ln bad" data-s="2" data-via="问题：它在内存里" data-how="上下文一定是放在内存里的。网络断了、进程崩了，内存就没了：已经调过的 4 轮模型、已经查过的订单，全都随之消失。"><div class="lt"><span class="n">2</span>context 在<b>内存</b>里：网络一断、进程一崩，4 轮模型、查过的订单<b>全没了</b>。</div></div>
-<div class="ln" data-s="3" data-via="所以引入 checkpoint" data-how="一句话：context 是当前的工作记忆。决策看它，工具看它，结果看它，恢复也要重建它。任何情况的恢复，本质上就是恢复 context。但它在内存里，所以必须用数据库把它重新拼出来，这就是 checkpoint。"><div class="lt"><span class="n">3</span><b>checkpoint = context 的存档</b>：决策看它、工具看它、结果看它，<b>恢复也要重建它</b>。</div></div>
-<div class="ln" data-s="4" data-via="存什么" data-how="存的是这一刻上下文 context 的内容：每一轮给模型的输入、模型的输出、给工具的输入、工具的输出，再加上结构化的 metadata，比如 run_id、order_id。这些信息组成了这一个安全点的 checkpoint。"><div class="lt"><span class="n">4</span>存<b>每一轮的输入和输出</b>：模型输入 / 输出、工具输入 / 输出，加上结构化 metadata（run_id、order_id）。</div></div>
-<div class="ln" data-s="5" data-via="存在哪：模型和工具的每个输入输出点" data-how="在 loop 图上数一下：① 第一次给模型之前；② 模型输出之后；③ 工具执行之前；④ 工具执行之后；⑤ 再给模型之前。说白了，loop 就是不断地调模型、调工具，所以 checkpoint 的点一定在模型和工具的输入输出点上。"><div class="lt"><span class="n">5</span>存在<b>模型和工具的每个输入输出点</b>：给模型前、模型输出后、工具执行前、工具执行后、再给模型前，共 5 个点。</div></div>
-<div class="ln box" data-s="6" data-via="崩了怎么续" data-how="比如第一轮调模型、第二轮调工具、第三轮再调模型，Worker A 在 checkpoint 4 和 5 之间崩了。因为前面几个点都已经存好，Worker B 读档时不会从头执行，而是直接读出 checkpoint 4 的状态，重建这段 context，再交给模型。"><div class="lt"><span class="n">6</span>Worker A 崩在 4～5 之间 → <b>Worker B 读 checkpoint 4</b>，重建 context 再交给模型，<b>不从头跑</b>。</div></div>
-<div class="ln" data-s="7" data-via="读档重跑，和没崩过等价吗？" data-how="物理世界里，Worker A 确实已经做过一步。但理论上，模型每次调用就是看你给它的 message：假设温度为 0、没有随机性，同样的输入就得到同样的输出。checkpoint 恢复的正是 context 的内容，所以 Worker B 读档后直接把这份 context 交给模型，效果等价。如果是崩在工具执行之前，就把当前信息直接交给工具。注意：真实模型有随机性，所以已经拿到的模型输出也要存下来，恢复时直接用存好的结果，不重新问。"><div class="lt"><span class="n">7</span><b>为什么等价</b>：模型只看你给它的 message。恢复的是<b>同一份 context</b>，再交给模型，就等于没崩过。</div></div>
-<div class="ln" data-s="8" data-via="这么频繁地写库，会不会很慢？" data-how="课上的回答：写库是异步的，执行完把结果往库里写一下就继续，不影响速度。补充一点工程上的分寸：普通的过程日志和事件可以异步、批量写；但退款这类有副作用的工具，调用前后的那一步必须先确认落盘再往下走，否则崩在“已经退了、还没记下来”的缝里，恢复时就会再退一次。这也是前面“落盘之后才敢往下走一步”的意思。"><div class="lt"><span class="n">8</span><b>频繁写库慢不慢</b>：过程记录可以<b>异步</b>写，不拖速度；但<b>有副作用的步骤要先落盘再往下走</b>。</div></div>
-<div class="ln" data-s="9" data-via="具体写哪四样？" data-how="① step：一轮 model call 加 tool call 就是一个 step。② model_call：这一轮模型的输入和输出。③ tool_call：这一轮工具的输入和输出。④ event：当前正在做什么，比如任务开始了、Worker 拿到任务开始执行、开始调模型、开始调工具，不管它的输入输出，就是那么一行。event 会发给前端，前端就知道当前处于什么状态。所以每一个 checkpoint 点存的是：当前的 step、当前 model_call 的内容、当前 tool_call 的内容、当前的 run_event，以及目前所有的 context。一个完整的 agent step 包含 1 次 model call、1 次 tool call 和 6 条 event：step.started、model.started、model.completed、tool.started、tool.completed、step.completed。"><div class="lt"><span class="n">9</span>写四样：<b>step</b>（一轮）、<b>model_call</b>（模型输入输出）、<b>tool_call</b>（工具输入输出）、<b>event</b>（正在做什么，推给前端）。</div></div>
-<div class="ln" data-s="10" data-via="追问：安全点检查和 checkpoint 有什么区别？" data-how="两者常常挨在一起：安全点就是 Worker 自己掌控的那几个时间点，正好也是存档的好时机。典型的一圈是先存档，再做安全点检查，没问题就调模型。所以图上存档点和安全点检查经常重合，但干的是两件事：一个决定要不要停，一个决定崩了从哪接着跑。"><div class="lt"><span class="n">10</span><b>安全点检查是“读”，checkpoint 是“写”</b>：一个决定要不要停，一个决定崩了从哪接着跑。</div>
+<div class="ln" data-s="1" data-via="先看 context 是怎么长出来的" data-how="一次退款，消息是这样一条条加上去的：
+- user：我要退款
+- assistant：一段文字 + 一个 tool_use
+- user：⟦tool_result⟧，工具的结果
+- ……一直加到“已经退好了”
+工具结果的 role 也是 user，因为 ⟦user 和 assistant 要轮着来⟧。"><div class="lt"><span class="n">1</span>context 就是一个<b>不断 append 的消息列表</b>：assistant 的 text + tool_use，工具结果以 user 角色、type = <b>tool_result</b> 追加回去。</div></div>
+<div class="ln bad" data-s="2" data-via="问题：它在内存里" data-how="内存一没，前面的功夫全白费：
+- 问过的 ⟦4 轮模型⟧
+- 查过的⟦订单和物流⟧"><div class="lt"><span class="n">2</span>context 在<b>内存</b>里：网络一断、进程一崩，4 轮模型、查过的订单<b>全没了</b>。</div></div>
+<div class="ln" data-s="3" data-via="所以引入 checkpoint" data-how="context 就是 loop 的⟦工作记忆⟧。
+所谓恢复，就是⟦把 context 找回来⟧。
+内存靠不住，所以要存进数据库。这就是 checkpoint。"><div class="lt"><span class="n">3</span><b>checkpoint = context 的存档</b>：决策看它、工具看它、结果看它，<b>恢复也要重建它</b>。</div></div>
+<div class="ln" data-s="4" data-via="存什么" data-how="存两类东西：
+- ⟦对话内容⟧：模型的输入输出、工具的输入输出
+- ⟦编号信息⟧：run_id、order_id"><div class="lt"><span class="n">4</span>存<b>每一轮的输入和输出</b>：模型输入 / 输出、工具输入 / 输出，加上结构化 metadata（run_id、order_id）。</div></div>
+<div class="ln" data-s="5" data-via="存在哪：模型和工具的每个输入输出点" data-how="在图上数一数：
+- ① 第一次问模型⟦前⟧
+- ② 模型回答⟦后⟧
+- ③ 工具执行⟦前⟧
+- ④ 工具执行⟦后⟧
+- ⑤ 再问模型⟦前⟧
+记法：⟦模型和工具的一进一出，都存⟧。"><div class="lt"><span class="n">5</span>存在<b>模型和工具的每个输入输出点</b>：给模型前、模型输出后、工具执行前、工具执行后、再给模型前，共 5 个点。</div></div>
+<div class="ln box" data-s="6" data-via="崩了怎么续" data-how="Worker A 崩在第 4 和第 5 个存档之间。
+Worker B ⟦不从头来⟧：
+- 读出第 4 个存档
+- 还原 context
+- 直接去问模型"><div class="lt"><span class="n">6</span>Worker A 崩在 4～5 之间 → <b>Worker B 读 checkpoint 4</b>，重建 context 再交给模型，<b>不从头跑</b>。</div></div>
+<div class="ln" data-s="7" data-via="读档重跑，和没崩过等价吗？" data-how="模型没有记忆，⟦只看你这次给它什么⟧。
+给它同一份 context，就等于没崩过。
+有个前提：真实的模型有随机性，再问一次答案可能不同。
+所以⟦问到的答案也要存⟧，恢复时直接用，不重新问。"><div class="lt"><span class="n">7</span><b>为什么等价</b>：模型只看你给它的 message。恢复的是<b>同一份 context</b>，再交给模型，就等于没崩过。</div></div>
+<div class="ln" data-s="8" data-via="这么频繁地写库，会不会很慢？" data-how="分两种情况：
+- 日志、事件：⟦异步写⟧，不拖速度
+- 退款这类动钱的步骤：⟦先确认写好，再往下走⟧
+不然崩在“退了、还没记”中间，恢复时会再退一次。"><div class="lt"><span class="n">8</span><b>频繁写库慢不慢</b>：过程记录可以<b>异步</b>写，不拖速度；但<b>有副作用的步骤要先落盘再往下走</b>。</div></div>
+<div class="ln" data-s="9" data-via="具体写哪四样？" data-how="- ⟦step⟧：这一轮
+- ⟦model_call⟧：模型的输入输出
+- ⟦tool_call⟧：工具的输入输出
+- ⟦event⟧：现在在干什么，推给前端看
+一轮 = 1 次模型 + 1 次工具 + ⟦6 条 event⟧。"><div class="lt"><span class="n">9</span>写四样：<b>step</b>（一轮）、<b>model_call</b>（模型输入输出）、<b>tool_call</b>（工具输入输出）、<b>event</b>（正在做什么，推给前端）。</div></div>
+<div class="ln" data-s="10" data-via="追问：安全点检查和 checkpoint 有什么区别？" data-how="为什么总被搞混？因为它们⟦常常挨在一起⟧。
+一圈通常是：先存档，再检查，没事就问模型。
+但管的事不同：
+- 检查管⟦要不要停⟧
+- 存档管⟦崩了从哪接⟧"><div class="lt"><span class="n">10</span><b>安全点检查是“读”，checkpoint 是“写”</b>：一个决定要不要停，一个决定崩了从哪接着跑。</div>
 <table class="tbl" style="font-size:14.5px;margin:6px 0 2px"><tr><th></th><th>安全点检查</th><th>checkpoint</th></tr><tr><td>做什么</td><td>读：有人请求取消吗？总时长超了吗？</td><td>写：把这一刻的 context 存进数据库</td></tr><tr><td>回答的问题</td><td>现在还能不能接着跑？</td><td>崩了以后从哪接着跑？</td></tr><tr><td>在哪</td><td>每轮开头，调模型、调工具之前</td><td>模型和工具的每个输入输出点</td></tr><tr><td>结果</td><td>发现取消或超时，就停下、改状态</td><td>不改状态，只留一份存档</td></tr><tr><td>服务于</td><td>可控制（cancel、timeout）</td><td>可恢复（崩了读档续跑）</td></tr></table></div>
 <div class="ans" data-s="11">context 是 loop 的工作记忆，本质是一个不断 append 的消息列表，但它在内存里，进程一崩就没了。所以我们引入 checkpoint：在模型和工具的每个输入输出点，把这一刻的 context 连同 run_id、order_id 这些结构化信息存进数据库。Worker 崩了，新的 Worker 读最近的 checkpoint，重建 context 接着跑，前面已经调过的模型和工具不用重来。写库写四样：step、model_call、tool_call 和 event，过程记录可以异步写，有副作用的步骤要先落盘再往下走。</div>
 <div class="ana" data-s="11">DNF 里：背包和任务日志（context）在你本地内存，掉线就没了。所以每次进门、出招、捡东西之后，服务器都存一份背包快照（checkpoint）。换台电脑登录，直接读最后一个快照，站在刚才那扇门前接着打。</div>
@@ -770,14 +1094,38 @@ body.audience .edited{box-shadow:none}
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：举个具体例子。run 跑到一半崩了，新 Worker 到底读的是什么，从哪一步接着走？</div>
-<div class="ln" data-s="1" data-via="起点：load_context" data-how="工单 T-9527、订单 ORD-10086：“订单 5 天没到，我想退款。”context 里只有 1 条 user 消息。load_context 之后先存档 #1。此时崩溃，什么都没损失，从这条 user 消息重新进循环即可。"><div class="lt"><span class="n">1</span>context = [user：工单 T-9527 想退款]，<b>1 条</b> → 存档 <b>#1</b>。</div></div>
-<div class="ln" data-s="2" data-via="第 1 轮：模型输出之后" data-how="模型返回 assistant 消息：text“诉求是退款，先查订单”，加 tool_use get_order(ORD-10086)。意图判断只是这条消息里的文本，不单独存。工具还没跑，就先存档 #2：context 2 条，completed_tool_calls 为空，last = assistant:tool_use get_order。"><div class="lt"><span class="n">2</span>append assistant（text + <b>tool_use get_order</b>），2 条。<b>工具还没跑，先存档 #2</b>。</div></div>
-<div class="ln" data-s="3" data-via="get_order 结果回灌之后" data-how="工具执行完，结果以 user 角色、type = tool_result 回灌：amount = 39.9，paid。回灌 = append 一条 user 消息。第 1 轮结束，存档 #3：context 3 条，completed_tool_calls = [tc_get_order_1]，last = tool_result:get_order。"><div class="lt"><span class="n">3</span>append user（<b>tool_result</b>：39.9 元，已付款），3 条 → 存档 <b>#3</b>，get_order 记入 completed_tool_calls。</div></div>
-<div class="ln" data-s="4" data-via="第 2 轮：get_shipment" data-how="第 2 轮 append 两条：assistant 的 tool_use get_shipment（存档 #4），以及 user 的 tool_result“stalled，卡了 5 天”（存档 #5）。现在 context 5 条，completed_tool_calls = [tc_get_order_1, tc_get_shipment_1]。课件提醒：崩溃就发生在这一格之后。"><div class="lt"><span class="n">4</span>第 2 轮 append 两条：tool_use get_shipment（<b>#4</b>）、tool_result“卡了 5 天”（<b>#5</b>），共 5 条。</div></div>
-<div class="ln box" data-s="5" data-via="规律：每 append 一条就存一次" data-how="checkpoints 表的规律：每 append 一条就存一次，所以每轮 2 个存档：模型输出后（也就是工具调用前），和结果回灌后。存档里是 state_json = context（5 条消息）+ completed_tool_calls（已经有结果的工具调用）+ last（最后一条是什么）。Worker 死了，这里还在。"><div class="lt"><span class="n">5</span><b>每 append 一条就存一次</b>，每轮 2 个存档：模型输出后、结果回灌后。存的是 <b>context + completed_tool_calls + last</b>。</div></div>
-<div class="ln bad" data-s="6" data-via="worker_a 崩了" data-how="内存里那份 context 列表瞬间归零：5 条消息、两次工具结果全没了。但数据库里的 checkpoint #1 到 #5 完好无损，它们不在进程里。"><div class="lt"><span class="n">6</span>worker_a 崩：内存里 5 条消息<b>全没了</b>；但数据库里的 <b>#1～#5 完好</b>。</div></div>
-<div class="ln" data-s="7" data-via="worker_b 读档" data-how="取这条 run 最新的一条 checkpoint（#5，不是 #2，也不是从头），把 state_json 还原成 context。此刻 worker_b 手里的 context，和 worker_a 崩溃前一模一样。completed_tool_calls 里 get_order、get_shipment 都已有结果（在第 3、5 条），不再调用：省的不只是时间，还有一次次重复的外部调用。"><div class="lt"><span class="n">7</span>worker_b 读<b>最新的 #5</b>（不是 #2，也不是从头），还原 context；<b>已有结果的工具不再调用</b>。</div></div>
-<div class="ln good" data-s="8" data-via="重新进入循环" data-how="最后一条是 tool_result，所以再问一次 model：第 3 轮 model call 决定 refund_order。如果最后一条是还没有结果的 tool_use，就要先查 tool_calls 表确认它到底执行了没有（第 10 章展开）。退款是有副作用的工具，靠幂等键 refund:ORD-10086:T-9527:v1 兜底，所以客户只被退了一次 39.9 元。"><div class="lt"><span class="n">8</span>最后一条是 tool_result → 再问模型，第 3 轮决定 <b>refund_order</b>；幂等键兜底，<b>只退一次 39.9 元</b>。</div></div>
+<div class="ln" data-s="1" data-via="起点：load_context" data-how="用户说：“订单 5 天没到，我想退款。”
+context 里只有这⟦一条⟧消息，存成 #1。
+这时崩了，⟦什么都没损失⟧。"><div class="lt"><span class="n">1</span>context = [user：工单 T-9527 想退款]，<b>1 条</b> → 存档 <b>#1</b>。</div></div>
+<div class="ln" data-s="2" data-via="第 1 轮：模型输出之后" data-how="模型说两件事：
+- 文字：“诉求是退款，先查订单”
+- tool_use：调 get_order
+注意顺序：⟦工具还没跑，先存 #2⟧。
+这时 completed_tool_calls 还是空的。"><div class="lt"><span class="n">2</span>append assistant（text + <b>tool_use get_order</b>），2 条。<b>工具还没跑，先存档 #2</b>。</div></div>
+<div class="ln" data-s="3" data-via="get_order 结果回灌之后" data-how="查到了：39.9 元，已付款。
+把结果加回 context，也就是⟦加一条 user 消息⟧。
+存成 #3，并且记下：⟦get_order 做完了⟧。"><div class="lt"><span class="n">3</span>append user（<b>tool_result</b>：39.9 元，已付款），3 条 → 存档 <b>#3</b>，get_order 记入 completed_tool_calls。</div></div>
+<div class="ln" data-s="4" data-via="第 2 轮：get_shipment" data-how="节奏和第 1 轮一样：
+- 模型点名 get_shipment → 存 ⟦#4⟧
+- 结果：卡了 5 天 → 存 ⟦#5⟧
+现在一共 5 条消息、2 个做完的工具。
+⟦下一秒，Worker 就崩了⟧。"><div class="lt"><span class="n">4</span>第 2 轮 append 两条：tool_use get_shipment（<b>#4</b>）、tool_result“卡了 5 天”（<b>#5</b>），共 5 条。</div></div>
+<div class="ln box" data-s="5" data-via="规律：每 append 一条就存一次" data-how="每个存档里有三样：
+- ⟦context⟧：全部消息
+- ⟦completed_tool_calls⟧：哪些工具已经有结果
+- ⟦last⟧：最后一条是什么
+恢复时，就靠 last 判断下一步。"><div class="lt"><span class="n">5</span><b>每 append 一条就存一次</b>，每轮 2 个存档：模型输出后、结果回灌后。存的是 <b>context + completed_tool_calls + last</b>。</div></div>
+<div class="ln bad" data-s="6" data-via="worker_a 崩了" data-how="- 内存：5 条消息、2 次工具结果，⟦全没了⟧
+- 数据库：#1 到 #5，⟦一个不少⟧
+因为存档不在进程里。"><div class="lt"><span class="n">6</span>worker_a 崩：内存里 5 条消息<b>全没了</b>；但数据库里的 <b>#1～#5 完好</b>。</div></div>
+<div class="ln" data-s="7" data-via="worker_b 读档" data-how="读⟦最新的 #5⟧，还原出来和崩溃前一模一样。
+get_order、get_shipment 已经有结果，⟦不再调⟧。
+省的不只是时间，还少打扰外部系统。"><div class="lt"><span class="n">7</span>worker_b 读<b>最新的 #5</b>（不是 #2，也不是从头），还原 context；<b>已有结果的工具不再调用</b>。</div></div>
+<div class="ln good" data-s="8" data-via="重新进入循环" data-how="看最后一条消息，决定下一步：
+- 是 ⟦tool_result⟧：结果有了，再问模型
+- 是⟦没有结果的 tool_use⟧：先查 tool_calls，看它到底执行了没有
+这里是前一种，所以第 3 轮决定退款。
+靠幂等键，⟦只退一次⟧。"><div class="lt"><span class="n">8</span>最后一条是 tool_result → 再问模型，第 3 轮决定 <b>refund_order</b>；幂等键兜底，<b>只退一次 39.9 元</b>。</div></div>
 <div class="ans" data-s="9">以退款工单为例：context 从 1 条 user 消息开始，每轮模型输出 tool_use、工具结果以 tool_result 回灌，一路 append 到 5 条。我们每 append 一条就存一次 checkpoint，存 context、已完成的工具调用和最后一条消息。Worker 崩了，内存清零，但数据库里的存档还在；新 Worker 读最新的那个存档还原 context，已有结果的工具不再调用，再问模型决定下一步。真正退款时靠幂等键，所以只退一次。崩溃的代价永远只有最后一小步，而不是整个 run。</div>
 <div class="ana" data-s="9">游戏存档：context 是你正在玩的这一局，关机就没了；checkpoint 是存档点，读档接着打，不用重开。DNF 里每打完一个房间自动存一次，掉线回来直接站在第 5 个房间门口，前面房间的宝箱不会再开一次。</div>
 </div>
@@ -790,12 +1138,41 @@ body.audience .edited{box-shadow:none}
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：你说每一步都写库。写到哪几张表？为什么要分四张，不是重复记账吗？</div>
-<div class="ln" data-s="1" data-via="先说结论" data-how="第 2 层讲过表结构，第 5 层把它们放回 loop 里。四张表不是重复记账，它们各自回答一类问题。排查时先想清楚“我要问什么”，才知道该去查哪张表。"><div class="lt"><span class="n">1</span>四张表<b>不是重复记账</b>，<b>各自回答一类问题</b>：排查时先想清楚“我要问什么”，再决定查哪张。</div></div>
-<div class="ln" data-s="2" data-via="Step：执行阶段" data-how="step 就是 agent loop 里的“一轮”。T-9527 这条 run 有四个 step：get_order（第 1 轮：模型输出“先查订单”文本 + tool_use，然后执行）、get_shipment（第 2 轮）、refund_order（第 3 轮）、draft_reply（第 4 轮：只有模型输出，没有工具）。前三个 step_type = tool，最后一个 step_type = model。每个 step 至少有：step_index 第几步、step_type、name 步骤名、status（运行 / 成功 / 失败）、input_json、output_json、error_json 失败原因、started_at / ended_at。"><div class="lt"><span class="n">2</span><b>agent_steps</b>：一个 step = <b>一轮</b>。T-9527 有 4 步：get_order、get_shipment、refund_order（tool），draft_reply（model）。回答：<b>分哪几步？哪步失败？每步输入输出？</b></div></div>
-<div class="ln" data-s="3" data-via="ModelCall：模型调用" data-how="model_calls 记录每一次模型调用。第 1 轮（get_order 这一步）留下的是：model = claude-sonnet-5（示例模型名，任意 provider 都行），prompt_tokens = 520，completion_tokens = 74，latency_ms = 1100，输出 = text“诉求是退款（物流超时），先查订单” + tool_use get_order。它回答的是：模型这一轮想了什么、花了多少 token（也就是多少钱）、有多慢。"><div class="lt"><span class="n">3</span><b>model_calls</b>：每次模型调用。第 1 轮：prompt 520 / completion 74 tokens，1100 ms，输出“先查订单” + tool_use。回答：<b>模型想了什么、花了多少、多慢？</b></div></div>
-<div class="ln" data-s="4" data-via="ToolCall：工具调用" data-how="tool_calls 记录每一次工具调用：调的是哪个工具、传了什么参数、返回了什么结果，以及 idempotency_key。比如 get_order(ORD-10086) 返回 amount = 39.9、paid；refund_order 带着幂等键 refund:ORD-10086:T-9527:v1。它回答的是：已经产生了哪些副作用、重跑时会不会重复执行。恢复时如果最后一条是没有结果的 tool_use，就是来这张表确认它到底执行了没有。"><div class="lt"><span class="n">4</span><b>tool_calls</b>：每次工具调用的<b>参数、结果、幂等键</b>。回答：<b>调了什么？结果是什么？有没有重复的副作用？</b></div></div>
-<div class="ln" data-s="5" data-via="Event：发生了什么" data-how="run_events 是前端和排查共用的事实流，按顺序记下发生了什么。每轮 6 条：step.started → model.started → model.completed → tool.started → tool.completed → step.completed，最后以 run.completed 收尾。它不管具体的输入输出，就是一行“现在在干什么”。它推给前端，前端就知道当前处于什么状态；按顺序重放，也能还原整个过程。"><div class="lt"><span class="n">5</span><b>run_events</b>：按顺序记“正在做什么”。<b>推给前端</b>看进度，<b>按顺序重放</b>能还原过程。回答：<b>按顺序发生了什么？</b></div></div>
-<div class="ln box" data-s="6" data-via="排查口诀" data-how="出了问题，先问自己要问什么：想知道卡在第几步、哪步失败，查 agent_steps；想知道模型为什么这么决定、token 花在哪、为什么慢，查 model_calls；想知道钱到底退没退、有没有退两次，查 tool_calls；想知道整个过程的时间线、前端为什么显示这个状态，查 run_events。不是最后写一次结果，而是每一步都留痕。"><div class="lt"><span class="n">6</span>卡在哪步 → <b>steps</b>；模型为啥这么想、贵不贵 → <b>model_calls</b>；钱退没退、退几次 → <b>tool_calls</b>；时间线、前端状态 → <b>events</b>。</div></div>
+<div class="ln" data-s="1" data-via="先说结论" data-how="四张表，⟦四类问题⟧。
+第 2 层讲表结构，第 5 层把表放回 loop 里用。
+排查时⟦先想要问什么，再选表⟧。"><div class="lt"><span class="n">1</span>四张表<b>不是重复记账</b>，<b>各自回答一类问题</b>：排查时先想清楚“我要问什么”，再决定查哪张。</div></div>
+<div class="ln" data-s="2" data-via="Step：执行阶段" data-how="⟦一个 step，就是 loop 转一轮⟧。
+- 前 3 轮要调工具：step_type = tool
+- 第 4 轮只写回复：step_type = model
+每一步记四件事：
+- 第几步、叫什么：step_index、name
+- 成没成：status，⟦失败原因看 error_json⟧
+- 进出了什么：input_json、output_json
+- 花了多久：started_at、ended_at"><div class="lt"><span class="n">2</span><b>agent_steps</b>：一个 step = <b>一轮</b>。T-9527 有 4 步：get_order、get_shipment、refund_order（tool），draft_reply（model）。回答：<b>分哪几步？哪步失败？每步输入输出？</b></div></div>
+<div class="ln" data-s="3" data-via="ModelCall：模型调用" data-how="模型每被问一次，就记一行。看第 1 轮：
+- ⟦想了什么⟧：“诉求是退款，先查订单”，然后点名 get_order
+- ⟦花了多少⟧：输入 520 + 输出 74 个 token
+- ⟦有多慢⟧：1100 ms
+模型名也会记下，例如 claude-sonnet-5，换哪家都行。"><div class="lt"><span class="n">3</span><b>model_calls</b>：每次模型调用。第 1 轮：prompt 520 / completion 74 tokens，1100 ms，输出“先查订单” + tool_use。回答：<b>模型想了什么、花了多少、多慢？</b></div></div>
+<div class="ln" data-s="4" data-via="ToolCall：工具调用" data-how="这张表管的是⟦真的动了什么⟧。
+- 查订单：get_order(ORD-10086) → 39.9 元，已付款
+- 退款：refund_order，带幂等键 refund:ORD-10086:T-9527:v1
+⟦幂等键保证重跑也只退一次⟧。
+崩溃后，如果 tool_use 还没有结果，就来这里查：它到底执行了没有？"><div class="lt"><span class="n">4</span><b>tool_calls</b>：每次工具调用的<b>参数、结果、幂等键</b>。回答：<b>调了什么？结果是什么？有没有重复的副作用？</b></div></div>
+<div class="ln" data-s="5" data-via="Event：发生了什么" data-how="一行只说一件事：⟦现在在干什么⟧。
+调工具的一轮有 ⟦6 条⟧，三样东西各有开始和结束：
+- step.started
+- model.started → model.completed
+- tool.started → tool.completed
+- step.completed
+整条 run 用 run.completed 收尾。
+两个用处：⟦推给前端看进度，按顺序重放还原过程⟧。"><div class="lt"><span class="n">5</span><b>run_events</b>：按顺序记“正在做什么”。<b>推给前端</b>看进度，<b>按顺序重放</b>能还原过程。回答：<b>按顺序发生了什么？</b></div></div>
+<div class="ln box" data-s="6" data-via="排查口诀" data-how="出了问题，⟦先问，再查⟧：
+- 卡在哪一步？→ agent_steps
+- 为什么这么决定？为什么贵、慢？→ model_calls
+- 钱退了没有？退了几次？→ tool_calls
+- 前端为什么显示这个状态？→ run_events
+能查得到，是因为⟦每一步都留痕⟧，不是最后只写一次结果。"><div class="lt"><span class="n">6</span>卡在哪步 → <b>steps</b>；模型为啥这么想、贵不贵 → <b>model_calls</b>；钱退没退、退几次 → <b>tool_calls</b>；时间线、前端状态 → <b>events</b>。</div></div>
 <div class="ans" data-s="7">每一步写四张表，但它们不是重复记账，各自回答一类问题。agent_steps 记一轮一轮的执行阶段，回答分几步、哪步失败、每步输入输出；model_calls 记每次模型调用的模型、token 和延迟，回答模型想了什么、花了多少；tool_calls 记工具的参数、结果和幂等键，回答产生了哪些副作用、会不会重复；run_events 按顺序记发生了什么，推给前端，也能重放。排查时先想清楚要问什么，再去查对应的表。</div>
 <div class="ana" data-s="7">DNF 的战斗记录：关卡进度表记你打到第几个房间（steps）；技能释放日志记每次放技能耗了多少 MP、读条多久（model_calls）；交易记录记你买了什么、花了多少金币、有没有重复扣款（tool_calls）；实时战报按时间顺序滚动，给观战的人看（events）。想查哪件事，就翻哪本账。</div>
 </div>
@@ -819,14 +1196,33 @@ body.audience .edited{box-shadow:none}
 <div class="hd"><span class="sec">Q7 · 课件 §6</span><span class="lvl b">工业级 ② · 结果正确</span><h2>把一条 run 从头走到尾：最小九步</h2></div>
 <div class="body"><div class="deriv">
 <div class="q">面试官：从 Worker 拿到任务，到任务成功，中间一共发生了什么？</div>
-<div class="ln" data-s="1" data-via="第 1～3 步：开工准备" data-how="load run 读出这条 run；claim run 抢执行权，queued 变成 running，抢不到就退出；load context 把用户输入、最新 checkpoint、resume 输入拼成工作内存，存档 #1，只有 1 条消息。"><div class="lt"><span class="n">1</span><b>load run → claim run → load context</b>：读任务、抢任务、装内存 → 存档 <b>#1</b>。</div></div>
-<div class="ln" data-s="2" data-via="第 4 步：第 1 轮" data-how="模型输出“诉求是退款，先查订单”，并点名 get_order，先存档 #2；工具执行，查到已支付 39.9 元，再存档 #3。"><div class="lt"><span class="n">2</span>模型点名 <b>get_order</b> → #2 → 查到已付 39.9 元 → <b>#3</b>。</div></div>
-<div class="ln" data-s="3" data-via="第 5 步：第 2 轮" data-how="模型看到订单结果，点名 get_shipment，存档 #4；工具执行，物流延迟 5 天，存档 #5。节奏和第 1 轮一模一样。"><div class="lt"><span class="n">3</span>模型点名 <b>get_shipment</b> → #4 → 延迟 5 天 → <b>#5</b>。</div></div>
-<div class="ln" data-s="4" data-via="第 6 步：要不要人工确认" data-how="这是一个岔口，不是每次都走。如果需要主管确认，running 变成 waiting_for_user，存档、释放 Worker；人确认以后变回 queued，新的 Worker 读档接着走第 3 轮。"><div class="lt"><span class="n">4</span>岔口：<b>需要人确认</b> → 存档、转 waiting_for_user、放走 Worker；确认后读档接着走。</div></div>
-<div class="ln" data-s="5" data-via="第 7 步：第 3 轮" data-how="模型判断符合退款规则，点名 refund_order，并带上幂等键，存档 #6；工具执行，得到退款单号 RF-2201，存档 #7。"><div class="lt"><span class="n">5</span>符合规则，点名 <b>refund_order（带幂等键）</b> → #6 → 退款单 RF-2201 → <b>#7</b>。</div></div>
-<div class="ln" data-s="6" data-via="第 8～9 步：收尾" data-how="第 4 轮模型没有返回 tool_use，直接生成给客户的回复（draft_reply），存档 #8；然后 running 变成 succeeded。"><div class="lt"><span class="n">6</span>模型<b>不再点名工具</b>，写出最终回复 → #8 → <b>succeeded</b>。</div></div>
-<div class="ln box" data-s="7" data-via="把节奏抽出来" data-how="不管模型这一轮决定什么，Harness 的职责不变：留痕、可控、可恢复。循环体的节奏是固定的：模型决定、存档、执行、结果回灌、存档、下一轮。模型每轮都能看到 context 里已有的结果，所以恢复后它会自然接着干，不会从头再查。"><div class="lt"><span class="n">7</span>节奏永远一样：<b>模型决定 → 存档 → 执行 → 回灌 → 存档 → 下一轮</b>。</div></div>
-<div class="ln" data-s="8" data-via="追问：为什么工具执行之前也要存一次？" data-how="崩在工具执行的时候，恢复后读到的最后一条是“模型已点名、工具未回”。新 Worker 就知道：上一步可能做了，也可能没做，要先去 tool_calls 对账。如果只在执行后存档，恢复时看到的是更早的状态，根本不知道曾经发起过退款。真正防止重复副作用的，仍然是幂等键。"><div class="lt"><span class="n">8</span>为了留下线索：崩在执行中，恢复时能看到“<b>模型已点名、工具没回</b>”，知道要先对账。<b>真正兜底的还是幂等键</b>。</div></div>
+<div class="ln" data-s="1" data-via="第 1～3 步：开工准备" data-how="- ⟦load run⟧：读出这条任务
+- ⟦claim run⟧：抢，抢不到就退出
+- ⟦load context⟧：输入 + 最新存档 + 用户补充的内容"><div class="lt"><span class="n">1</span><b>load run → claim run → load context</b>：读任务、抢任务、装内存 → 存档 <b>#1</b>。</div></div>
+<div class="ln" data-s="2" data-via="第 4 步：第 1 轮" data-how="- 模型说：先查订单 → 存 ⟦#2⟧
+- 工具查到：已付 39.9 元 → 存 ⟦#3⟧"><div class="lt"><span class="n">2</span>模型点名 <b>get_order</b> → #2 → 查到已付 39.9 元 → <b>#3</b>。</div></div>
+<div class="ln" data-s="3" data-via="第 5 步：第 2 轮" data-how="- 模型说：再查物流 → 存 ⟦#4⟧
+- 工具查到：延迟 5 天 → 存 ⟦#5⟧
+和第 1 轮⟦一个节奏⟧。"><div class="lt"><span class="n">3</span>模型点名 <b>get_shipment</b> → #4 → 延迟 5 天 → <b>#5</b>。</div></div>
+<div class="ln" data-s="4" data-via="第 6 步：要不要人工确认" data-how="⟦不是每次都走这里⟧。
+要主管确认时：
+- 存档，转 waiting_for_user，⟦放走 Worker⟧
+- 确认后回到 queued
+- 新 Worker 读档，接着第 3 轮"><div class="lt"><span class="n">4</span>岔口：<b>需要人确认</b> → 存档、转 waiting_for_user、放走 Worker；确认后读档接着走。</div></div>
+<div class="ln" data-s="5" data-via="第 7 步：第 3 轮" data-how="- 模型判断符合规则，点名退款 → 存 ⟦#6⟧
+- 退款成功，单号 RF-2201 → 存 ⟦#7⟧
+这一步⟦动真钱⟧，所以必须带幂等键。"><div class="lt"><span class="n">5</span>符合规则，点名 <b>refund_order（带幂等键）</b> → #6 → 退款单 RF-2201 → <b>#7</b>。</div></div>
+<div class="ln" data-s="6" data-via="第 8～9 步：收尾" data-how="模型不再要工具，直接写回复 → 存 ⟦#8⟧。
+然后 running → ⟦succeeded⟧。"><div class="lt"><span class="n">6</span>模型<b>不再点名工具</b>，写出最终回复 → #8 → <b>succeeded</b>。</div></div>
+<div class="ln box" data-s="7" data-via="把节奏抽出来" data-how="模型每一轮决定什么，会变；⟦Harness 的活，不变⟧：
+- 留痕
+- 可控
+- 可恢复
+模型能看到前面的结果，所以恢复后会接着干，⟦不会从头查⟧。"><div class="lt"><span class="n">7</span>节奏永远一样：<b>模型决定 → 存档 → 执行 → 回灌 → 存档 → 下一轮</b>。</div></div>
+<div class="ln" data-s="8" data-via="追问：为什么工具执行之前也要存一次？" data-how="两种存法，差别很大：
+- ⟦执行前也存⟧：看到“点了名，没回音”，知道要先去对账
+- ⟦只在执行后存⟧：看到的是更早的状态，根本不知道发起过退款
+存档给你线索，⟦幂等键保证不退两次⟧。"><div class="lt"><span class="n">8</span>为了留下线索：崩在执行中，恢复时能看到“<b>模型已点名、工具没回</b>”，知道要先对账。<b>真正兜底的还是幂等键</b>。</div></div>
 <div class="ans" data-s="9">Worker 先读任务、抢执行权、装好 context，然后进入循环。每一轮都先问模型：模型点名一个工具，我先存档，再执行，把结果放回 context，再存一次，进入下一轮。退款这单一共 4 次模型调用、3 次工具、8 个存档，最后模型不再点名工具，写出回复，任务成功。节奏是固定的，所以不管崩在哪，新 Worker 都知道该从哪接着走。工具执行前那次存档，是为了恢复时能看出“点了名、还没回”，先对账再决定。</div>
 <div class="ana" data-s="9">DNF 刷图也是固定节奏：看一眼地图决定打哪个房间，存档，打，捡东西，再存档，去下一个房间。进房间前那次存档很关键：掉线回来，你知道自己是“刚推开门”，而不是“还没走到门口”，所以会先看看怪死了没，再动手。</div>
 </div>
@@ -838,14 +1234,41 @@ body.audience .edited{box-shadow:none}
 <div class="hd"><span class="sec">Q7 · 课件图 4</span><span class="lvl b">工业级 ② · 结果正确</span><h2>每一轮的六个岔口：正常路径只占六分之一</h2></div>
 <div class="body"><div class="deriv">
 <div class="q">面试官：循环跑到一半，用户取消了、模型 503 了、工具超时了，你分别怎么处理？</div>
-<div class="ln" data-s="1" data-via="为什么不能只写正常路径" data-how="正常路径假设四件事：模型不出错、工具不超时、用户不反悔、进程不崩。生产环境里，这四条每天都在被打破。如果 Loop 只写了正常路径，出事时要么卡在 running 不动，要么继续执行本来不该执行的退款。所以控制检查不是附加的“异常处理”，它就是主逻辑的一部分。"><div class="lt"><span class="n">1</span>正常路径只是<b>六分之一</b>。模型会出错、工具会超时、用户会反悔、进程会崩，<b>控制检查就是主逻辑</b>。</div></div>
-<div class="ln" data-s="2" data-via="岔口 ①：用户中途取消" data-how="API 只写标记 cancel_requested_at，不会去杀进程。Worker 走到安全点发现它不为空，就停止执行，写 run.cancel_acknowledged 事件，ack 当前 job，running 变成 cancelled。最要紧的一条：发现取消以后，绝不能再往下调退款工具。"><div class="lt"><span class="n">2</span>安全点看到 <b>cancel_requested_at</b> → 停下 → cancelled。<b>绝不能再往下调退款工具</b>。</div></div>
-<div class="ln" data-s="3" data-via="岔口 ②：需要人工输入" data-how="running 变成 waiting_for_user，保存 checkpoint，ack 当前 job，释放 Worker。用户回来以后，waiting_for_user 变成 queued，重新入队，新 Worker 从 checkpoint 恢复。等待期间一个执行槽都不占。"><div class="lt"><span class="n">3</span>存档 → waiting_for_user → <b>释放 Worker</b>。人回来后重新入队，等待期间<b>不占执行槽</b>。</div></div>
-<div class="ln" data-s="4" data-via="岔口 ③：临时错误，再试一次会好" data-how="典型的有模型 503、模型 429、网络超时、工具服务短暂不可用。running 变成 queued，写 run.retry_scheduled，按 next_attempt_at 延迟重试。checkpoint 要保留，所以重试是接着跑，不是从头跑。"><div class="lt"><span class="n">4</span>503、429、网络抖动 → 回到 queued，<b>延迟重试</b>。<b>checkpoint 保留</b>，不从头跑。</div></div>
-<div class="ln bad" data-s="5" data-via="岔口 ④：永久错误，试一万次也不会好" data-how="典型的有输入非法、权限不足、工具参数校验失败、业务规则禁止。running 变成 failed，写 run.failed 和 error_json，还要保存失败时的 checkpoint：失败现场也要留档，方便排查，也方便以后 rerun。"><div class="lt"><span class="n">5</span>参数非法、没权限、规则不允许 → <b>failed</b>，写 error_json。<b>失败现场也要存档</b>。</div></div>
-<div class="ln" data-s="6" data-via="岔口 ⑤：超时要分层看" data-how="超时不是只有一个 HTTP timeout。单次模型调用或工具调用超时，多数可以重试；业务规则定的时限到了，可能直接 failed；等用户等太久，继续等还是过期取消，看业务；Worker 的 lease 超时，说明 Worker 可能已经崩了，由第 8 层的 Sweeper 接手，不在 Loop 里处理。所以超时没有自己专属的状态，它会落到前面几条路里。"><div class="lt"><span class="n">6</span>先问<b>哪一层超时</b>：单次调用 → 多半重试；业务时限 → 可能 failed；等人 → 看业务；<b>lease → 交给 Sweeper</b>。</div></div>
-<div class="ln good" data-s="7" data-via="岔口 ⑥：一切正常" data-how="还有下一步，就写记录、存 checkpoint，然后 continue 进入下一轮。没有下一步，就 running 变成 succeeded，写 run.completed，并把最终输出、用量和审计记录落库。"><div class="lt"><span class="n">7</span>还有下一步 → 写记录、存档、<b>continue</b>；没有了 → <b>succeeded</b>。</div></div>
-<div class="ln box" data-s="8" data-via="追问：取消检查放在哪几个地方？" data-how="课件列了五个安全点：调模型前、调工具前、调有副作用的工具前、每个 step 完成后、长循环的每一轮。其中最重要的是第三个：钱一旦退出去就收不回来了，所以动手之前一定要再看一眼有没有人喊停。"><div class="lt"><span class="n">8</span>五处：调模型前、调工具前、<b>调有副作用的工具前</b>、每个 step 完成后、长循环每一轮。<b>第三个最要紧</b>。</div></div>
+<div class="ln" data-s="1" data-via="为什么不能只写正常路径" data-how="正常路径悄悄假设了四件事：
+- 模型不出错
+- 工具不超时
+- 用户不反悔
+- 进程不崩
+线上⟦每天都有人打破它们⟧。
+没准备的话，要么卡住不动，要么⟦把不该退的钱退了⟧。"><div class="lt"><span class="n">1</span>正常路径只是<b>六分之一</b>。模型会出错、工具会超时、用户会反悔、进程会崩，<b>控制检查就是主逻辑</b>。</div></div>
+<div class="ln" data-s="2" data-via="岔口 ①：用户中途取消" data-how="- API 只⟦留个标记⟧，不杀进程
+- Worker 在安全点看到，停下
+- 写一条 run.cancel_acknowledged
+- 状态变成 cancelled
+看到取消以后，⟦退款工具一下都不能碰⟧。"><div class="lt"><span class="n">2</span>安全点看到 <b>cancel_requested_at</b> → 停下 → cancelled。<b>绝不能再往下调退款工具</b>。</div></div>
+<div class="ln" data-s="3" data-via="岔口 ②：需要人工输入" data-how="- 存档
+- 状态变成 waiting_for_user
+- ⟦放走 Worker⟧
+人回来以后，回到 queued，新 Worker 读档接着跑。
+等多久都行，⟦不占位置⟧。"><div class="lt"><span class="n">3</span>存档 → waiting_for_user → <b>释放 Worker</b>。人回来后重新入队，等待期间<b>不占执行槽</b>。</div></div>
+<div class="ln" data-s="4" data-via="岔口 ③：临时错误，再试一次会好" data-how="常见的：503、429、网络超时、工具暂时挂了。
+- 回到 queued，写 run.retry_scheduled
+- 到 next_attempt_at 再试
+⟦存档留着⟧，所以是接着跑，不是重跑。"><div class="lt"><span class="n">4</span>503、429、网络抖动 → 回到 queued，<b>延迟重试</b>。<b>checkpoint 保留</b>，不从头跑。</div></div>
+<div class="ln bad" data-s="5" data-via="岔口 ④：永久错误，试一万次也不会好" data-how="常见的：参数不对、没权限、业务不允许。
+- 状态变成 ⟦failed⟧
+- 原因写进 error_json
+- ⟦失败那一刻也存档⟧，方便排查，也方便以后 rerun"><div class="lt"><span class="n">5</span>参数非法、没权限、规则不允许 → <b>failed</b>，写 error_json。<b>失败现场也要存档</b>。</div></div>
+<div class="ln" data-s="6" data-via="岔口 ⑤：超时要分层看" data-how="⟦超时不止一种⟧：
+- 一次模型或工具调用 → 多半重试
+- 业务规定的时限 → 可能直接 failed
+- 等用户太久 → 继续等还是取消，看业务
+- ⟦Worker 的租约⟧ → 人可能崩了，交给 Sweeper
+超时没有自己的状态，最后都会落到别的岔口上。"><div class="lt"><span class="n">6</span>先问<b>哪一层超时</b>：单次调用 → 多半重试；业务时限 → 可能 failed；等人 → 看业务；<b>lease → 交给 Sweeper</b>。</div></div>
+<div class="ln good" data-s="7" data-via="岔口 ⑥：一切正常" data-how="- 还有下一步：写记录、存档，⟦继续转⟧
+- 没有了：变成 ⟦succeeded⟧，把结果、用量、审计都写好"><div class="lt"><span class="n">7</span>还有下一步 → 写记录、存档、<b>continue</b>；没有了 → <b>succeeded</b>。</div></div>
+<div class="ln box" data-s="8" data-via="追问：取消检查放在哪几个地方？" data-how="五个地方里，⟦动钱之前那一次最重要⟧。
+钱退出去就收不回来，所以动手前再看一眼：有没有人喊停？"><div class="lt"><span class="n">8</span>五处：调模型前、调工具前、<b>调有副作用的工具前</b>、每个 step 完成后、长循环每一轮。<b>第三个最要紧</b>。</div></div>
 <div class="ans" data-s="9">我把每一轮的结果分成六种。用户取消，在安全点停下，变成 cancelled；需要人确认，存档、放走 Worker，等人回来再入队；临时错误，保留存档，延迟重试；永久错误，直接 failed，现场也存下来；超时要先看是哪一层，单次调用多半能重试，lease 超时说明 Worker 可能崩了，交给 Sweeper；一切正常，就继续下一轮或者成功收尾。所有状态变化都走 transition_run。调退款这类工具之前，一定再检查一次取消。</div>
 <div class="ana" data-s="9">DNF 每进一个房间前都要看一眼：队长喊撤了，就退本；要等队友，先存档下线，不占着频道；网卡了，等一会儿重连；等级不够，再试一万次也进不去；倒计时到了，先看清是房间的、副本的，还是你自己掉线了；都没事，才接着打。花金币开箱子之前，再确认一遍队长没喊停。</div>
 </div>
@@ -857,14 +1280,30 @@ body.audience .edited{box-shadow:none}
 <div class="hd"><span class="sec">Q7 · 课件 §8</span><span class="lvl b">工业级 ② · 结果正确</span><h2>模型只给结果，剩下的都归 Harness</h2></div>
 <div class="body"><div class="deriv">
 <div class="q">面试官：如果明天要把模型从一家换成另一家，你的系统要改多少？</div>
-<div class="ln" data-s="1" data-via="最要紧的一条边界" data-how="模型没有办法、也不应该直接改数据库里的状态。它最多生成一段内容，比如“我要调 refund_order”，真正去执行、去改状态的是外面的代码。所以模型调用要被 Harness 整个包住，模型调用的代码里不能出现改 run 状态的语句。"><div class="lt"><span class="n">1</span><b>模型不能直接改数据库状态</b>。它只负责给出结果，外面由 Harness 包住。</div></div>
-<div class="ln" data-s="2" data-via="调用之前：先登记" data-how="create_step(step_type = model, name = 步骤名)，再写一条 step.started 事件。这样即使接下来卡住了，前端也能看到“正在问模型”，排查时也知道卡在哪一步。"><div class="lt"><span class="n">2</span>先 <b>create_step</b>，写 <b>step.started</b>。就算后面卡住，也看得见卡在哪。</div></div>
-<div class="ln" data-s="3" data-via="调用：只有一行" data-how="response = model_client.create(request_json)。进去一个请求，出来一个结构化的响应，仅此而已。整个函数里，只有这一行和模型厂商有关。"><div class="lt"><span class="n">3</span><b>model_client.create</b>：给一个请求，拿一个响应。<b>只有这一行</b>和模型厂商有关。</div></div>
-<div class="ln good" data-s="4" data-via="成功：记账" data-how="record_model_call 把请求、响应、token、延迟写进 model_calls；complete_step 把这一步标成完成；再写 model.completed 事件，然后把响应返回给 Loop。"><div class="lt"><span class="n">4</span>记下请求、响应、token、延迟 → 这一步标成完成 → <b>model.completed</b>。</div></div>
-<div class="ln bad" data-s="5" data-via="失败：也要记，不能只抛异常" data-how="fail_step 把这一步标成失败并写下原因，写 model.failed 事件，最后 raise，把异常继续抛给外层。为什么还要抛？因为这个函数只负责记录，到底是重试还是直接失败，由外层的 Loop 分类，也就是上一页的六个岔口。如果只抛异常不记录，事后数据库里就是一片空白，查不出死在哪。"><div class="lt"><span class="n">5</span>先 <b>fail_step</b> 写原因、写 <b>model.failed</b>，再 raise 给外层决定重试还是放弃。<b>不能只抛异常</b>。</div></div>
-<div class="ln box" data-s="6" data-via="职责怎么分：1 比 4" data-how="模型只管一件事：返回结构化结果。Harness 管四件事：记录这次调用、把结果合并进 context、存 checkpoint、给错误分类。"><div class="lt"><span class="n">6</span>模型管 <b>1</b> 件：返回结果。Harness 管 <b>4</b> 件：<b>记录、合并进 context、存档、错误分类</b>。</div></div>
-<div class="ln" data-s="7" data-via="直接的好处：换模型不伤筋骨" data-how="以后换模型厂商，要换的只有 model_client.create 这一行背后的 provider 层，比如 Anthropic 和 OpenAI 的输入输出格式不一样，解析方式要跟着改。外面的 step、event、model_call、checkpoint 骨架原封不动，整个 run 的状态体系不受影响。"><div class="lt"><span class="n">7</span><b>换模型厂商，只换中间那一行</b>（和它的解析）。外面的 step、event、存档都不用动。</div></div>
-<div class="ln" data-s="8" data-via="工具也是同样的道理" data-how="老师接着讲：工具同样只做一件事，给一个输入，执行完给一个输出。它里面当然有权限校验、参数校验，但它不能去改 run 的状态。模型和工具产生结果以后，由 Loop 根据结果去改状态、做记录。"><div class="lt"><span class="n">8</span>工具也只管<b>输入和输出</b>。看结果、改状态、做记录的，<b>永远是 Loop</b>。</div></div>
+<div class="ln" data-s="1" data-via="最要紧的一条边界" data-how="模型最多说一句：⟦“我想调 refund_order”⟧。
+真正去执行、去改状态的，是外面的代码。
+所以调模型的代码里，⟦不能出现改状态的语句⟧。"><div class="lt"><span class="n">1</span><b>模型不能直接改数据库状态</b>。它只负责给出结果，外面由 Harness 包住。</div></div>
+<div class="ln" data-s="2" data-via="调用之前：先登记" data-how="先登记，有两个好处：
+- 前端能显示⟦“正在问模型”⟧
+- 卡住了，知道⟦卡在哪一步⟧"><div class="lt"><span class="n">2</span>先 <b>create_step</b>，写 <b>step.started</b>。就算后面卡住，也看得见卡在哪。</div></div>
+<div class="ln" data-s="3" data-via="调用：只有一行" data-how="⟦一进一出⟧，就这么简单：
+- 进去：request
+- 出来：结构化的 response"><div class="lt"><span class="n">3</span><b>model_client.create</b>：给一个请求，拿一个响应。<b>只有这一行</b>和模型厂商有关。</div></div>
+<div class="ln good" data-s="4" data-via="成功：记账" data-how="- ⟦record_model_call⟧：记下请求、响应、token、延迟
+- ⟦complete_step⟧：这一步标成完成
+- 写 model.completed，把结果交还给 Loop"><div class="lt"><span class="n">4</span>记下请求、响应、token、延迟 → 这一步标成完成 → <b>model.completed</b>。</div></div>
+<div class="ln bad" data-s="5" data-via="失败：也要记，不能只抛异常" data-how="为什么记完还要抛出去？
+因为这里⟦只管记⟧，重试还是放弃，由外面的六个岔口决定。
+如果只抛不记，数据库里⟦一片空白⟧，事后查不出死在哪。"><div class="lt"><span class="n">5</span>先 <b>fail_step</b> 写原因、写 <b>model.failed</b>，再 raise 给外层决定重试还是放弃。<b>不能只抛异常</b>。</div></div>
+<div class="ln box" data-s="6" data-via="职责怎么分：1 比 4" data-how="一句话分清：
+- 模型⟦只管说⟧
+- Harness ⟦管记、管存、管判断⟧"><div class="lt"><span class="n">6</span>模型管 <b>1</b> 件：返回结果。Harness 管 <b>4</b> 件：<b>记录、合并进 context、存档、错误分类</b>。</div></div>
+<div class="ln" data-s="7" data-via="直接的好处：换模型不伤筋骨" data-how="各家的输入输出格式不一样，比如 Anthropic 和 OpenAI。
+所以要改的只有⟦那一行和它的解析⟧。
+外面的 step、event、存档，⟦原封不动⟧。"><div class="lt"><span class="n">7</span><b>换模型厂商，只换中间那一行</b>（和它的解析）。外面的 step、event、存档都不用动。</div></div>
+<div class="ln" data-s="8" data-via="工具也是同样的道理" data-how="工具里面也有权限和参数检查。
+但它⟦不能改 run 的状态⟧。
+工具给结果，⟦Loop 看结果改状态⟧。"><div class="lt"><span class="n">8</span>工具也只管<b>输入和输出</b>。看结果、改状态、做记录的，<b>永远是 Loop</b>。</div></div>
 <div class="ans" data-s="9">改得很少。我把模型调用包在一个函数里：调用前先建 step、写开始事件；中间只有一行真正调模型；成功就记下 token、延迟和结果，失败也要记下原因，再把异常抛给外层去分类。模型只返回结果，不能碰数据库状态；记录、合并进 context、存档、错误分类都由 Harness 负责。所以换模型厂商，只换中间那一行和它的解析，外面的骨架不用动。工具也是同样的设计。</div>
 <div class="ana" data-s="9">DNF 里，模型像你请来的指挥，只负责喊“下一个打左边房间”。真正按键的是你，记战报、存档、判断要不要重打的是系统。换一个指挥，喊话的口音可能不同，你得听得懂，但副本的规则和存档一点都不用改。</div>
 </div>
@@ -876,13 +1315,25 @@ body.audience .edited{box-shadow:none}
 <div class="hd"><span class="sec">Q7 · 第 5 章 · 1 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>每前进一小步，就存一次档</h2></div>
 <div class="body">
 <div class="deriv"><div class="q">面试官：Agent 的执行循环怎么设计？跑到一半 Worker 断电，凭什么不用从头再来？</div>
-<div class="ln" data-s="1" data-via="拿到 run_123，先做什么？" data-how="就是第 3、4 章的内容：先读库，再用条件更新抢执行权，状态迁移走 transition_run。"><div class="lt"><span class="n">1</span>开工三件事：<b>load_run → 抢 lease → queued 改成 running</b>。</div></div>
-<div class="ln" data-s="2" data-via="装上工作内存" data-how="context 是这一次执行的“脑子”：用户问题、前几轮模型和工具的结果。它只存在于 Worker 进程里。"><div class="lt"><span class="n">2</span><b>context</b> = input + 最新 checkpoint + resume 输入。它在内存里，<b>崩了就没</b>。</div></div>
-<div class="ln" data-s="3" data-via="每一轮 while True 做五件事" data-how="① 有没有取消、超时；② 模型返回“要调哪个工具”或“最终答案”；③ 工具必须过 Tool Runtime（第 6 章）；④ 记账；⑤ 把当前 context 存成存档。"><div class="lt"><span class="n">3</span>① 安全点检查 → ② model call 决定下一步 → ③ tool_call → ④ 写 step / call / event → ⑤ <b>save_checkpoint</b>。</div></div>
-<div class="ln box" data-s="4" data-via="为什么存档放在最后？" data-why="崩在任何地方，最多只丢掉当前这一小步，前面每一步都有存档。"><div class="lt"><span class="n">!</span><b>落盘之后，才敢往下走一步</b>。</div></div>
+<div class="ln" data-s="1" data-via="拿到 run_123，先做什么？" data-how="就是第 3、4 章的内容：
+- 先读库
+- 用条件更新⟦抢任务⟧
+- 改状态走 ⟦transition_run⟧"><div class="lt"><span class="n">1</span>开工三件事：<b>load_run → 抢 lease → queued 改成 running</b>。</div></div>
+<div class="ln" data-s="2" data-via="装上工作内存" data-how="context 是这次执行的⟦“脑子”⟧：用户的问题，加上前几轮的结果。
+它⟦只在 Worker 的内存里⟧。"><div class="lt"><span class="n">2</span><b>context</b> = input + 最新 checkpoint + resume 输入。它在内存里，<b>崩了就没</b>。</div></div>
+<div class="ln" data-s="3" data-via="每一轮 while True 做五件事" data-how="一圈五件事：
+- ① 有没有人取消？超时了没？
+- ② 问模型：调工具，还是给答案
+- ③ 工具要先过 Tool Runtime
+- ④ 记账
+- ⑤ ⟦存档⟧"><div class="lt"><span class="n">3</span>① 安全点检查 → ② model call 决定下一步 → ③ tool_call → ④ 写 step / call / event → ⑤ <b>save_checkpoint</b>。</div></div>
+<div class="ln box" data-s="4" data-via="为什么存档放在最后？" data-why="崩在哪里都一样，⟦最多丢掉眼前这一小步⟧。
+前面每一步都存过了。"><div class="lt"><span class="n">!</span><b>落盘之后，才敢往下走一步</b>。</div></div>
 <div class="ana" data-s="4">DNF 每打完一个房间就自动存档。掉线重连，从最后通关的那个房间接着打，不用从第一个房间开始。</div>
-<div class="ln" data-s="5" data-via="怎么结束？" data-how="四个出口都是状态迁移，所以全部走第 4 章那扇门：锁行、查白名单、写事件和审计。"><div class="lt"><span class="n">5</span>四个出口：<b>succeeded / waiting / queued 重排 / failed</b>，一律走 transition_run。</div></div>
-<div class="ln" data-s="6" data-via="崩了怎么办？" data-how="读档后重新进入循环，下一步由下一次 model call 决定（第 8 章）。"><div class="lt"><span class="n">6</span>新 Worker <b>读最新 checkpoint</b> 续跑。checkpoint 存的是 <b>context 快照，不是步骤指针</b>。</div></div>
+<div class="ln" data-s="5" data-via="怎么结束？" data-how="四个出口都在改状态，所以⟦都走第 4 章那扇门⟧。
+锁行，查白名单，写事件和审计。"><div class="lt"><span class="n">5</span>四个出口：<b>succeeded / waiting / queued 重排 / failed</b>，一律走 transition_run。</div></div>
+<div class="ln" data-s="6" data-via="崩了怎么办？" data-how="读完存档，重新进入循环。
+下一步做什么，⟦由下一次问模型决定⟧。"><div class="lt"><span class="n">6</span>新 Worker <b>读最新 checkpoint</b> 续跑。checkpoint 存的是 <b>context 快照，不是步骤指针</b>。</div></div>
 <div class="plain" data-s="6">context 随进程一起消失，checkpoint 不会。所以每走一步都要把 context 存成 checkpoint。</div>
 </div>
 <aside class="rail"><div class="railfig"><style>.l1t{width:100%;height:auto;display:block}.l1t [data-only]{opacity:0;transition:opacity .3s}.l1t [data-only].on{opacity:.95}</style><svg class="l1t" viewBox="0 0 340 470" width="340" height="470"><defs><marker id="l1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--gr)"/></marker><marker id="l1p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs><rect x="6" y="4" width="170" height="40" rx="5" fill="var(--card)" stroke="var(--gr)" stroke-width="1.8"/><text x="12" y="20" style="font-size:11px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--ink)">execute_run(run_123)</text><text x="12" y="36" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">load → claim lease → running</text><path d="M90 44 V52" fill="none" stroke="var(--gr)" stroke-width="1.6" marker-end="url(#l1g)"/><rect x="6" y="54" width="170" height="40" rx="5" fill="light-dark(#b26a000d,#ffb5471a)" stroke="var(--or)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="12" y="70" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--or)">context · 工作内存（崩了就没）</text><text x="12" y="86" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--or)">input + 最新 checkpoint + resume</text><path d="M90 94 V102" fill="none" stroke="var(--gr)" stroke-width="1.6" marker-end="url(#l1g)"/><rect x="6" y="104" width="170" height="228" rx="5" fill="var(--card)" stroke="var(--gr)" stroke-width="1.8"/><text x="12" y="121" style="font-size:10.5px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--gr)">Harness Loop · while True</text><rect x="14" y="128" width="154" height="36" rx="5" fill="light-dark(#00000006,#ffffff08)" stroke="var(--rule)" stroke-width="1"/><text x="20" y="143" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">① 安全点检查</text><text x="20" y="157" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">cancel · timeout</text><rect x="14" y="170" width="154" height="36" rx="5" fill="light-dark(#00000006,#ffffff08)" stroke="var(--rule)" stroke-width="1"/><text x="20" y="185" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">② model call · 决定下一步</text><text x="20" y="199" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">返回 tool_use 或 final answer</text><rect x="14" y="212" width="154" height="36" rx="5" fill="light-dark(#00000006,#ffffff08)" stroke="var(--rule)" stroke-width="1"/><text x="20" y="227" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">③ tool_call · 执行工具</text><text x="20" y="241" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">过 Tool Runtime 边界</text><rect x="14" y="254" width="154" height="70" rx="5" fill="light-dark(#0f7c860d,#4fd1c51a)" stroke="#0f7c86" stroke-width="1.5"/><text x="20" y="270" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">④ 写 step / call / event</text><text x="20" y="287" style="font-size:10px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">⑤ save_checkpoint</text><text x="20" y="305" style="font-size:9px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">落盘之后才敢往下走一步</text><path d="M14 300 H4 V146 H12" fill="none" stroke="var(--gr)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#l1g)"/><path d="M90 332 V340" fill="none" stroke="var(--gr)" stroke-width="1.6" marker-end="url(#l1g)"/><rect x="6" y="342" width="170" height="74" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/><text x="12" y="358" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">收尾 · 四个出口</text><rect x="14" y="366" width="74" height="20" rx="5" fill="var(--card)" stroke="var(--gr)" stroke-width="1.3"/><text x="20" y="380" style="font-size:9.5px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--gr)">succeeded</text><rect x="94" y="366" width="74" height="20" rx="5" fill="var(--card)" stroke="var(--or)" stroke-width="1.3"/><text x="100" y="380" style="font-size:9.5px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--or)">waiting</text><rect x="14" y="390" width="74" height="20" rx="5" fill="var(--card)" stroke="var(--or)" stroke-width="1.3"/><text x="20" y="404" style="font-size:9.5px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--or)">queued 重排</text><rect x="94" y="390" width="74" height="20" rx="5" fill="var(--card)" stroke="var(--acc)" stroke-width="1.3"/><text x="100" y="404" style="font-size:9.5px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;fill:var(--acc)">failed</text><text x="6" y="434" style="font-size:9.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:#7b3fa0">四个出口一律走 transition_run（第 4 层）</text><text x="6" y="450" style="font-size:9.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--acc)">崩了？新 Worker 读 checkpoint 续跑</text><path d="M190 14 v430 a73 11 0 0 0 146 0 v-430" fill="light-dark(#7b3fa00d,#c79bff14)" stroke="#7b3fa0" stroke-width="1.6"/><ellipse cx="263" cy="14" rx="73" ry="11" fill="var(--card)" stroke="#7b3fa0" stroke-width="1.6"/><text x="263" y="18" text-anchor="middle" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:#7b3fa0">PostgreSQL · 事实</text><text x="198" y="40" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">agent_runs · status</text><text x="198" y="53" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">claim 写入 · 只由 transition_run 改</text><text x="198" y="74" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">run_events</text><text x="198" y="87" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">step.started → tool.completed …</text><text x="198" y="108" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">agent_steps</text><text x="198" y="121" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">这次 run 分哪几步 · 哪步失败</text><text x="198" y="142" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">model_calls</text><text x="198" y="155" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">tokens · latency</text><text x="198" y="176" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">tool_calls</text><text x="198" y="189" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">参数 · 结果 · idempotency_key</text><rect x="194" y="197" width="138" height="32" rx="5" fill="light-dark(#1a7f4b14,#5fd39a1f)" stroke="var(--gr)" stroke-width="1.4"/><text x="198" y="210" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">checkpoints · 存档点</text><text x="198" y="223" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">completed / next · 恢复从这里读档</text><text x="198" y="244" style="font-size:10.5px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--ink)">usage_records</text><text x="198" y="257" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut)">收尾 record_usage · tokens 与成本</text><text x="198" y="290" style="font-size:9.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">audit_logs</text><text x="330" y="290" text-anchor="end" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">ch4</text><text x="198" y="309" style="font-size:9.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">outbox_jobs</text><text x="330" y="309" text-anchor="end" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">ch3</text><text x="198" y="328" style="font-size:9.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">job_queue · 作业</text><text x="330" y="328" text-anchor="end" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">ch3</text><text x="198" y="347" style="font-size:9.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">dead_letter_jobs</text><text x="330" y="347" text-anchor="end" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">ch3</text><text x="198" y="366" style="font-size:9.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">refund_records</text><text x="330" y="366" text-anchor="end" style="font-size:8.5px;font-weight:400;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:var(--mut);opacity:0.55">ch6</text><text x="198" y="400" style="font-size:9px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:#7b3fa0">context 随进程一起消失——</text><text x="198" y="414" style="font-size:9px;font-weight:700;font-family:&quot;Noto Sans SC&quot;,sans-serif;fill:#7b3fa0">checkpoint 不会</text><path d="M176 18 H184 V40 H192" fill="none" stroke="#7b3fa0" stroke-width="1.6" marker-end="url(#l1p)"/><path d="M168 272 H182 V80 H192" fill="none" stroke="#7b3fa0" stroke-width="1.6" marker-end="url(#l1p)"/><path d="M168 290 H186 V212 H192" fill="none" stroke="#7b3fa0" stroke-width="1.6" marker-end="url(#l1p)"/><rect data-only="1" x="3" y="1" width="176" height="46" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="1" x="192" y="26" width="142" height="32" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="2" x="3" y="51" width="176" height="46" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="3" x="3" y="101" width="176" height="234" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="4" x="11" y="251" width="160" height="76" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="4" x="192" y="192" width="142" height="36" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="5" x="3" y="339" width="176" height="80" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="5" x="3" y="422" width="186" height="16" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="6" x="3" y="51" width="176" height="46" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="6" x="192" y="192" width="142" height="36" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/><rect data-only="6" x="3" y="438" width="186" height="16" rx="6" fill="var(--acct)" stroke="var(--acc)" stroke-width="2.4"/></svg><div class="cap">红框跟着步骤走：每一轮都以存档结尾。</div></div></aside>
@@ -900,11 +1351,18 @@ body.audience .edited{box-shadow:none}
 <section class="slide" id="L2" data-plan="80">
 <div class="hd"><span class="sec">Q7 · 2 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>断电、干等、重复退款：三问的面试答案</h2></div>
 <div class="body full"><div class="deriv">
-<div class="ln" data-s="1" data-via="跑到第 3 步（物流查完了）Worker 断电，重启后从头再来？" data-how="存档 #5 里已经有前两轮的模型输出和工具结果，不需要再查一遍订单和物流。课件提示：靠“重跑一次”答不出来，得有个东西替内存记住进度。"><div class="lt"><span class="n">Q1</span><b>不从头来</b>：新 Worker 读最新 checkpoint，查过物流的结果就在 context 里，从这里重新进入循环。</div></div>
-<div class="ln" data-s="2" data-via="模型说“要主管确认”，Worker 就 sleep 十分钟干等？一千个 run 同时在等呢？" data-how="等待的是 run，不是 Worker。一千个 run 在等，也不占一个 Worker。课件提示：执行槽是有限资源，等待不能占着它。"><div class="lt"><span class="n">Q2</span><b>不干等</b>：存档 → 迁到 waiting_for_user → 释放 Worker。主管确认后 resume → queued → 任意 Worker 读档接着跑。</div></div>
+<div class="ln" data-s="1" data-via="跑到第 3 步（物流查完了）Worker 断电，重启后从头再来？" data-how="存档 #5 里已经有前两轮的结果，⟦不用再查⟧。
+课件提示：“重跑一次”不是答案，⟦得有东西替内存记住进度⟧。"><div class="lt"><span class="n">Q1</span><b>不从头来</b>：新 Worker 读最新 checkpoint，查过物流的结果就在 context 里，从这里重新进入循环。</div></div>
+<div class="ln" data-s="2" data-via="模型说“要主管确认”，Worker 就 sleep 十分钟干等？一千个 run 同时在等呢？" data-how="⟦等的是 run，不是 Worker⟧。
+一千个 run 在等，也不占一个 Worker。
+课件提示：干活的位置有限，⟦等人不能占着⟧。"><div class="lt"><span class="n">Q2</span><b>不干等</b>：存档 → 迁到 waiting_for_user → 释放 Worker。主管确认后 resume → queued → 任意 Worker 读档接着跑。</div></div>
 <div class="ana" data-s="2">等队友确认时你可以先下线；队友点了确认，系统重新开房间，你读档接着打。</div>
-<div class="ln" data-s="3" data-via="恢复重跑时又走到退款那一步，凭什么不退第二次？" data-how="checkpoint 解决“不从头来”，幂等键解决“走到同一步也不重复执行”。两件事分开。课件提示：不是“记得跳过”，而是有个键让下游认出“这是同一笔”。"><div class="lt"><span class="n">Q3</span>靠第 6 章：<b>同一个幂等键</b>已经成功，Runtime 直接 skipped_duplicate，下游也按 key 去重。</div></div>
-<div class="ln" data-s="4" data-via="checkpoint 里存的是什么？" data-how="如果只存“第几步”，恢复时 context 是空的，模型不知道前面发生过什么。"><div class="lt"><span class="n">追问</span><b>context 快照</b>（消息、已完成的工具结果），不是“走到第几步”的指针；读档后由下一次 model call 决定下一步。</div></div>
+<div class="ln" data-s="3" data-via="恢复重跑时又走到退款那一步，凭什么不退第二次？" data-how="两件事，两个办法：
+- 不从头来，靠 ⟦checkpoint⟧
+- 同一步不做两次，靠⟦幂等键⟧
+课件提示：不是“记得跳过”，是⟦让对方认出是同一笔⟧。"><div class="lt"><span class="n">Q3</span>靠第 6 章：<b>同一个幂等键</b>已经成功，Runtime 直接 skipped_duplicate，下游也按 key 去重。</div></div>
+<div class="ln" data-s="4" data-via="checkpoint 里存的是什么？" data-how="只存“第几步”不够。
+恢复时 context 是空的，⟦模型不知道前面发生过什么⟧。"><div class="lt"><span class="n">追问</span><b>context 快照</b>（消息、已完成的工具结果），不是“走到第几步”的指针；读档后由下一次 model call 决定下一步。</div></div>
 <div class="ans" data-s="5">执行循环每一轮做五件事：安全点检查、调模型决定下一步、通过 Tool Runtime 调工具、写步骤和事件、保存 checkpoint，落盘之后才进入下一轮。Worker 崩了，新 Worker 读最新 checkpoint 续跑；需要人确认就存档、转 waiting_for_user、释放 Worker，不让它干等；就算又走到退款这一步，也不会退第二次：还是用同一个幂等键，系统一看就知道是同一笔，直接跳过。</div>
 </div></div>
 </section>
@@ -944,13 +1402,35 @@ def handle_ticket(message):
 <div class="body">
 <div class="deriv">
 <div class="q">面试官：你这个 Agent 后端，和普通的 workflow 引擎有什么不一样？</div>
-<div class="ln" data-s="1" data-via="外层：workflow 状态机（S4）" data-how="外层只关心 run 整体处于哪个状态：queued、running、waiting_for_user，以及三个终态。谁能改、怎么改，由白名单和 transition_run 单入口决定，非法迁移返回 409。大部分 workflow 引擎做到这一层就停了。"><div class="lt"><span class="n">1</span><b>外层管状态</b>：run 整体在哪个状态、谁能改。白名单 + transition_run 单入口，非法迁移 409。</div></div>
-<div class="ln" data-s="2" data-via="内层：agent run loop（S5）" data-how="内层是 Worker 里的 while True：每一轮安全点检查、model call、tool call、把结果写进 agent_steps、model_calls、tool_calls、run_events，再存 checkpoint。模型每一轮决定下一步，所以步数事先不知道，这是它和固定 workflow 最大的区别。"><div class="lt"><span class="n">2</span><b>内层管过程</b>：run 里面一轮一轮怎么走。步数事先不知道，由模型每一轮决定下一步。</div></div>
-<div class="ln" data-s="3" data-via="每个箭头都存一次档" data-how="老师的原话：每走一步都存，不管是安全点检查、model call、tool call 还是 append message。model call 做完了，checkpoint 存的是模型的输出结果；发请求的那一步，存的是发给模型的 message 上下文。工具执行到一半崩了，重启后系统知道崩在工具这一步，前面的 model call 不用再跑一遍。"><div class="lt"><span class="n">3</span><b>每个箭头一个存档点</b>：model call 做完存模型输出；发请求那一步存 message 上下文。崩在哪一步，就从哪一步接着走。</div></div>
-<div class="ln" data-s="4" data-via="为什么这能写进简历" data-how="课上的判断：现在大约 90% 的人还停在 workflow 这一层，能真正讲清楚 agent run loop 的人很少。普通函数一返回过程就没了；Harness 里过程本身就是数据，每一步可查询、可恢复、可审计，这就是工业级系统和 demo 的区别。"><div class="lt"><span class="n">4</span><b>大多数人只做到外层</b>：能讲清内层“每一步可查询、可恢复、可审计”的人很少，这就是和 demo 的区别。</div></div>
-<div class="ln box" data-s="5" data-via="简历这样写" data-how="写法要点：先说两层，再说每层的机制，最后说带来的能力（崩溃续跑、取消、人工确认挂起）。能量化就量化，比如恢复后不重复调用、重复退款为 0。"><div class="lt"><span class="n">5</span>设计并实现 Agent 执行引擎的<b>两层控制</b>：外层状态机（白名单 + transition_run 单入口）保证状态合法迁移；内层 Harness Loop 每一步落库 step、call、event 和 checkpoint，支持<b>崩溃续跑、协作式取消、人工确认挂起</b>。</div></div>
-<div class="ln" data-s="6" data-via="怎么把它做出来：SDD + TDD + CLAUDE.md" data-how="SDD 是规格驱动开发：先写 spec，用它约束实现。TDD 是测试驱动开发：先写测试，保证结果符合预期。CLAUDE.md 是写给 AI 编程助手的项目规则，比如架构规范、代码规范、CI/CD，让 AI 写的代码不跑偏。三样一起用，老师管它叫 vibe engineering，而不是 vibe coding。"><div class="lt"><span class="n">6</span><b>SDD</b> 先写规格，<b>TDD</b> 先写测试，<b>CLAUDE.md</b> 写给 AI 的项目规则：这叫 <b>vibe engineering</b>，不是 vibe coding。</div></div>
-<div class="ln" data-s="7" data-via="课后答疑：整台服务器宕机了，队列丢了怎么办？" data-how="队列放在内存里，服务器一宕机，队列里的任务就丢了。但任务的事实在数据库里，没有丢。重启时，dispatch 把所有还没 completed 的任务重新放回队列；新起一个 Worker 认领它、改成 running，读这个 run 已经执行过的最新 checkpoint，从那个 checkpoint 接着执行，前面成功的步骤不重跑。这就是总原则：进程会死，表不能丢。"><div class="lt"><span class="n">7</span><b>队列丢了不要紧，表还在</b>：重启时 dispatch 把<b>没 completed 的任务重新入队</b>，新 Worker 读最新 checkpoint 接着跑。</div></div>
+<div class="ln" data-s="1" data-via="外层：workflow 状态机（S4）" data-how="外层只看⟦整体在哪个状态⟧。
+能不能改，由白名单和 transition_run 说了算。
+大部分 workflow 引擎，⟦做到这里就停了⟧。"><div class="lt"><span class="n">1</span><b>外层管状态</b>：run 整体在哪个状态、谁能改。白名单 + transition_run 单入口，非法迁移 409。</div></div>
+<div class="ln" data-s="2" data-via="内层：agent run loop（S5）" data-how="内层是 Worker 里的 while True，每一圈：
+- 检查 → 问模型 → 调工具 → 记录 → 存档
+和 workflow 最大的不同：⟦步数事先不知道⟧，每一圈由模型现定。"><div class="lt"><span class="n">2</span><b>内层管过程</b>：run 里面一轮一轮怎么走。步数事先不知道，由模型每一轮决定下一步。</div></div>
+<div class="ln" data-s="3" data-via="每个箭头都存一次档" data-how="存什么，看走到哪：
+- 要问模型时，存⟦发给它的消息⟧
+- 模型答完后，存⟦它的回答⟧
+工具跑到一半崩了，系统知道⟦崩在工具这一步⟧，前面的模型不用再问。"><div class="lt"><span class="n">3</span><b>每个箭头一个存档点</b>：model call 做完存模型输出；发请求那一步存 message 上下文。崩在哪一步，就从哪一步接着走。</div></div>
+<div class="ln" data-s="4" data-via="为什么这能写进简历" data-how="老师的判断：现在大约 ⟦90% 的人⟧还停在外层。
+差别在这里：
+- 普通函数：一返回，过程就没了
+- Harness：⟦过程本身就是数据⟧，能查、能恢复、能审计"><div class="lt"><span class="n">4</span><b>大多数人只做到外层</b>：能讲清内层“每一步可查询、可恢复、可审计”的人很少，这就是和 demo 的区别。</div></div>
+<div class="ln box" data-s="5" data-via="简历这样写" data-how="按这个顺序写：
+- 先说有⟦两层⟧
+- 再说每层⟦怎么做⟧
+- 最后说⟦带来什么⟧
+能写数字就写，比如“重复退款为 0”。前提是你真的测过。"><div class="lt"><span class="n">5</span>设计并实现 Agent 执行引擎的<b>两层控制</b>：外层状态机（白名单 + transition_run 单入口）保证状态合法迁移；内层 Harness Loop 每一步落库 step、call、event 和 checkpoint，支持<b>崩溃续跑、协作式取消、人工确认挂起</b>。</div></div>
+<div class="ln" data-s="6" data-via="怎么把它做出来：SDD + TDD + CLAUDE.md" data-how="- ⟦SDD⟧：先写规格，让代码照着做
+- ⟦TDD⟧：先写测试，保证结果对
+- ⟦CLAUDE.md⟧：写给 AI 的项目规矩，让它不跑偏
+三样一起用，老师叫它 ⟦vibe engineering⟧。"><div class="lt"><span class="n">6</span><b>SDD</b> 先写规格，<b>TDD</b> 先写测试，<b>CLAUDE.md</b> 写给 AI 的项目规则：这叫 <b>vibe engineering</b>，不是 vibe coding。</div></div>
+<div class="ln" data-s="7" data-via="课后答疑：整台服务器宕机了，队列丢了怎么办？" data-how="队列在内存里，丢了；⟦任务在数据库里，没丢⟧。
+重启以后：
+- dispatch 把没做完的任务重新放进队列
+- 新 Worker 认领
+- 读最新存档，接着跑
+还是那句话：⟦进程会死，表不能丢⟧。"><div class="lt"><span class="n">7</span><b>队列丢了不要紧，表还在</b>：重启时 dispatch 把<b>没 completed 的任务重新入队</b>，新 Worker 读最新 checkpoint 接着跑。</div></div>
 <div class="ans" data-s="8">我把 Agent 执行拆成两层：外层是 workflow 状态机，管 run 的状态能怎么变，所有迁移走 transition_run；内层是 Harness Loop，每一步都写库、存 checkpoint，所以崩溃后能从最近一步继续，不重跑已经成功的调用。很多 workflow 引擎只有外层，Agent 的步数由模型决定，所以内层必须每一步可查询、可恢复、可审计。</div>
 <div class="ana" data-s="8">DNF 里：外层是角色状态栏（在城镇、在副本、已通关）；内层是副本里每个房间，打完一个就存一次档。只会做状态栏的人很多，能保证“掉线回来站在刚才那扇门前”的人很少。</div>
 </div>
@@ -962,14 +1442,24 @@ def handle_ticket(message):
 <div class="hd"><span class="sec">Q8 · 第 6 章 · 1 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>工具不是普通函数调用：四道闸</h2></div>
 <div class="body">
 <div class="deriv"><div class="q">面试官：模型说“调用 refund_order”，钱凭什么就出去了？中间谁检查、谁记账、谁兜底？</div>
-<div class="ln" data-s="1" data-via="先换个角度看工具" data-how="Loop 拿到模型的结构化结果，只是“我想调 refund_order，参数是这些”。要不要真的执行，由 Runtime 决定。"><div class="lt"><span class="n">1</span>模型只能<b>提出请求</b>（call_tool），执行权在 <b>Tool Runtime</b>。</div></div>
-<div class="ln" data-s="2" data-via="第一道闸：找定义" data-how="模型可能编出一个不存在的工具名。只认注册表里的工具。"><div class="lt"><span class="n">①</span><b>Registry</b> 里没注册 → TOOL_NOT_FOUND。</div></div>
-<div class="ln" data-s="3" data-via="第二道闸：参数对不对" data-how="比如金额必须是正数、不能超过订单实付金额。"><div class="lt"><span class="n">②</span><b>schema 校验</b>（Pydantic）：类型、范围不对 → 422 TOOL_VALIDATION_ERROR。</div></div>
-<div class="ln" data-s="4" data-via="第三道闸：有没有权限" data-how="按当前用户的 org scope 校验，模型生成了哪个 order_id 都没用。"><div class="lt"><span class="n">③</span><b>权限 · 租户隔离</b>：不是你组织的数据 → 403 TOOL_PERMISSION_DENIED。</div></div>
-<div class="ln" data-s="5" data-via="第四道闸：做过没有" data-how="tool_calls 表有 UNIQUE(tool_name, key)；下游退款系统也按同一个 key 去重，RF-2201 全世界只有一笔。"><div class="lt"><span class="n">④</span><b>幂等检查</b>（只对有副作用的工具）：同一个 key 已命中 → skipped_duplicate。</div></div>
-<div class="ln box" data-s="6" data-via="不管过没过闸" data-why="没有记录，就等于线上查不到。被拦下的调用恰恰最需要排查。"><div class="lt"><span class="n">⑤</span>成功、失败都写 <b>tool_calls</b>（每次调用一行），加事件和审计。<b>任一道拦下 → 不执行，但一样落库</b>。</div></div>
+<div class="ln" data-s="1" data-via="先换个角度看工具" data-how="模型只是说：⟦“我想调 refund_order，参数是这些。”⟧
+要不要真的执行，由 Runtime 决定。"><div class="lt"><span class="n">1</span>模型只能<b>提出请求</b>（call_tool），执行权在 <b>Tool Runtime</b>。</div></div>
+<div class="ln" data-s="2" data-via="第一道闸：找定义" data-how="模型可能⟦编出一个不存在的工具⟧。
+只认注册表里有的。"><div class="lt"><span class="n">①</span><b>Registry</b> 里没注册 → TOOL_NOT_FOUND。</div></div>
+<div class="ln" data-s="3" data-via="第二道闸：参数对不对" data-how="比如退款金额：
+- 必须是正数
+- ⟦不能超过实付金额⟧"><div class="lt"><span class="n">②</span><b>schema 校验</b>（Pydantic）：类型、范围不对 → 422 TOOL_VALIDATION_ERROR。</div></div>
+<div class="ln" data-s="4" data-via="第三道闸：有没有权限" data-how="按⟦当前用户的权限范围⟧来查。
+模型写了哪个 order_id 都没用，不是你的就不给看。"><div class="lt"><span class="n">③</span><b>权限 · 租户隔离</b>：不是你组织的数据 → 403 TOOL_PERMISSION_DENIED。</div></div>
+<div class="ln" data-s="5" data-via="第四道闸：做过没有" data-how="两边都防：
+- 自己这边：tool_calls 表里，⟦同一个工具 + 同一个 key 只能有一行⟧
+- 退款系统：看到同一个 key，也不会再退
+所以 RF-2201 只有一笔。"><div class="lt"><span class="n">④</span><b>幂等检查</b>（只对有副作用的工具）：同一个 key 已命中 → skipped_duplicate。</div></div>
+<div class="ln box" data-s="6" data-via="不管过没过闸" data-why="没有记录，⟦线上就查不到⟧。
+没让执行的那些调用，恰恰最需要查。"><div class="lt"><span class="n">⑤</span>成功、失败都写 <b>tool_calls</b>（每次调用一行），加事件和审计。<b>任一道拦下 → 不执行，但一样落库</b>。</div></div>
 <div class="plain" data-s="6">像银行柜台转账：你填单（模型提请求），柜员查账户存在、金额格式、是不是你的卡、这笔是不是已经转过，四关都过才转；不管转没转成，柜台都留底。</div>
-<div class="ln" data-s="7" data-via="MCP 工具呢？" data-how="MCP 只是让工具接入的格式统一，权限、校验、幂等一样不能少。"><div class="lt"><span class="n">7</span>也要过闸：<b>协议标准化 ≠ 治理豁免</b>。</div></div>
+<div class="ln" data-s="7" data-via="MCP 工具呢？" data-how="MCP 只统一了⟦怎么接⟧工具。
+权限、校验、幂等，⟦一样都不能少⟧。"><div class="lt"><span class="n">7</span>也要过闸：<b>协议标准化 ≠ 治理豁免</b>。</div></div>
 </div>
 <aside class="rail"><div class="railfig"><div class="flow" data-items="Harness Loop::只能提出请求::pr|① 找定义 Registry::TOOL_NOT_FOUND::gr|② schema 校验::422 VALIDATION_ERROR::gr|③ 权限 · 租户隔离::403 PERMISSION_DENIED::gr|④ 幂等检查::同 key → skipped_duplicate::or|⑤ 落库 · 事件 · 审计::成功失败都写 tool_calls::pu|执行 handler → 真实业务::refund_order 39.9 · RF-2201::acc|MCP 工具::也要过闸::mut" data-hl="1:0;2:1;3:2;4:3;5:4;6:5;7:7"></div><div class="cap">四道闸全部通过，才轮到真实业务系统。</div></div></aside>
 </div>
@@ -977,9 +1467,11 @@ def handle_ticket(message):
 <section class="slide E" id="T2" data-plan="80">
 <div class="hd"><span class="sec">Q8 · 2 / 2</span><span class="lvl b">工业级 ② · 结果正确</span><h2>幻觉、越权、断网：三个事故的面试答案</h2></div>
 <div class="body full"><div class="deriv">
-<div class="ln" data-s="1" data-via="模型糊涂，退款金额生成 3990 而不是 39.9，谁来拦？靠 prompt 写“请小心”？" data-how="prompt 只能降低出错概率，校验才是硬保证。"><div class="lt"><span class="n">Q1</span><b>不靠 prompt</b>：Runtime 的 schema + 业务校验（金额不能超过订单实付）当场拒绝，返回 422，不执行。</div></div>
+<div class="ln" data-s="1" data-via="模型糊涂，退款金额生成 3990 而不是 39.9，谁来拦？靠 prompt 写“请小心”？" data-how="prompt 只能让它⟦少犯错⟧。
+校验才能⟦保证不出错⟧。"><div class="lt"><span class="n">Q1</span><b>不靠 prompt</b>：Runtime 的 schema + 业务校验（金额不能超过订单实付）当场拒绝，返回 422，不执行。</div></div>
 <div class="ln" data-s="2" data-via="org_2 的员工通过 Agent 查 org_1 的订单，查得到吗？返回什么？"><div class="lt"><span class="n">Q2</span><b>查不到</b>：模型生成了这个 order_id，不等于它能被查。权限闸按 org scope 拒绝 → <b>403 TOOL_PERMISSION_DENIED</b>，tool_calls 照样记一行。</div></div>
-<div class="ln" data-s="3" data-via="退款请求发出去了，响应没回来，重试还是不重试？" data-why="这是最危险的一格：本地根本不知道钱出去没有，只能问下游（第 8 章 Reconciler）。"><div class="lt"><span class="n">Q3</span>两个都可能错：重试可能退两次，不重试可能没退。正确做法：标 <b>response_lost</b>，不自动重试；用<b>同一个幂等键去下游查</b>，查到就补记，查不到转人工。</div></div>
+<div class="ln" data-s="3" data-via="退款请求发出去了，响应没回来，重试还是不重试？" data-why="这一格最危险：⟦自己根本不知道钱出去没有⟧。
+只能去问退款系统（第 8 章的 Reconciler）。"><div class="lt"><span class="n">Q3</span>两个都可能错：重试可能退两次，不重试可能没退。正确做法：标 <b>response_lost</b>，不自动重试；用<b>同一个幂等键去下游查</b>，查到就补记，查不到转人工。</div></div>
 <div class="say" data-s="3">半成功禁自动重试。</div>
 <div class="ana" data-s="3">DNF 交易时掉线，系统不会让你再点一次“确认”，而是先查交易记录：成交了就补发物品，查不到就找 GM。</div>
 <div class="ans" data-s="4">工具调用不是函数调用，是受控边界。模型只能提出请求，Tool Runtime 依次过四道闸：查注册表、schema 校验、权限和租户隔离、幂等检查，都通过才执行；任何一道拦下都不执行，但成功失败都写进 tool_calls。金额写错靠校验拦，越权靠权限拦，响应丢失就标 response_lost，用幂等键去下游对账，不盲目重试。</div>
@@ -991,11 +1483,14 @@ def handle_ticket(message):
 <div class="deriv"><div class="q">面试官：前端怎么实时看到 Agent 的执行过程？刷新、断线、重连之后，怎么不重复也不漏？</div>
 <div class="ln" data-s="1" data-via="执行侧"><div class="lt"><span class="n">1</span><b>只管写，不管谁在看</b>：每轮写 step、model、tool 事件。</div></div>
 <div class="ln" data-s="2" data-via="事实层 run_events"><div class="lt"><span class="n">①</span>INSERT，<b>sequence 单调递增</b>，UNIQUE(run_id, sequence)。丢了 = 永久丢失，<b>必须第一个做</b>。</div></div>
-<div class="ln" data-s="3" data-via="唤醒层：通知通道" data-how="它只负责“叫醒”SSE 那边去读新事件，不承载事实。"><div class="lt"><span class="n">②</span>commit 之后再 notify（LISTEN/NOTIFY 或 Redis Pub/Sub）。<b>丢了只是慢一点</b>。</div></div>
-<div class="ln" data-s="4" data-via="传输层：SSE endpoint" data-how="SSE 只是快递员。换成 WebSocket，也不影响正确性。"><div class="lt"><span class="n">③</span>格式化 id / event / data、心跳、终态后关闭、鉴权。<b>不跑模型、不调工具、不推状态机</b>。</div></div>
+<div class="ln" data-s="3" data-via="唤醒层：通知通道" data-how="它只负责⟦叫醒⟧ SSE：“有新事件了，去读吧。”
+真正的内容在数据库里。"><div class="lt"><span class="n">②</span>commit 之后再 notify（LISTEN/NOTIFY 或 Redis Pub/Sub）。<b>丢了只是慢一点</b>。</div></div>
+<div class="ln" data-s="4" data-via="传输层：SSE endpoint" data-how="SSE 只是⟦快递员⟧。
+换成 WebSocket，结果一样正确。"><div class="lt"><span class="n">③</span>格式化 id / event / data、心跳、终态后关闭、鉴权。<b>不跑模型、不调工具、不推状态机</b>。</div></div>
 <div class="ln" data-s="5" data-via="不是所有事件都给前端看"><div class="lt"><span class="n">5</span>分层过滤：<b>public</b> 给前端，<b>internal</b> 给排查，<b>audit</b> 有权限才看。</div></div>
 <div class="ln" data-s="6" data-via="前端怎么接"><div class="lt"><span class="n">6</span>先拉状态 → 重放历史 <b>?after=0</b> → 接实时流。本地时间线<b>只是缓存，不是事实</b>。</div></div>
-<div class="ln box" data-s="7" data-via="顺序为什么不能反？" data-why="推出去的东西留不住，只有写进去的才留得住。所以先落库，再推送。"><div class="lt"><span class="n">!</span>先 SSE 再写库 = <b>断线那一刻的事实永久消失</b>。</div></div>
+<div class="ln box" data-s="7" data-via="顺序为什么不能反？" data-why="推出去的留不住，⟦写进去的才留得住⟧。
+所以先存库，再推送。"><div class="lt"><span class="n">!</span>先 SSE 再写库 = <b>断线那一刻的事实永久消失</b>。</div></div>
 <div class="plain" data-s="7">事实层是账本，唤醒层是门铃，传输层是快递。门铃没响、快递丢了都能补，账本丢了就真没了。</div>
 </div>
 <aside class="rail"><div class="railfig"><div class="flow" data-items="执行侧::只管写，不管谁在看::gr|① 事实层 run_events::sequence 单调递增 · UNIQUE::pu|② 唤醒层 通知通道::commit 后 notify · 丢了只是慢::or|③ 传输层 SSE::id/event/data · 心跳 · 鉴权::pr|事件分层过滤::public · internal · audit::mut|前端 EventSource → 时间线::拉状态 → after=0 → 实时::pr|断线重连::after=14 → 补发 15..20::acc" data-hl="1:0;2:1;3:2;4:3;5:4;6:5;7:1,6"></div><div class="cap">三层各管各的：账本、门铃、快递。</div></div></aside>
@@ -1004,7 +1499,8 @@ def handle_ticket(message):
 <section class="slide" id="E2" data-plan="80">
 <div class="hd"><span class="sec">Q9 · 2 / 2</span><span class="lvl c">工业级 ③ · 健康运行</span><h2>转圈、刷新、断线：三问的面试答案</h2></div>
 <div class="body full"><div class="deriv">
-<div class="ln" data-s="1" data-via="屏幕上只有一个转圈，用户分得清“在思考”和“卡死了”吗？" data-how="只靠“等最终答案”是答不出来的，得让过程本身可消费。"><div class="lt"><span class="n">Q1</span>把<b>过程本身变成事件</b>：连“模型正在思考（第 3 轮）”也是一条事实，前端照样展示。长时间没有新事件、也没有心跳，才是卡死。</div></div>
+<div class="ln" data-s="1" data-via="屏幕上只有一个转圈，用户分得清“在思考”和“卡死了”吗？" data-how="只等最终答案，用户就只能看着转圈。
+要让⟦过程也能被看到⟧。"><div class="lt"><span class="n">Q1</span>把<b>过程本身变成事件</b>：连“模型正在思考（第 3 轮）”也是一条事实，前端照样展示。长时间没有新事件、也没有心跳，才是卡死。</div></div>
 <div class="ln" data-s="2" data-via="用户刷新页面，前端内存里的时间线没了，后端凭什么还能交出来？"><div class="lt"><span class="n">Q2</span>事实在 <b>run_events</b>：刷新后先拉 run 状态，再 <b>?after=0</b> 重放历史。推出去的留不住，<b>只有写进去的留得住</b>。</div></div>
 <div class="ln" data-s="3" data-via="断网 30 秒，Worker 写了 6 条事件（seq 15–20，其中 19 是退款成功 RF-2201），重连后凭什么不漏不重？"><div class="lt"><span class="n">Q3</span>前端记住最后收到的 <b>sequence = 14</b>，重连带 <b>after=14</b>（或 Last-Event-ID）。后端补发 15–20，再接着推 21…。单调递增保证不漏，UNIQUE 保证不重。</div></div>
 <div class="ana" data-s="3">微信关机一晚，开机后看到的是所有未读消息，不是只有最后一条。你最后读到的位置就是 after=N。</div>
@@ -1023,7 +1519,9 @@ def handle_ticket(message):
 <div class="ln" data-s="4" data-via="worker_b 接手"><div class="lt"><span class="n">4</span>读最新 checkpoint → <b>重新进入循环</b> → 第 3 轮 model call 重做。下一步由模型重新决定，不是按指针跳。</div></div>
 <div class="ln" data-s="5" data-via="钱到底退没退？"><div class="lt"><span class="n">5</span><b>Reconciler</b> 周期扫 response_lost，拿<b>同一个幂等键</b>去下游查：查到 RF-2201 就补记；查不到就 <b>manual_review</b>，绝不盲目重发。</div></div>
 <div class="ln" data-s="6" data-via="运维怎么排查？"><div class="lt"><span class="n">6</span><b>get_trace(run_123)</b>：只给一个 run_id，按七步 SOP 把 8 张表拼成一条故事。</div></div>
-<div class="ln box" data-s="7" data-via="三条红线" data-why="顺序永远是先找证据（8 张表），再决定动作。重试必须建立在 checkpoint、状态机和幂等键之上。"><div class="lt"><span class="n">!</span><b>恢复 ≠ 重跑；回放 ≠ 重新执行工具；查不到就人工</b>。</div></div>
+<div class="ln box" data-s="7" data-via="三条红线" data-why="顺序永远是：⟦先找证据，再动手⟧。
+- 找证据：看 8 张表
+- 要重试：得先有 checkpoint、状态机和幂等键"><div class="lt"><span class="n">!</span><b>恢复 ≠ 重跑；回放 ≠ 重新执行工具；查不到就人工</b>。</div></div>
 <div class="plain" data-s="7">像车祸处理：先看行车记录仪和现场（8 张表），再决定是保险理赔、维修还是报警，而不是先把车开走再说。</div>
 </div>
 <aside class="rail"><div class="railfig"><div class="flow" data-items="worker_a 第 1–2 轮正常::seq 1–14 · 存档 #5::gr|💥 崩在第 3 轮之前::不留记录 → 沉默期::acc|lease 过期::崩溃靠“会过期的东西”发现::or|Sweeper::只挑 running ∧ 过期 → queued::or|worker_b 读档 → 重入循环::第 3 轮 model call 重做::gr|Reconciler 对账::扫 response_lost · 同 key 查下游::pu|下游按 key 去重::RF-2201 只有 1 笔::pu|get_trace(run_123)::七步 SOP::pr" data-hl="1:0,1;2:2;3:3;4:4;5:5,6;6:7;7:3,4,5"></div><div class="cap">从崩溃到救回：每一步都靠表里的证据。</div></div></aside>
@@ -1034,7 +1532,8 @@ def handle_ticket(message):
 <div class="body full"><div class="deriv">
 <div class="ln" data-s="1" data-via="run 还挂在 running、lease 还写着它的名字，系统怎么知道它死了？多久才敢动？"><div class="lt"><span class="n">Q1</span>靠 <b>lease</b>：心跳续租，停了就到期；Sweeper 只在<b>过期后</b>才动。lease 时长要长于正常一轮的最长耗时，否则会把慢的当死的。</div></div>
 <div class="ln" data-s="2" data-via="同一个 execute_run(run_123) 被投了两次，两个 Worker 同时抢，凭什么不执行两遍？"><div class="lt"><span class="n">Q2</span>不靠“队列只投一次”，靠<b>五道叠加的闸</b>：终态检查、条件 UPDATE 抢 lease、工具幂等键、checkpoint、唯一约束。</div></div>
-<div class="ln box" data-s="3" data-via="退款发出去了，响应没回来 Worker 就崩了，39.9 退了没有？能直接重试吗？" data-why="这是本章最危险的一格。答案只有下游知道，所以去问下游。"><div class="lt"><span class="n">Q3</span><b>本地不知道</b>，既不能写 succeeded，也不能写 failed。标 response_lost，<b>不能直接重试</b>；Reconciler 用幂等键去下游查：查到 → 补记；查不到 → manual_review。</div></div>
+<div class="ln box" data-s="3" data-via="退款发出去了，响应没回来 Worker 就崩了，39.9 退了没有？能直接重试吗？" data-why="这是本章最危险的一格。
+⟦答案只有对方知道，那就去问对方⟧。"><div class="lt"><span class="n">Q3</span><b>本地不知道</b>，既不能写 succeeded，也不能写 failed。标 response_lost，<b>不能直接重试</b>；Reconciler 用幂等键去下游查：查到 → 补记；查不到 → manual_review。</div></div>
 <div class="ana" data-s="3">DNF 交易掉线：系统先查交易记录，成交了就补发，查不到就找 GM，绝不让你再点一次“确认交易”。</div>
 <div class="ans" data-s="4">出事后先找证据再动作。Worker 崩了靠 lease 过期发现，Sweeper 只回收过期的 running，走状态机改回 queued，新 Worker 读 checkpoint 重新进入循环。重复投递靠五道闸：终态检查、抢 lease、幂等键、checkpoint、唯一约束。最危险的是半成功：本地不知道钱出去没有，就标 response_lost，用幂等键去下游对账，查不到转人工，绝不盲目重发。</div>
 </div></div>
@@ -1059,7 +1558,7 @@ def handle_ticket(message):
 <div class="body full"><div class="deriv">
 <div class="ln" data-s="1" data-via="org_1 的前端死循环，1 分钟灌进 500 张工单，每张 4 次 model call、约 4.6k token，谁先爆？谁来拦？"><div class="lt"><span class="n">Q1</span><b>不是一道闸，是三道叠在一起</b>：入口按 org 限流和配额；队列出口有并发信号量；每个 run 有 max_model_calls 预算。</div></div>
 <div class="ln" data-s="2" data-via="用户投诉 T-9527 处理了 8 秒，这 8 秒花在哪？5 分钟内答得出来吗？"><div class="lt"><span class="n">Q2</span><b>Tracing 看线</b>（排队、4 次 model call、3 次工具各占多少），<b>Metrics 看面</b>（是不是整体变慢），<b>Logs 看点</b>（具体报错），三样用<b>同一个 run_id</b> 串起来。</div></div>
-<div class="ln box" data-s="3" data-via="新版 refund_order v2 灰度半小时，duplicate_prevented 从 0 涨到 7，一分钱没多退，要不要回滚？" data-why="兜底指标上涨，本身就是告警信号。"><div class="lt"><span class="n">Q3</span><b>要回滚</b>。幂等键挡住了 7 次重复，是<b>兜底在生效，不是没出事</b>：新版本在制造重复。关 feature flag 或 helm rollback，再查原因。</div></div>
+<div class="ln box" data-s="3" data-via="新版 refund_order v2 灰度半小时，duplicate_prevented 从 0 涨到 7，一分钱没多退，要不要回滚？" data-why="兜底的次数变多了，⟦这本身就是警报⟧。"><div class="lt"><span class="n">Q3</span><b>要回滚</b>。幂等键挡住了 7 次重复，是<b>兜底在生效，不是没出事</b>：新版本在制造重复。关 feature flag 或 helm rollback，再查原因。</div></div>
 <div class="ana" data-s="3">副本里奶妈一直在给你回血，不代表你没在掉血。</div>
 <div class="ans" data-s="4">生产硬化是在核心外面包三圈：入口先拦，按组织认证、限流、配额，队列和 Worker 再加并发闸和每个 run 的预算；过程看得见，日志、指标、追踪用同一个 run_id 串起来；变更可逆，灰度发布、feature flag、一键回滚和值班 Runbook。像幂等拦截次数上涨这种情况，说明兜底在生效，要回滚，而不是当作没事。</div>
 </div></div>
@@ -1068,7 +1567,8 @@ def handle_ticket(message):
 <div class="hd"><span class="sec">Q12 · 第 10 章 · 1 / 2</span><span class="lvl c">工业级 ③ · 健康运行</span><h2>回流飞轮：线上数据到下一版，中间隔一道工序</h2></div>
 <div class="body">
 <div class="deriv"><div class="q">面试官：你们怎么评测和持续改进 Agent？线上数据能直接拿来训练吗？</div>
-<div class="ln" data-s="1" data-via="两把尺子" data-how="run_123 退款成功、用户点了赞，两天后包裹到了：用户既收货又收款。"><div class="lt"><span class="n">1</span>Runtime 说 <b>succeeded</b>（执行完成），业务说<b>亏了 39.9</b>（问题没解决）。两个标准第一次分叉的地方，就是回流的起点。</div></div>
+<div class="ln" data-s="1" data-via="两把尺子" data-how="run_123 退款成功，用户还点了赞。
+两天后，⟦包裹到了⟧：货收到了，钱也退了。"><div class="lt"><span class="n">1</span>Runtime 说 <b>succeeded</b>（执行完成），业务说<b>亏了 39.9</b>（问题没解决）。两个标准第一次分叉的地方，就是回流的起点。</div></div>
 <div class="ln" data-s="2" data-via="反馈入口 API"><div class="lt"><span class="n">2</span>POST feedback / annotations，<b>必须绑 run_id</b>。点赞是主观信号，业务结果才是客观信号。</div></div>
 <div class="ln" data-s="3" data-via="回流 job"><div class="lt"><span class="n">3</span>读 12 张表<b>拼出 trace → 脱敏</b>（PII 占位、删 token）；expected_json <b>只能人工确认</b>。</div></div>
 <div class="ln" data-s="4" data-via="eval runner · 沙箱"><div class="lt"><span class="n">4</span>SandboxToolRuntime 跑同一套决策逻辑，<b>0 副作用</b>：不退钱、不写工单、不发消息。</div></div>
@@ -1567,6 +2067,8 @@ let FI=0;document.querySelectorAll('.flow[data-items]').forEach(el=>{
 <script>
 {
 const SC=window.SCRIPT||[];
+/* data-how: one line per newline (or per 。 when there is none), "- " = list item, ⟦…⟧ = highlight */
+const fmtH=t=>(t.includes('\n')?t.split('\n'):t.split(/(?<=。)(?![”’）」])/)).map(x=>x.trim()).filter(Boolean).map((x,i)=>{const li=x.startsWith('- ');return `<span class="hr${li?' li':i===0?' lead':''}">${esc(li?x.slice(2):x).replace(/⟦(.+?)⟧/g,'<mark>$1</mark>')}</span>`}).join('');
 const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const slides=[...document.querySelectorAll('.slide')];
 slides.forEach(x=>{const h=x.querySelector('h1,h2');if(h)h.dataset.tex=h.textContent});
@@ -1579,8 +2081,8 @@ for(const sl of slides){
     ln.prepend(via);
     if(ln.dataset.how||ln.dataset.why){
       const a=document.createElement('div');a.className='ann';let h='';
-      if(ln.dataset.why)h+=`<p class="how why"><b>为什么重要 · </b>${esc(ln.dataset.why)}</p>`;
-      if(ln.dataset.how)h+=`<p class="how"><b>展开说 · </b>${esc(ln.dataset.how)}</p>`;
+      if(ln.dataset.why)h+=`<p class="how why"><b>为什么重要 · </b>${fmtH(ln.dataset.why)}</p>`;
+      if(ln.dataset.how)h+=`<p class="how"><b>展开说 · </b>${fmtH(ln.dataset.how)}</p>`;
       a.innerHTML=h;ln.append(a);
     }
   }
